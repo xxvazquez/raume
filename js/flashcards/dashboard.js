@@ -248,30 +248,19 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Kanji": ["amber", "字"],
     "JLPT levels": ["green", '<path d="M3 15h4v-4h4V7h4V3"/>'],
     "Missed today": ["clay", '<circle cx="9" cy="9" r="6.5"/><path d="M6.8 6.8l4.4 4.4M11.2 6.8l-4.4 4.4"/>'],
-    "Studied": ["blue", '<path d="M4 9.5l3.2 3.2L14 5.8"/>'],
-    "Mastered": ["teal", '<path d="M9 2.5l2 4.3 4.6.5-3.4 3.1 1 4.6L9 12.6 4.8 15l1-4.6-3.4-3.1 4.6-.5z"/>'],
-    "Still to learn": ["slate", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>'],
-    "Meaning": ["indigo", '<path d="M2.5 4.5c2.2-.9 4.4-.7 6.5.8 2.1-1.5 4.3-1.7 6.5-.8v10c-2.2-.9-4.4-.7-6.5.8-2.1-1.5-4.3-1.7-6.5-.8z"/><path d="M9 5.3v10"/>'],
-    "Say": ["purple", '<path d="M3 7v4h2.8L10 14.5v-11L5.8 7z"/><path d="M12.6 6.4a3.6 3.6 0 0 1 0 5.2"/>'],
-    "Read": ["green", "読"],
     "Streak": ["orange", '<path d="M9 16c2.8 0 4.5-1.9 4.5-4.3 0-2.9-2.4-4.3-3.2-7.2-.9 1.6-1.3 2.6-1.3 3.9-.9-.6-1.4-1.4-1.6-2.4C6 7.4 4.5 9.2 4.5 11.7 4.5 14.1 6.2 16 9 16Z"/>'],
     "Words practised each day": ["purple", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'],
     "Last 30 days": ["purple", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
     "What I practised": ["purple", '<path d="M3.5 5h11M3.5 9h7M3.5 13h4"/>'],
   };
-  // A card's tile, also leading each of Stats' word rows.
-  function titleTile(name) {
-    var t = TITLE_TILES[name];
-    if (!t) return "";
-    var mark = t[1].charAt(0) === "<"
-      ? '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg>"
-      : '<span lang="ja" aria-hidden="true">' + t[1] + "</span>";
-    return '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>";
-  }
   // `extra`: trailing words on the title row (the streak's "Counts every
   // table"). `text`: the words to show instead of the card's own name.
   function vizTitle(name, extra, chev, text) {
-    return '<h3 class="fc-viz-title">' + titleTile(name) + esc(text || name) + (chev || "") +
+    var t = TITLE_TILES[name];
+    var mark = !t ? "" : t[1].charAt(0) === "<"
+      ? '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg>"
+      : '<span lang="ja" aria-hidden="true">' + t[1] + "</span>";
+    return '<h3 class="fc-viz-title">' + (t ? '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>" : "") + esc(text || name) + (chev || "") +
       (extra ? '<span class="fc-viz-title-note">' + esc(extra) + "</span>" : "") + "</h3>";
   }
   // A small glyph before each stat's label, as iOS Health marks its
@@ -514,15 +503,15 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     });
   }
 
-  // Stats, Words: one card of six rows, each its own count -- tile and
-  // name, "77 of 160 words" trailing at row size, a thin bar of its share
-  // under both (Still to learn's grey). Studied and Mastered open the words
-  // they count (renderWordList): the row is the button, a chevron by its
-  // name says so, and at 0 there's nothing to open. The counts and the
-  // skills are two groups -- stacked on a phone, side by side wider -- so
-  // Meaning, Say and Read (how many words hold each, of the words it's
-  // asked of; Read: words with kanji) never read as parts of one total.
-  // Mastered is Meaning and Say.
+  // Stats, Words: six counts as the JLPT card's rows -- the name, "77 of 160
+  // words" trailing at row size, a thin bar of its share under both (Still
+  // to learn's grey). The counts and the skills are two groups: two cards on
+  // a phone, one card split down the middle wider, so Meaning, Say and Read
+  // (how many words hold each, of the words it's asked of; Read: words with
+  // kanji) never read as parts of the words' total. Mastered is Meaning and
+  // Say. Studied and Mastered open the words they count (renderWordList):
+  // the row is the button, a chevron by its name says so, and at 0 there's
+  // nothing to open.
   var WORD_STATS = [["learned", "Studied"], ["mastered", "Mastered"], ["left", "Still to learn"]];
   var SKILL_STATS = [["meaning", "Meaning"], ["say", "Say"], ["read", "Read"]];
   // `note`: Mastered's words marked Known by hand, apart from those earned,
@@ -530,10 +519,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function wordStatHtml(k, n, total, note) {
     var opens = n > 0 && (k[0] === "learned" || k[0] === "mastered"), tag = opens ? "button" : "div";
     return "<" + tag + (opens ? ' type="button" data-word-list="' + k[0] + '"' : "") +
-      ' class="fc-word-stat' + (k[0] === "left" ? " fc-word-left" : "") + '" data-tile="' + TITLE_TILES[k[1]][0] + '">' +
-      '<span class="fc-kj-row"><span class="fc-word-name">' + titleTile(k[1]) + '<span class="fc-word-label">' + esc(k[1]) +
+      ' class="fc-jlpt-level fc-word-stat' + (k[0] === "left" ? " fc-word-left" : "") + '">' +
+      '<span class="fc-kj-row"><span class="fc-jlpt-name">' + esc(k[1]) +
       (opens ? window.RaumeStudy.shared.chevron("right", "list-chev") : "") +
-      (note ? '<span class="fc-word-note">' + esc(note) + "</span>" : "") + "</span></span>" +
+      (note ? '<span class="fc-word-note">' + esc(note) + "</span>" : "") + "</span>" +
       '<span class="fc-kj-count"><b>' + numberText(n) + "</b> of " + numberText(total) + (total === 1 ? " word" : " words") + "</span></span>" +
       progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</" + tag + ">";
   }
@@ -685,7 +674,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var scope = sched.studyScope(), words = wordCounts(), counts = wordsByDay(sched.scopeTest(scope)), days = practisedDays(now);
     if (!words.total) return "";
     return '<h3 class="fc-dash-head">Words · ' + esc(scopeText(scope)) + '</h3><div class="fc-home">' +
-      '<div class="fc-viz-card fc-word-stats"><div class="fc-word-group">' +
+      '<div class="fc-word-stats"><div class="fc-word-group">' +
       wordStatHtml(WORD_STATS[0], words.learned, words.total) +
       wordStatHtml(WORD_STATS[1], words.mastered, words.total, words.byHand ? words.byHand + " by hand" : "") +
       wordStatHtml(WORD_STATS[2], words.total - words.learned, words.total) + "</div>" +

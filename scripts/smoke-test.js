@@ -5195,18 +5195,18 @@ async function main() {
     const statsText = document.getElementById("fcPanelOverview").textContent;
     const statsPanel = document.getElementById("fcPanelOverview");
     check("Stats names the tables over their word counts", [...statsPanel.querySelectorAll(".fc-dash-head")].map(h => h.textContent).join("|") === "Words · All my tables|Details");
-    check("one Words card: three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it; then Meaning, Say, Read as their own group, each a row with its figure and bar", (() => {
+    check("Words: three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it; then Meaning, Say, Read as their own group, each a JLPT-card row with its figure and bar", (() => {
       const card = statsPanel.querySelectorAll(".fc-word-stats"), rows = card.length === 1 ? card[0].querySelectorAll(".fc-word-group") : [];
       if (rows.length !== 2) return false;
       const cards = [...rows[0].querySelectorAll(".fc-word-stat")];
-      const name = c => c.querySelector(".fc-word-label").firstChild.textContent;
+      const name = c => c.querySelector(".fc-jlpt-name").firstChild.textContent;
       const skills = [...rows[1].querySelectorAll(".fc-word-stat")].map(name).join("|");
       const n = c => parseInt(c.querySelector(".fc-kj-count b").textContent.replace(/,/g, ""), 10);
       const of = cards.map(c => c.querySelector(".fc-kj-count").textContent.replace(/^[\d,]+ /, ""));
       return cards.map(name).join("|") === "Studied|Mastered|Still to learn" && skills === "Meaning|Say|Read"
         && of.every(t => t === of[0]) && /^of [\d,]+ words?$/.test(of[0])
         && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3).replace(/,/g, ""), 10)
-        && [...card[0].querySelectorAll(".fc-word-stat")].every(c => c.querySelector(".fc-title-tile") && c.querySelector("svg.fc-bar[role=img]"));
+        && [...card[0].querySelectorAll(".fc-word-stat")].every(c => c.matches(".fc-jlpt-level") && c.querySelector("svg.fc-bar[role=img]"));
     })());
     check("the streak: days in a row, my longest run, this week as seven squares, the last 30 days", (() => {
       const s = statsPanel.querySelector(".fc-home-streak");

@@ -1949,20 +1949,18 @@ yet a Puzzles or Games card is one grey line and opens nothing.
   seven day squares in Practice's colour (activity), today outlined until
   practised;
 - **Stats, Words** — under a "Words · All my tables" header naming the
-  Dashboard's tables, one white card of six rows (`.fc-word-stats`), each its
-  own count: tile and name left, the figure at row size (ink) with grey "of
-  480 words" trailing, a thin bar of its share under them from the name's
-  edge, so the six bars start in one column. Inset hairlines between rows,
-  as every list. Two groups split by a full hairline -- stacked on a phone,
-  side by side wider (Studied level with Meaning, the seam over the streak
-  card's): the counts, Studied (blue tile), Mastered (teal, the tables' known
-  colour), Still to learn (slate, the tables' new colour; its bar neutral
-  grey); then the skills, Meaning (indigo, an open book), Say (purple, a
-  speaker), Read (green, 読), each "of" the words it's asked of. The hue is
-  the tile's alone. Studied and Mastered are buttons with a chevron by the
-  name (none at 0): each pushes its words (`renderWordList`), a grey line
-  ("354 words · All my tables") with **Print** trailing, then raume's own
-  table, A–Z, rings included, its header only on paper. Mastered's name is
+  Dashboard's tables, the six counts as the JLPT card's rows
+  (`.fc-jlpt-level`): the name, the figure at row size (ink) with grey "of
+  480 words" trailing, a thin bar of its share under them, 14px apart, no
+  tiles and no hairlines. Two groups, two cards on a phone and one card
+  split by a hairline wider (Studied level with Meaning, the seam over the
+  streak card's): the counts, Studied, Mastered, Still to learn (its bar
+  neutral grey); then the skills, Meaning, Say, Read, each "of" the words
+  it's asked of. Studied and Mastered are buttons with a chevron by the
+  name (none at 0); each row's 7px above and below make the 14px and its
+  tap area. Each pushes its words (`renderWordList`), a grey line ("354
+  words · All my tables") with **Print** trailing, then raume's own table,
+  A–Z, rings included, its header only on paper. Mastered's name is
   followed by "2 by hand" in grey when any are marked Known by hand (it
   wraps under the name before the figure ever squeezes);
 - **...then one card split down the middle** (a hairline; stacked on a

@@ -460,8 +460,8 @@ outside the tables I picked.
 
 - **Progress**: kana practised, kanji known, words mastered, retention (FSRS's
   forecast) and recall (what I really remembered in the last 30 days).
-- **Words**: one card of rows: Studied, Mastered (with any marked known by
-  hand) and Still to learn; then Meaning, Say and Read, the words holding
+- **Words**: Studied, Mastered (with any marked known by hand) and Still to
+  learn; then, in their own card, Meaning, Say and Read, the words holding
   each skill; the days practised, the last 30 days and **What I practised** on
   them: the days of Flashcards, Kana, Puzzles, Games and Quiz, and what wasn't
   played.
