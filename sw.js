@@ -81,6 +81,7 @@ const VERSIONED = [
   'js/flashcards/write-card.js',
   'js/flashcards/sentence-card.js',
   'js/flashcards/quiz.js',
+  'js/flashcards/use-counts.js',
   'js/flashcards/dashboard.js',
   'js/flashcards/views.js',
   'js/flashcards/kana-data.js',
@@ -94,7 +95,6 @@ const VERSIONED = [
   'js/note-editor.js',
   'js/notes.js',
   'js/bug-reports.js',
-  'js/use-counts.js',
   'js/sw-register.js',
 ];
 

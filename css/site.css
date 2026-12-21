@@ -8036,6 +8036,37 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
   .fc-home-bars-wrap { flex: none; height: 88px; }
 }
 
+/* Stats › Usage (dashboard.js usageHtml): Stats' own cards, titles, bars,
+   ranked rows, grey lines and segmented control; these rules only lay out
+   what's new. The bars are the phone's week-bar height at every width. */
+.fc-use-card .fc-home-bars-wrap { flex: none; height: 88px; }
+.fc-use-axis[data-n="24"] { grid-template-columns: repeat(24, minmax(0, 1fr)); }
+.fc-use-axis[data-n="14"] { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+.fc-use-axis[data-n="8"] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.fc-use-axis[data-n="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* A date label wider than its column stays centred under its bar, but
+   the first and last keep inside the chart's edges. */
+.fc-use-axis li { display: flex; justify-content: center; white-space: nowrap; }
+.fc-use-axis:is([data-n="14"], [data-n="8"]) li:first-child { justify-content: flex-start; }
+.fc-use-axis:is([data-n="14"], [data-n="8"]) li:last-child { justify-content: flex-end; }
+/* Time in raume: the figure and its range share one row. */
+.fc-use-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.fc-use-head .fc-home-figure { flex: none; margin: 0; white-space: nowrap; }
+.fc-use-seg { flex: 0 1 216px; min-width: 0; }
+/* What I use most: screens and controls side by side, a hairline between,
+   while the column has room; stacked, three of each. */
+.fc-use-group { min-width: 0; }
+.fc-use-group + .fc-use-group { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--row-line); }
+.fc-use-label { margin-bottom: 8px; }
+@container fc-board (min-width: 680px) {
+  .fc-use-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fc-use-group:first-child { padding-right: var(--row-pad); }
+  .fc-use-group + .fc-use-group { margin-top: 0; padding: 0 0 0 var(--row-pad); border-top: 0; border-left: 1px solid var(--row-line); }
+}
+@container fc-board (max-width: 679px) {
+  .fc-use-list > .fc-jlpt-level:nth-child(n+4) { display: none; }
+}
+
 /* The N5 journey (dashboard.js journeyHtml) takes the stats card: Kana /
    Kanji / Words as three equal columns -- tabular value, "/total" muted, the
    label under it; information, not a way in -- and the three stat tiles

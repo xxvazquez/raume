@@ -182,7 +182,7 @@ alter table public.flashcard_settings add column if not exists word_edits jsonb 
 --   kind 'quiz'     key = the answer's id      value = { "id", "at", "v": vocab id, "d": direction, "r": 1 | 0 } (written once)
 --   kind 'keep'     retired; still allowed so any old rows pass the check
 --   kind 'use'      key = "<study day>|<device id>"   value = that day's use counts on that
---                   device (js/use-counts.js; replaced with each newer total). Not a
+--                   device (flashcards/use-counts.js; replaced with each newer total). Not a
 --                   learning stat: the stats read, backup and restore skip it.
 create table if not exists public.stat_records (
   id uuid primary key default gen_random_uuid(),
@@ -192,7 +192,7 @@ create table if not exists public.stat_records (
   value jsonb not null,
   unique (user_id, kind, key)
 );
--- A table made before the use counts (kind 'use': js/use-counts.js, one row a
+-- A table made before the use counts (kind 'use': js/flashcards/use-counts.js, one row a
 -- study day per device) has an older check: swap it for this one.
 alter table public.stat_records drop constraint if exists stat_records_kind_check;
 alter table public.stat_records add constraint stat_records_kind_check

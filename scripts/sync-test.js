@@ -929,7 +929,7 @@ const byId = (list, id) => list.find(x => x.id === id);
     const accU = makeAccount(), devU = makeDevice();
     accU.db.flashcard_settings = [{ user_id: "u" }];
     // A login already on the device, as at launch: the counts wait for it.
-    const wu = await openWindow(devU, accU, "u", true), U = wu.RaumeStudy.useCounts, st = wu.RaumeStudy.flashcards.store;
+    const wu = await openWindow(devU, accU, "u", true), U = wu.RaumeStudy.flashcards.useCounts, st = wu.RaumeStudy.flashcards.store;
     wu.signIn("u");
     await wait(50);
     const tap = sel => wu.document.querySelector(sel).dispatchEvent(new wu.MouseEvent("click", { bubbles: true }));
@@ -986,6 +986,82 @@ const byId = (list, id) => list.find(x => x.id === id);
     check("screens are named by what they are, never which table or note",
       ["#table-v12", "#practice", "#practice/games", "#notes/journal-2026-01-02", "#notes/books", "#help/reviewing", "#customize", ""].map(U.screenOf).join()
         === "table,practice/dashboard,practice/games,journal,books,help,customise,vocabulary");
+
+    // Time by hour, on a clock the test sets.
+    const realNow2 = wu.Date.now, total = m => Object.values(m || {}).reduce((x, y) => x + y, 0);
+    let now2 = 0, hid = false;
+    wu.Date.now = () => now2;
+    Object.defineProperty(wu.document, "hidden", { configurable: true, get: () => hid });
+    const touch = () => wu.document.dispatchEvent(new wu.Event("pointerdown"));
+    // On the study day itself, so the times fall in today's row whenever the test runs.
+    const at = (h, m, s = 0) => { const d = new wu.Date(day + "T00:00:00"); d.setHours(h, m, s, 0); return d.getTime(); };
+    const snap = () => { U.flush(); return JSON.parse(JSON.stringify(local().users.u[day])); };
+    now2 = at(20, 58); touch();
+    let a = snap();
+    now2 = at(21, 2); touch();
+    let b = snap();
+    const grew = (k, h) => (b[k][h] || 0) - (a[k][h] || 0);
+    check("a stretch across an hour is split between the two hours", Math.round(grew("hourSeconds", "20")) === 120 && Math.round(grew("hourSeconds", "21")) === 120
+      && Math.round(total(b.seconds) - total(a.seconds)) === 240);
+    now2 = at(21, 10); touch(); a = snap();
+    wu.location.hash = "#kanji"; now2 = at(21, 11); touch();
+    now2 = at(21, 11, 30); touch(); b = snap();
+    check("a screen change gives the time before it to the screen left and after it to the new one",
+      Math.round(grew("seconds", "vocabulary")) === 60 && Math.round(grew("seconds", "kanji")) === 30 && grew("screens", "kanji") === 1);
+    a = b; now2 = at(21, 40); touch(); b = snap();
+    check("five minutes without a touch stops the time: 28 minutes away adds five, to the screen and its hour",
+      Math.round(grew("seconds", "kanji")) === 300 && Math.round(grew("hourSeconds", "21")) === 300);
+    now2 = at(21, 41); touch(); a = snap();
+    now2 = at(21, 42); hid = true; wu.document.dispatchEvent(new wu.Event("visibilitychange"));
+    now2 = at(21, 50); touch();
+    now2 = at(21, 52); hid = false; wu.document.dispatchEvent(new wu.Event("visibilitychange"));
+    now2 = at(21, 52, 20); touch(); b = snap();
+    check("in the background the time pauses; back, a new session and the time runs again",
+      Math.round(grew("seconds", "kanji")) === 80 && b.sessions === a.sessions + 1);
+    now2 = at(21, 50); touch(); b = snap();
+    check("a clock set back adds nothing", Math.round(grew("seconds", "kanji")) === 80);
+    check("a day's time by hour adds up to its time by screen", Math.abs(total(b.hourSeconds) - total(b.seconds)) < 1);
+    wu.Date.now = realNow2;
+    delete wu.document.hidden;
+
+    // Stats › Usage: the account's rows with the device's own.
+    const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+    const statsPanel = wu.document.createElement("div");
+    wu.document.body.appendChild(statsPanel);
+    const openStats = async () => { wu.RaumeStudy.flashcards.dashboard.renderStats(statsPanel); await wait(50); };
+    const usage = () => statsPanel.querySelector("#fcUsage");
+    await U.refresh();
+    let sum = U.summary();
+    check("under seven days of use: collecting, with what there is so far", !sum.ready && sum.daysUsed === 2 && sum.soFar.seconds > 0);
+    await openStats();
+    check("...the heading says so once, and each card has its line so far", /^Usage · collecting, 2 of 7 days/.test(usage().textContent)
+      && usage().querySelectorAll(".fc-use-card").length === 4 && usage().querySelectorAll(".fc-home-bars").length === 0
+      && (usage().textContent.match(/collecting/g) || []).length === 1);
+
+    const other = (d, v) => ({ id: "use-" + d, user_id: "u", kind: "use", key: d + "|phone", value: Object.assign({ v: 2, day: d, device: "phone", platform: "iphone", rev: 1, sessions: 1,
+      screens: { "practice/dashboard": 2 }, controls: { study: 1 }, hours: { "08": 2 } }, v) });
+    for (let i = 1; i <= 6; i++) accU.db.stat_records.push(other(addDays(day, -i), { seconds: { "practice/dashboard": 600 }, hourSeconds: { "08": 600 } }));
+    accU.db.stat_records.push(other(addDays(day, -7), { v: 1, seconds: { "practice/dashboard": 1200 } })); // from before time by hour
+    const dev = local().device, mine = local().users.u[day];
+    accU.db.stat_records.push({ id: "stale", user_id: "u", kind: "use", key: day + "|" + dev, value: Object.assign({}, mine, { rev: 1, seconds: { vocabulary: 99999 } }) });
+    await U.refresh();
+    sum = U.summary();
+    const daily = d => sum.daily.find(x => x.day === d);
+    check("seven days in: the cards show", sum.ready && sum.daysUsed === 9);
+    check("a day the device hasn't confirmed shows its own newer total, not the account's older one", Math.round(daily(day).seconds) === Math.round(total(local().users.u[day].seconds)));
+    check("a row from before time by hour counts in the day totals but not by hour", daily(addDays(day, -7)).seconds === 1200 && sum.hourDays === 7
+      && Math.round(sum.hours[8] - (local().users.u[day].hourSeconds["08"] || 0)) === 3600);
+    const thisWeek = sum.weekly[7], thisMonth = sum.monthly[5];
+    check("the week and the month add up from the same day totals", Math.round(thisWeek.seconds) === Math.round(sum.daily.filter(x => x.day >= thisWeek.day).reduce((n, x) => n + x.seconds, 0))
+      && Math.round(thisMonth.seconds) === Math.round(sum.daily.filter(x => x.day.slice(0, 7) === thisMonth.month).reduce((n, x) => n + x.seconds, 0))
+      && Math.round(sum.total30) === Math.round(sum.daily.reduce((n, x) => n + x.seconds, 0)));
+    check("where the time goes and what I use most, by name", sum.where.some(w => w[0] === "Flashcards" && w[1] === 4800) && sum.screens[0][0] === "Flashcards"
+      && sum.controls.some(c => c[0] === "Study" && c[1] === 7) && sum.notOpened.includes("Links") && !sum.notOpened.includes("Kanji"));
+    await openStats();
+    check("Stats draws the four cards: hours, a range of days, ranked rows", !/collecting/.test(usage().textContent) && usage().querySelectorAll(".fc-home-bars").length === 2
+      && usage().querySelector('.fc-use-axis[data-n="24"]') && usage().querySelector('.fc-use-axis[data-n="14"]') && usage().querySelectorAll(".fc-use-list").length === 2);
+    usage().querySelector('[data-use-view="week"]').click();
+    check("...and Week redraws Time in raume by week", !!usage().querySelector('.fc-use-axis[data-n="8"]') && usage().querySelector('[data-use-view="week"]').getAttribute("aria-pressed") === "true");
 
     wu.signOutNow();
     await wait(20);

@@ -227,7 +227,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       kanjiCardHtml() +
       jlptCardHtml() +
       "</div>" +
-      "</div>";
+      "</div>" +
+      usageHtml();
+    bindUsage(panel);
+    var uc = window.RaumeStudy.flashcards.useCounts;
+    if (uc) uc.refresh().then(function (changed) { if (changed) redrawUsage(panel); });
     bindDashGo(panel);
     panel.querySelectorAll("[data-word-list]").forEach(function (card) {
       card.addEventListener("click", function () { pushScreen(card.dataset.wordList); });
@@ -256,6 +260,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Words practised each day": ["purple", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'],
     "Last 30 days": ["purple", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
     "What I practised": ["purple", '<path d="M3.5 5h11M3.5 9h7M3.5 13h4"/>'],
+    "When I use raume": ["indigo", '<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.6"/>'],
+    "Time in raume": ["blue", '<path d="M4 15V10M9 15V4M14 15V7.5"/>'],
+    "Where the time goes": ["teal", '<path d="M3.5 5h11M3.5 9h7M3.5 13h4"/>'],
+    "What I use most": ["slate", '<path d="M3.5 5h11M3.5 9h11M3.5 13h11"/>'],
   };
   // `extra`: trailing words on the title row (the streak's "Counts every
   // table"). `text`: the words to show instead of the card's own name.
@@ -1306,6 +1314,125 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return cardOpen("fc-kanji-card", "kanji", "Kanji", '<span class="fc-kj-count"><b>' + known + "</b> of " + total + " known</span>") +
       progressBarHtml(known, total, known + " of " + total + " kanji known") + "</button>";
   }
+  // --- Stats: Usage ---
+  // How I use raume, from flashcards/use-counts.js (signed in only): when,
+  // how long, where the time goes and what I use most. Every figure is
+  // estimated active time, read from the summary's one set of day totals.
+  // Until there are seven days of use the heading says so once, and each
+  // card shows what it has so far.
+  var usageView = "day";
+  var USAGE_VIEWS = [["day", "Day"], ["week", "Week"], ["month", "Month"]];
+  function durText(s) {
+    var m = Math.round(s / 60);
+    if (m < 1) return s > 0 ? "under 1 min" : "0 min";
+    if (m < 60) return m + " min";
+    return Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
+  }
+  // A figure as Stats sets one: the number, then its unit in body size.
+  function durFigure(s, per) {
+    var m = Math.round(s / 60), h = Math.round(s / 360) / 10;
+    var num = m < 60 ? String(m) : String(h), unit = (m < 60 ? "min" : "h") + per;
+    return '<p class="fc-home-figure"><span class="fc-home-num">' + esc(num) + '</span><span class="fc-home-unit">' + esc(unit) + "</span></p>";
+  }
+  function hourText(h) { return (h < 10 ? "0" : "") + h + ":00"; }
+  // The bars of Words practised each day, one series, n even slots, with
+  // their labels in the same n columns under them.
+  function usageBars(values, labels, aria) {
+    var H = 84, n = values.length, slot = 280 / n, w = slot * 0.6, max = Math.max.apply(null, values.concat([1]));
+    var bars = values.map(function (v, i) {
+      var h = v > 0 ? Math.max(3, Math.round(v / max * H)) : 0;
+      return h ? '<rect class="fc-home-bar-this" x="' + (i * slot + (slot - w) / 2).toFixed(2) + '" y="' + (H - h) + '" width="' + w.toFixed(2) + '" height="' + h + '" rx="2"/>' : "";
+    }).join("");
+    return '<div class="fc-home-bars-wrap"><svg class="fc-home-bars" viewBox="0 0 280 ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(aria) + '">' +
+      '<line class="fc-home-base" x1="0" y1="' + (H - 0.5) + '" x2="280" y2="' + (H - 0.5) + '" vector-effect="non-scaling-stroke"/>' + bars + "</svg></div>" +
+      '<ol class="fc-home-letters fc-use-axis" data-n="' + n + '" aria-hidden="true">' + labels.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ol>";
+  }
+  function usageCard(name, body) { return '<div class="fc-viz-card fc-viz-wide fc-use-card">' + vizTitle(name) + body + "</div>"; }
+  function usageNote(text) { return '<p class="fc-home-sub">' + esc(text) + "</p>"; }
+  function usageFoot(text) { return '<p class="fc-home-sub fc-practice-note">' + esc(text) + "</p>"; }
+  // A ranked row: the JLPT card's name, figure and bar, the bar measured
+  // against the first row.
+  function usageRow(name, figure, rest, value, top) {
+    return '<div class="fc-jlpt-level"><div class="fc-kj-row"><span class="fc-jlpt-name">' + esc(name) + '</span><span class="fc-kj-count"><b>' + esc(figure) + "</b>" + esc(rest) + "</span></div>" +
+      progressBarHtml(value, top, name + ": " + figure + rest) + "</div>";
+  }
+  function shortDay(day) { return dateText(new Date(day + "T12:00:00"), { day: "numeric", month: "short" }); }
+  function whenCard(u) {
+    if (!u.hours) return usageCard("When I use raume", usageNote(u.ready ? "No time by hour in the last 30 days." : "So far: nothing to place by hour yet."));
+    var top = u.hours.indexOf(Math.max.apply(null, u.hours));
+    if (!u.ready) return usageCard("When I use raume", usageNote("So far: most of my time around " + hourText(top) + "."));
+    var aria = u.hours.map(function (s, h) { return hourText(h) + ": " + durText(s); }).join("; ");
+    return usageCard("When I use raume", usageBars(u.hours, u.hours.map(function (s, h) { return h % 6 ? "" : String(h); }), aria) +
+      usageFoot("Mostly " + hourText(u.peak.from) + "–" + hourText(u.peak.to) + " · " + Math.round(u.peak.share * 100) + "% over " + plural(u.hourDays, "day")));
+  }
+  function timeCard(u) {
+    if (!u.ready) return usageCard("Time in raume", durFigure(u.soFar.seconds, " so far") + usageNote("Over " + plural(u.daysUsed, "day") + "."));
+    var view = usageView, list = u[view === "day" ? "daily" : view === "week" ? "weekly" : "monthly"], labels, span;
+    if (view === "day") {
+      labels = list.map(function (d) { return new Date(d.day + "T12:00:00").getDay() === 1 ? shortDay(d.day) : ""; });
+      span = "Last 14 days";
+    } else if (view === "week") {
+      labels = list.map(function (d, i) { return i % 2 ? shortDay(d.day) : ""; });
+      span = "Last 8 weeks";
+    } else {
+      labels = list.map(function (d) { return dateText(new Date(d.month + "-15T12:00:00"), { month: "short" }); });
+      span = "Last 6 months";
+    }
+    var devices = u.platforms[view], total = devices.reduce(function (a, p) { return a + p[1]; }, 0);
+    var split = devices.length > 1 ? " · " + devices.map(function (p) { return p[0] + " " + Math.round(p[1] / total * 100) + "%"; }).join(" · ") : "";
+    var aria = list.map(function (d, i) { return (d.day || d.month) + ": " + durText(d.seconds); }).join("; ");
+    return usageCard("Time in raume",
+      '<div class="fc-use-head">' + durFigure(u.average[view], " a " + view) +
+        '<div class="seg fc-use-seg" role="group" aria-label="Time in raume by">' + USAGE_VIEWS.map(function (o) {
+          return '<button type="button" data-use-view="' + o[0] + '" aria-pressed="' + (o[0] === view) + '">' + o[1] + "</button>";
+        }).join("") + "</div></div>" +
+      usageBars(list.map(function (d) { return d.seconds; }), labels, aria) + usageFoot(span + split));
+  }
+  function whereCard(u) {
+    if (!u.ready) {
+      var two = u.soFar.where.slice(0, 2).map(function (w) { return w[0] + " " + durText(w[1]); });
+      return usageCard("Where the time goes", usageNote(two.length ? "So far: " + two.join(", ") + "." : "So far: no time on a screen yet."));
+    }
+    if (!u.where.length) return usageCard("Where the time goes", usageNote("No time in the last 30 days."));
+    var shown = u.where.length > 7 ? u.where.slice(0, 6) : u.where.slice();
+    if (shown.length < u.where.length) shown.push(["Other", u.where.slice(6).reduce(function (a, w) { return a + w[1]; }, 0)]);
+    return usageCard("Where the time goes", shown.map(function (w) {
+      return usageRow(w[0], durText(w[1]), " · " + Math.round(w[1] / u.total30 * 100) + "%", w[1], shown[0][1]);
+    }).join("") + usageFoot(durText(u.total30) + " in the last 30 days"));
+  }
+  function mostCard(u) {
+    if (!u.ready) return usageCard("What I use most", usageNote("So far: " + plural(u.soFar.opens, "screen") + " opened, " + plural(u.soFar.taps, "tap") + "."));
+    function group(label, list) {
+      var top = list.slice(0, 5);
+      return '<div class="fc-use-group"><p class="fc-home-sub fc-use-label">' + esc(label) + "</p>" +
+        (top.length ? '<div class="fc-use-list">' + top.map(function (r) { return usageRow(r[0], numberText(r[1]), "", r[1], top[0][1]); }).join("") + "</div>" : usageNote("None in the last 30 days.")) + "</div>";
+    }
+    return usageCard("What I use most", '<div class="fc-use-split">' + group("Screens opened", u.screens) + group("Controls", u.controls) + "</div>" +
+      (u.notOpened.length ? usageFoot("Not opened in 30 days: " + u.notOpened.join(", ")) : ""));
+  }
+  function usageHtml() {
+    var uc = window.RaumeStudy.flashcards.useCounts, user = dataOps.currentUser();
+    if (!uc || !user) return "";
+    var u = uc.summary();
+    var head = '<h3 class="fc-dash-head">Usage' + (u.ready ? "" : " · collecting, " + Math.min(u.daysUsed, u.need) + " of " + u.need + " days") + "</h3>";
+    var cards = !u.daysUsed ? usageCard("Time in raume", usageNote("Counting starts with the next screen I open."))
+      : whenCard(u) + timeCard(u) + whereCard(u) + mostCard(u);
+    return '<div class="fc-use" id="fcUsage">' + head + '<div class="fc-dash-progress"><div class="fc-viz-grid">' + cards + "</div></div></div>";
+  }
+  // Only the Usage section is drawn again: a new range, or the account's
+  // rows arriving after the first draw.
+  function redrawUsage(panel) {
+    var el = panel.querySelector("#fcUsage");
+    if (!el) return;
+    el.outerHTML = usageHtml();
+    bindUsage(panel);
+  }
+  function bindUsage(panel) {
+    panel.querySelectorAll("[data-use-view]").forEach(function (b) {
+      b.addEventListener("click", function () { usageView = b.dataset.useView; redrawUsage(panel); });
+    });
+  }
+
   // --- Dashboard: JLPT levels ---
   // Each level's words in the reference and how many of them are Known --
   // the same Known as the green row wash (marked by me, or every card of

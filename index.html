@@ -444,6 +444,7 @@
       <li><span class="help-term">Streak</span><span class="help-desc">Days in a row with a word or kana review, or a finished puzzle or game. Every table counts.</span></li>
       <li><span class="help-term">Kana, Puzzles, Games, Kanji</span><span class="help-desc">On Stats: tap the card for the Kana tab, that kind’s own Stats or the Kanji section.</span></li>
       <li><span class="help-term">What I practised</span><span class="help-desc">On Stats: how many of the last 30 days practised had each Practice tab, and the games not played.</span></li>
+      <li><span class="help-term">Usage</span><span class="help-desc">On Stats, signed in: when I use raume, for how long, where and what I tap most. Time counts only while I touch it.</span></li>
       <li><span class="help-term">A day</span><span class="help-desc">Runs 4am to 4am, so a session past midnight still counts as that evening’s.</span></li>
       <li><span class="help-term">Missed today</span><span class="help-desc">Tap a word to practise it.</span></li>
       <li><span class="help-term">Stats</span><span class="help-desc">At the top: progress, word counts and every chart.</span></li>
@@ -612,6 +613,7 @@
        write-card.js  .writeCard   written cards' pad (a word written stroke by stroke; reads .kanjiWrite's judge)
        sentence-card.js .sentenceCard a sentence's pieces: Build's orders and verb forms, the English -> sentence card's board
        quiz.js        .quiz        Quiz: the questions a pick of tables makes, every answer given (Earlier answers)
+       use-counts.js  .useCounts   how I use raume: screens, controls, active time a day per device, signed in only (Stats › Usage)
        dashboard.js   .dashboard   Dashboard tab, review-history insights, review session flow
        views.js       .views       Settings / Help screens + a table's Study
        kana-data.js   .kanaData    built-in hiragana/katakana tables + practice groups (data only)
@@ -629,9 +631,7 @@
                        to their account; reads .flashcards.dataOps for the account)
   12. js/bug-reports.js   -> RaumeStudy.bugReports (Report a Problem: the account menu's / Help's sheet,
                        reports kept in the account or on this device; reads .flashcards.dataOps)
-  13. js/use-counts.js    -> RaumeStudy.useCounts  (how I use raume: screens, controls, active time and
-                       hours a day per device, signed in only; reads .flashcards.dataOps)
-  14. js/sw-register.js                            (service-worker registration)
+  13. js/sw-register.js                            (service-worker registration)
 -->
 <script defer src="data/vocabulary.js?v=__CACHEBUST__"></script>
 <script defer src="data/grammar.js?v=__CACHEBUST__"></script>
@@ -668,6 +668,7 @@
 <script defer src="js/flashcards/write-card.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/sentence-card.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/quiz.js?v=__CACHEBUST__"></script>
+<script defer src="js/flashcards/use-counts.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/dashboard.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/views.js?v=__CACHEBUST__"></script>
 <script defer src="js/flashcards/kana-data.js?v=__CACHEBUST__"></script>
@@ -681,6 +682,5 @@
 <script defer src="js/note-editor.js?v=__CACHEBUST__"></script>
 <script defer src="js/notes.js?v=__CACHEBUST__"></script>
 <script defer src="js/bug-reports.js?v=__CACHEBUST__"></script>
-<script defer src="js/use-counts.js?v=__CACHEBUST__"></script>
 <script defer src="js/sw-register.js?v=__CACHEBUST__"></script>
 </body></html>

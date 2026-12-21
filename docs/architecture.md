@@ -943,13 +943,15 @@ rows go up after the rest, apart: an account whose table predates that kind
 
 ### Use counts
 
-`js/use-counts.js` (`RaumeStudy.useCounts`, loaded after `bug-reports.js`;
-reads `.flashcards.dataOps` and `.store`) records how I use raume, signed in
-only. Nothing in the app shows it; the rows are read with a query.
+`js/flashcards/use-counts.js` (`RaumeStudy.flashcards.useCounts`, loaded
+after `quiz.js`, before `dashboard.js`; reads `.flashcards.dataOps` and
+`.store`) records how I use raume, signed in only, and sums it for Practice ›
+Stats › Usage.
 
 - **One row a study day per device:** `stat_records` kind `use`, key
   `<study day>|<device id>`, value `{ v, day, device, platform, rev, sessions,
-  screens, controls, seconds, hours }`. The device id is made once and kept
+  screens, controls, seconds, hourSeconds, hours }` (`v` 2; a `v` 1 row, from
+  before `hourSeconds`, has none and never gains it). The device id is made once and kept
   with the counts (`raume-use`); clearing the device starts a new id, so an
   old row is never written over with a smaller one. Rows are never pruned.
 - **What counts:** `sessions` (raume coming to the foreground); `screens`
@@ -960,8 +962,11 @@ only. Nothing in the app shows it; the rows are read with a query.
   then words such as Filter or Study, a search field's focus, an Options row
   by its setting); `seconds` (estimated active time: at each touch, key,
   wheel or scroll, the time since the last one, five minutes at most, goes
-  to the screen on show; nothing while hidden). Days are `store.studyDateStr`
-  (4am to 4am).
+  to the screen on show, the stretch up to going to the background included;
+  nothing while hidden; a clock set back adds nothing); `hourSeconds` (the
+  same time by local hour, a stretch across an hour split between the two, so
+  a day's hours add up to its screens). Days are `store.studyDateStr` (4am to
+  4am), so 00-03 sit in the evening before's row.
 - **Never lost on the way:** taps add to memory, which goes onto the device
   (`shared.keep`) a second after a change and at once on `visibilitychange`
   hidden / `pagehide`; a refused write keeps them in memory. Each write bumps
@@ -973,6 +978,17 @@ only. Nothing in the app shows it; the rows are read with a query.
   or on a project whose check lacks `use`, it all waits on the device.
 - **Apart from the learning stats:** `readStats`, the backup file and
   `mergeStats` all skip kind `use`; it has no `statWins` rule and no store.
+- **Stats › Usage** (`dashboard.js` `usageHtml`, signed in only): `refresh()`
+  reads the account's `use` rows (`fetchAllRows`), `summary()` joins them with
+  the device's own by `day|device`, the higher `rev` winning, and sums one set
+  of day totals (`seconds` of every device) into 14 days, 8 Monday weeks, 6
+  months and an average over the periods with use. When: `hourSeconds` over
+  30 days, only rows that have it, and the best three hours in a row. Where:
+  `seconds` by screen over 30 days, top six and Other. Most used: `screens`
+  and `controls` over 30 days, five each (three in a narrow column), and the
+  main screens not opened. Under seven days with use the heading reads
+  "collecting" and each card a line so far. Only the section redraws, when
+  the account's rows arrive or Day / Week / Month changes.
 - Signed out (or a guest) nothing is counted; what gathered before a sign-out
   stays with that account.
 
@@ -1144,6 +1160,8 @@ js/
     backup.js            backup & restore: guest data or the whole account (JSON file)
     puzzle-runs.js       every finished puzzle and game: the log, its numbers, Tricky words, reset
     quiz.js              Quiz: the questions a pick of tables makes, every answer given (Earlier answers)
+    use-counts.js        how I use raume: screens, controls, active time by screen and hour, a
+                         `stat_records` row a day per device, signed in only; Stats › Usage's sums
     puzzle-pdf.js        Puzzles' Save as PDF: A4 canvases packed into a hand-written PDF
     puzzle-stats.js      the Stats screen for Puzzles and Games (a pushed screen)
     write-card.js        written cards' pad: a word written stroke by stroke, in kana or with its kanji
@@ -1163,8 +1181,6 @@ js/
                         lesson notes drawn natively, any other HTML in the sealed frame
   bug-reports.js        Report a Problem: the sheet (new report / My Reports / one report),
                         kept in Supabase `bug_reports` or, as a guest or offline, `raume-bug-reports`
-  use-counts.js         how I use raume: screens, controls, active time and hours, a
-                        `stat_records` row a day per device, signed in only
 notes-frame.html        the sealed page a non-lesson note is shown in (its own CSP, no scripts)
 data/vocabulary.js      the vocabulary as plain data; every row has a permanent id
                         (adjective rows carry adj:"i" / adj:"na" for the type pill;

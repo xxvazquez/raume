@@ -216,7 +216,7 @@ window.RaumeStudy.flashcards.backup = (function () {
   function strip(rows) {
     return (rows || []).map(function (r) { var o = Object.assign({}, r); delete o.user_id; return o; });
   }
-  // stat_records' use counts (js/use-counts.js) are not part of a backup.
+  // stat_records' use counts (js/flashcards/use-counts.js) are not part of a backup.
   async function readAll(client, uid, table) {
     var res = await dataOps().fetchAllRows(function () {
       var q = client.from(table).select("*").eq("user_id", uid);

@@ -467,6 +467,8 @@ outside the tables I picked.
   and what wasn't played.
 - **Details**: card progress, reviews, what's due, then Kana, Puzzles, Games,
   Kanji and JLPT levels. A card with › opens its tab, own Stats or section.
+- **Usage**, signed in: when I use raume by hour, my time a day, week or
+  month, where the time goes and what I use most, all estimated active time.
 
 ### Settings
 
@@ -678,8 +680,8 @@ Practice works with or without an account. The two modes never mix.
 - **One backup file** holds cards, reviews, notes, Journal, my words, stats and
   settings.
 - **Use counts**: signed in, raume counts the screens I open, the controls I
-  tap, active time and the hours I use it, a row a day per device. Never what
-  I type or which word; not in the backup.
+  tap and active time, by screen and by hour, a row a day per device; Stats ›
+  Usage shows them. Never what I type or which word; not in the backup.
 - **Nothing is deleted** except my own words, tables and notes. A hidden word
   keeps its schedule and history.
 - **Sync status**: when something can't sync, Practice shows **Sync now** or
