@@ -812,65 +812,136 @@ backup is ready" sheet whose Save… tap opens it.
 
 ### localStorage keys
 
-All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
-`raume-show-romaji` — Options › Show › Romaji, `'1'` = on,
-`raume-sentence-english` — Options › Show › English in sentences, `'1'` = on (off: each sentence's English is blurred until tapped, `sentenceCovered` in interactions.js),
-`raume-folded-categories` — the Vocabulary category headers folded shut (names; browser-local),
-`raume-table-filters` — the Filter left on each Vocabulary table's screen, `{ "<table id>": { s: "new" | "tricky", l: ["1", "2"] } }` (lessons or grammar points in `l`; a table on All is absent; a synced preference),
-`raume-sidebar` — `'hidden'` when the wide window's sidebar is hidden (browser-local; theme-init.js applies it before first paint),
-`raume-palette` — Settings › Palette: `washi`, `sakura`, `matcha`, `indigo` or `sumi` (absent = Mist; a synced preference; theme-init.js sets `<html data-palette>` from it before first paint, `vocab.palette` in interactions.js changes it),
-`raume-table-views` — unused while shape views are off (`SHAPE_VIEWS_ON` in render.js); a shape-view table (calendar, months, counters, clock, kosoado, directions, family) I last left on List (`{ "26": "list" }`; absent = its shape; browser-local),
-`raume-highlight-progress` — the Options sheet's Highlight progress switch, `'0'` = off,
-`raume-bug-reports` — problem reports kept on the device, only where IndexedDB won't open (see Problem reports),
-`raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
-`raume-kana-*`, `raume-games-setup` — the
-Puzzles and Games setup screens' last choices (`{ puzzles, games }`, each mode /
-source / tables / script / size / sortBy / register / exercise; browser-local), `raume-games-saved` — a game left part-way, one per game mode (`{ v: 1, at, settings, puzzle, progress }`, the progress at its last question -- Match's at the start of its round; browser-local, never synced: cleared when the game is finished, ended or started afresh; `crosswords.js` `saveGame`), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Stats screen's Recall tile, `dashboard.measuredRecall` over the last 30 days; signed in, both count a year of `review_logs` instead, once a day; the Recall fetch also reads the 30 days' `kana_review_logs` days for Stats' What I practised, as a kana card keeps only its latest review), `raume-answer-kana` — `"1"` while Settings › Card types › English to kana is on (English to romaji answered in kana; one en-ro card, so its row and English to romaji take turns; a synced preference; `store.answerInKana`, read by `vocab-index.js` for English → Romaji and reading cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Timer › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customise table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-import-flags` — the imported words Customise › Import lists as not matching raume's tables (row ids; browser-local, dropped as each is fixed), `raume-use` — the use counts not yet confirmed by the account (`{ device, users: { <user id>: { <day>: row } } }`; browser-local, see Use counts), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-journal-count` — how many of the day's Journal questions show, 1–5 (absent = 3; a synced preference), `raume-links` — Notes › Links, the sites I learn from (`[{ url, name, group }]`, in order; absent = none; a synced preference, `notes.js` `readLinks` / `saveLinks`), `raume-notes-study` — a lesson note's English / Furigana choices (a synced preference; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-review-days` — the days I reviewed in the last five weeks with whose they are (`{ owner, days }`; browser-local), so the Dashboard's streak draws right before the review history loads), `raume-puzzle-runs` — every finished
-puzzle and game, for the Dashboard's Puzzles / Games cards and the Stats screen
-([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)):
-an array of `{ id, at, mode, n, ms, miss | right | help, setup, splits, missed }` — `mode` is
-match / listening / numbers / wordchain / sentences / crossword / arroword / wordsearch (plus `oddone`, `pictures`, `kanatiles` and `speedsort`, retired games whose logged runs keep their stats; `arroword` is Crossword's Arrows layout, counted under Crossword by `styleOf`, its bests keyed `setup|arrows`); `setup` is
-`source|script|count` (source `flashcards`, `tables:<ids>` or `tricky`; script `kana|type` for Word chain;
-Sentences is `sentences|both·polite·casual|count` (`|particles`, `|verbform` or `|meaning` added for those exercises); Numbers is `numbers|kind|count`, logged with no `missed` (its questions are no vocab ids), `missed` its sentence ids,
-typed since 2026-10 — older `kana` runs were the pick-from-four version); a Word chain run also keeps
-`help` (hints) when it used any;
-`ended` marks a Match / Listening game stopped early (only its finished
-rounds / answered words, with `sizes` = those Match rounds' pair counts —
-it counts everywhere except personal bests and the finish card's rank);
-`missed` the vocab ids a game caught me on (a wrong pair, a wrong answer, a
-revealed word or letter, a square Check marked wrong — Tricky words); a grid or
-word search is logged once when solved, never when revealed in full. Reset stats
-for a style adds a marker `{ mode, reset: true }` and drops that style's older
-games — the marker survives the union merge, so a reset stays reset on every
-device, and every count ignores that style's games up to its latest marker.
-One game is removed the same way (`puzzleRuns.remove(ids)`, run from the
-console: no screen offers it): a marker
-`{ mode: "removed", removes: <id> }`, a mode no older copy of raume reads, and
-every log the marker reaches drops that game; `isMarker` keeps both kinds out
-of every count and day. Newest 500 kept, plus any older game that still holds a record (a personal
-best, a style's best, Match's fastest round of a size) and each style's latest
-reset marker and every removal marker — a record only goes by being beaten or reset;
-signed in, each game is pushed best-effort as its own `stat_records` row
-and merged back on sign-in by id), `raume-quiz-answers` — every Quiz answer
-([`js/flashcards/quiz.js`](../js/flashcards/quiz.js)): an array of
-`{ id, at, v, d, r, t }` (vocab id, card type, 1 right / 0 wrong, `t: 1` on a
-missed question's second go, which By card type leaves out), saved as it's
-checked; it feeds Earlier answers and By card type and never touches a card or
-FSRS (answers before Quiz's latest reset marker in `raume-puzzle-runs` don't
-count). Each round is also a `raume-puzzle-runs` record, mode `quiz` (`n`
-first tries, `right`, `missed`, `setup` = source|lessons|card types), for
-Quiz stats; it never counts in a puzzle or game number or their Tricky words. Signed in,
-each answer is a `stat_records` row (`quiz`), merged back by id; a guest
-backup carries it, `raume-kanji-write-outline` — Write it's Outline switch (a synced preference),
-`raume-kanji-known` — kanji, words *and kana* marked Known
-([`js/vocab/kanji-known.js`](../js/vocab/kanji-known.js), `RaumeStudy.knownKanji`;
-the name predates words):
-`{ vocabId | kanaItemId: { k: 1|0, t: ms } }` (a kana by its item id,
-`hira-gojuon:あ`: known in the chart and Stats, out of the Kana drill), an un-mark kept as `k: 0` so a merge can tell
-it from never-marked (a marked word is Known and out of study, see
-`masteredVocab` above); signed in, each change is pushed best-effort as its own
-`stat_records` row and `fetchAllFromServer()` merges per kanji,
-newest change winning).
+All prefixed `raume-`:
+
+- `raume-theme`, `raume-show-polite`
+- `raume-show-romaji` — Options › Show › Romaji, `'1'` = on
+- `raume-sentence-english` — Options › Show › English in sentences, `'1'` = on
+  (off: each sentence's English is blurred until tapped, `sentenceCovered` in
+  interactions.js)
+- `raume-folded-categories` — the Vocabulary category headers folded shut
+  (names; browser-local)
+- `raume-table-filters` — the Filter left on each Vocabulary table's screen, `{
+  "<table id>": { s: "new" | "tricky", l: ["1", "2"] } }` (lessons or grammar
+  points in `l`; a table on All is absent; a synced preference)
+- `raume-sidebar` — `'hidden'` when the wide window's sidebar is hidden
+  (browser-local; theme-init.js applies it before first paint)
+- `raume-palette` — Settings › Palette: `washi`, `sakura`, `matcha`, `indigo` or
+  `sumi` (absent = Mist; a synced preference; theme-init.js sets `<html
+  data-palette>` from it before first paint, `vocab.palette` in interactions.js
+  changes it)
+- `raume-table-views` — unused while shape views are off (`SHAPE_VIEWS_ON` in
+  render.js); a shape-view table (calendar, months, counters, clock, kosoado,
+  directions, family) I last left on List (`{ "26": "list" }`; absent = its
+  shape; browser-local)
+- `raume-highlight-progress` — the Options sheet's Highlight progress switch,
+  `'0'` = off
+- `raume-bug-reports` — problem reports kept on the device, only where IndexedDB
+  won't open (see Problem reports)
+- `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
+  `raume-kana-*`
+- `raume-games-setup` — the Puzzles and Games setup screens' last choices (`{
+  puzzles, games }`, each mode / source / tables / script / size / sortBy /
+  register / exercise; browser-local)
+- `raume-games-saved` — a game left part-way, one per game mode (`{ v: 1, at,
+  settings, puzzle, progress }`, the progress at its last question -- Match's at
+  the start of its round; browser-local, never synced: cleared when the game is
+  finished, ended or started afresh; `crosswords.js` `saveGame`), the guest
+  flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review,
+  remembered] }`, 400 days kept, for the Stats screen's Recall tile,
+  `dashboard.measuredRecall` over the last 30 days; signed in, both count a year
+  of `review_logs` instead, once a day; the Recall fetch also reads the 30 days'
+  `kana_review_logs` days for Stats' What I practised, as a kana card keeps only
+  its latest review)
+- `raume-answer-kana` — `"1"` while Settings › Card types › English to kana is
+  on (English to romaji answered in kana; one en-ro card, so its row and English
+  to romaji take turns; a synced preference; `store.answerInKana`, read by
+  `vocab-index.js` for English → Romaji and reading cards)
+- `raume-card-seconds` / `raume-kana-seconds` — Settings › Timer › Time per card
+  / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced
+  preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`)
+- `raume-app-badge` — `"1"` when Settings › App › Badge is on (browser-local;
+  `bootstrap.js` recounts after every `store.onSave`, on visibility change and
+  every five minutes)
+- `raume-last-backup` — when this device last saved a backup (ISO time;
+  browser-local)
+- `raume-recent-searches` — the reference search's Recent list (newest first, at
+  most eight; browser-local)
+- `raume-table-picker-recent` — the Customise table sheet's Recent tables (ids,
+  newest first, at most four; browser-local)
+- `raume-import-flags` — the imported words Customise › Import lists as not
+  matching raume's tables (row ids; browser-local, dropped as each is fixed)
+- `raume-use` — the use counts not yet confirmed by the account (`{ device,
+  users: { <user id>: { <day>: row } } }`; browser-local, see Use counts)
+- `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see
+  Journal)
+- `raume-journal-drafts` — what's written in a Journal field and not added yet
+  (browser-local)
+- `raume-journal-count` — how many of the day's Journal questions show, 1–5
+  (absent = 3; a synced preference)
+- `raume-links` — Notes › Links, the sites I learn from (`[{ url, name, group
+  }]`, in order; absent = none; a synced preference, `notes.js` `readLinks` /
+  `saveLinks`)
+- `raume-notes-study` — a lesson note's English / Furigana choices (a synced
+  preference; the notes themselves live in IndexedDB `raume-notes`, see Class
+  notes)
+- `raume-review-days` — the days I reviewed in the last five weeks with whose
+  they are (`{ owner, days }`; browser-local), so the Dashboard's streak draws
+  right before the review history loads
+- `raume-puzzle-runs` — every finished puzzle and game, for the Dashboard's
+  Puzzles / Games cards and the Stats screen
+  ([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)): an array
+  of `{ id, at, mode, n, ms, miss | right | help, setup, splits, missed }` —
+  `mode` is match / listening / numbers / wordchain / sentences / crossword /
+  arroword / wordsearch (plus `oddone`, `pictures`, `kanatiles` and `speedsort`,
+  retired games whose logged runs keep their stats; `arroword` is Crossword's
+  Arrows layout, counted under Crossword by `styleOf`, its bests keyed
+  `setup|arrows`); `setup` is `source|script|count` (source `flashcards`,
+  `tables:<ids>` or `tricky`; script `kana|type` for Word chain; Sentences is
+  `sentences|both·polite·casual|count` (`|particles`, `|verbform` or `|meaning`
+  added for those exercises); Numbers is `numbers|kind|count`, logged with no
+  `missed` (its questions are no vocab ids), `missed` its sentence ids, typed
+  since 2026-10 — older `kana` runs were the pick-from-four version); a Word
+  chain run also keeps `help` (hints) when it used any; `ended` marks a Match /
+  Listening game stopped early (only its finished rounds / answered words, with
+  `sizes` = those Match rounds' pair counts — it counts everywhere except
+  personal bests and the finish card's rank); `missed` the vocab ids a game
+  caught me on (a wrong pair, a wrong answer, a revealed word or letter, a
+  square Check marked wrong — Tricky words); a grid or word search is logged
+  once when solved, never when revealed in full. Reset stats for a style adds a
+  marker `{ mode, reset: true }` and drops that style's older games — the marker
+  survives the union merge, so a reset stays reset on every device, and every
+  count ignores that style's games up to its latest marker. One game is removed
+  the same way (`puzzleRuns.remove(ids)`, run from the console: no screen offers
+  it): a marker `{ mode: "removed", removes: <id> }`, a mode no older copy of
+  raume reads, and every log the marker reaches drops that game; `isMarker`
+  keeps both kinds out of every count and day. Newest 500 kept, plus any older
+  game that still holds a record (a personal best, a style's best, Match's
+  fastest round of a size) and each style's latest reset marker and every
+  removal marker — a record only goes by being beaten or reset; signed in, each
+  game is pushed best-effort as its own `stat_records` row and merged back on
+  sign-in by id
+- `raume-quiz-answers` — every Quiz answer
+  ([`js/flashcards/quiz.js`](../js/flashcards/quiz.js)): an array of `{ id, at,
+  v, d, r, t }` (vocab id, card type, 1 right / 0 wrong, `t: 1` on a missed
+  question's second go, which By card type leaves out), saved as it's checked;
+  it feeds Earlier answers and By card type and never touches a card or FSRS
+  (answers before Quiz's latest reset marker in `raume-puzzle-runs` don't
+  count). Each round is also a `raume-puzzle-runs` record, mode `quiz` (`n`
+  first tries, `right`, `missed`, `setup` = source|lessons|card types), for Quiz
+  stats; it never counts in a puzzle or game number or their Tricky words.
+  Signed in, each answer is a `stat_records` row (`quiz`), merged back by id; a
+  guest backup carries it
+- `raume-kanji-write-outline` — Write it's Outline switch (a synced preference)
+- `raume-kanji-known` — kanji, words *and kana* marked Known
+  ([`js/vocab/kanji-known.js`](../js/vocab/kanji-known.js),
+  `RaumeStudy.knownKanji`; the name predates words): `{ vocabId | kanaItemId: {
+  k: 1|0, t: ms } }` (a kana by its item id, `hira-gojuon:あ`: known in the chart
+  and Stats, out of the Kana drill), an un-mark kept as `k: 0` so a merge can
+  tell it from never-marked (a marked word is Known and out of study, see
+  `masteredVocab` above); signed in, each change is pushed best-effort as its
+  own `stat_records` row and `fetchAllFromServer()` merges per kanji, newest
+  change winning
 
 Two more, both retry state for the account sync (see "Retrying a failed
 account push" below), browser-local, never synced themselves:
@@ -1257,9 +1328,10 @@ favicon.png             48px favicon (index.html links this, not the master icon
 icons/                  PWA app icons — see scripts/generate-icons.py; launch/ = iOS launch images (generate-launch-images.py)
 brand/                  the raume logo kit, not served: logo.png (the master app icon, the mark on
                         white; source of the favicon + icons), every lockup and size in light/ and dark/
-scripts/                vocab validator, import checker, id + icon + launch-image + audio
-                        generators, the deploy's CSS-comment strip + asset stamping, smoke + SW tests,
-                        the sentence checks (sentence-checks.js), their test and report
+scripts/                vocab validator, import checker, id (generate-vocab-ids.js) + icon +
+                        launch-image + audio generators, the deploy's CSS-comment strip + asset
+                        stamping, smoke + sync + SW tests, the sentence checks (sentence-checks.js),
+                        their test (sentence-checks-test.js) and report
 docs/guide/             raume in pictures (not served): README.md, its pictures, and screens/, the
                         plain screenshots generate-guide-images.py crops and numbers them from
 private-notes/          gitignored: my own class files

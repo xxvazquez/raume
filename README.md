@@ -1,8 +1,9 @@
 # raume
 
-A fast, static reference for Japanese food, kitchen and N5 vocabulary, with an
-FSRS-scheduled flashcards trainer built on top. Made for quick lookups while
-cooking or studying, and for printing clean A4 study sheets.
+A fast, static reference for beginner Japanese (N5 to N4): vocabulary and kanji
+tables with furigana, audio and search, plus FSRS-scheduled flashcards and
+practice. Made for quick lookups and daily study, and for printing clean A4
+study sheets.
 
 **Live at [xxvazquez.github.io/raume](https://xxvazquez.github.io/raume/)**
 

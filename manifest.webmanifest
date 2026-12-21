@@ -1,7 +1,7 @@
 {
   "name": "raume — Japanese vocabulary reference",
   "short_name": "raume",
-  "description": "A searchable Japanese vocabulary reference with furigana, romaji and English, organised by category.",
+  "description": "A beginner Japanese reference, N5 to N4: vocabulary and kanji with furigana and audio, plus FSRS-scheduled flashcards and practice.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
