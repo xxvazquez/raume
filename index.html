@@ -518,9 +518,9 @@
     <h1>About raume</h1>
     <h2 class="help-head set-head">Privacy<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="helpPrivacyFoot" aria-label="About Privacy"><svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg></button></h2>
     <div class="list">
-      <p class="list-row help-static">No tracking, ads or cookies</p>
+      <p class="list-row help-static">No ads, cookies or outside tracking</p>
     </div>
-    <p class="list-foot" id="helpPrivacyFoot" hidden>As a guest everything stays on this device; signed in, it syncs to my own private account (Supabase, stored in the EU). GitHub Pages hosts the site and logs visitors’ IP addresses for security.</p>
+    <p class="list-foot" id="helpPrivacyFoot" hidden>As a guest everything stays on this device; signed in, it syncs to my own private account (Supabase, stored in the EU), with counts of the screens and controls I use. GitHub Pages hosts the site and logs visitors’ IP addresses for security.</p>
     <div class="list help-more">
       <a class="list-row help-out" href="https://ko-fi.com/raume" target="_blank" rel="noopener"><span>Support raume</span></a>
     </div>
@@ -629,7 +629,9 @@
                        to their account; reads .flashcards.dataOps for the account)
   12. js/bug-reports.js   -> RaumeStudy.bugReports (Report a Problem: the account menu's / Help's sheet,
                        reports kept in the account or on this device; reads .flashcards.dataOps)
-  13. js/sw-register.js                            (service-worker registration)
+  13. js/use-counts.js    -> RaumeStudy.useCounts  (how I use raume: screens, controls, active time and
+                       hours a day per device, signed in only; reads .flashcards.dataOps)
+  14. js/sw-register.js                            (service-worker registration)
 -->
 <script defer src="data/vocabulary.js?v=__CACHEBUST__"></script>
 <script defer src="data/grammar.js?v=__CACHEBUST__"></script>
@@ -679,5 +681,6 @@
 <script defer src="js/note-editor.js?v=__CACHEBUST__"></script>
 <script defer src="js/notes.js?v=__CACHEBUST__"></script>
 <script defer src="js/bug-reports.js?v=__CACHEBUST__"></script>
+<script defer src="js/use-counts.js?v=__CACHEBUST__"></script>
 <script defer src="js/sw-register.js?v=__CACHEBUST__"></script>
 </body></html>

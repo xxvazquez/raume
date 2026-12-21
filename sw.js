@@ -94,6 +94,7 @@ const VERSIONED = [
   'js/note-editor.js',
   'js/notes.js',
   'js/bug-reports.js',
+  'js/use-counts.js',
   'js/sw-register.js',
 ];
 

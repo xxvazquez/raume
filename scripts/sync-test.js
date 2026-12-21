@@ -68,6 +68,7 @@ function makeAccount() {
     const q = {
       select() { return q; }, order() { return q; }, limit() { return q; },
       eq(k, v) { st.filters.push(r => r[k] === v || (k === "updated_at" && Date.parse(r[k]) === Date.parse(v))); return q; },
+      neq(k, v) { st.filters.push(r => r[k] !== v); return q; },
       gt(k, v) { st.filters.push(r => r[k] > v); return q; }, gte(k, v) { st.filters.push(r => r[k] >= v); return q; },
       in(k, v) { st.filters.push(r => v.includes(r[k])); return q; },
       not(k, op, v) { st.filters.push(r => r[k] != null); return q; },
@@ -921,6 +922,78 @@ const byId = (list, id) => list.find(x => x.id === id);
     check("the open table deleted on another device goes back to the list", seen(w7) === "closed" && !w7.document.querySelector('[data-table="' + T + '"]')
       && w7.document.querySelectorAll("#vocabulary > .table-section:not(.page-hidden)").length > 10);
     w7.close();
+  }
+
+  console.log("Use counts");
+  {
+    const accU = makeAccount(), devU = makeDevice();
+    accU.db.flashcard_settings = [{ user_id: "u" }];
+    // A login already on the device, as at launch: the counts wait for it.
+    const wu = await openWindow(devU, accU, "u", true), U = wu.RaumeStudy.useCounts, st = wu.RaumeStudy.flashcards.store;
+    wu.signIn("u");
+    await wait(50);
+    const tap = sel => wu.document.querySelector(sel).dispatchEvent(new wu.MouseEvent("click", { bubbles: true }));
+    const local = () => JSON.parse(devU.text.get("raume-use"));
+    const rows = () => (accU.db.stat_records || []).filter(r => r.kind === "use");
+    const day = st.studyDateStr(), row = () => rows().find(r => r.key.startsWith(day + "|"));
+    await U.send();
+    check("signed in, the day's row reaches the account: a session, a screen and its hour", row() && row().value.sessions === 1
+      && row().value.screens.vocabulary === 1 && Object.values(row().value.hours).reduce((a, b) => a + b, 0) === 1 && /^\d{4}-\d\d-\d\d\|/.test(row().key));
+
+    accU.mode = "down";
+    tap("#optionsBtn");
+    await U.send();
+    check("offline, a tap waits on the device", local().users.u[day].controls.options === 1 && !row().value.controls.options);
+    accU.mode = "ok";
+    await U.send();
+    check("...and reaches the account once it's back", row().value.controls.options === 1 && local().users.u[day].sent === local().users.u[day].rev);
+
+    // An upload still on its way while more taps land: the newer counts stay.
+    accU.onWrite = async () => { tap("#optionsBtn"); U.flush(); };
+    tap("#optionsBtn");
+    await U.send();
+    check("a tap during an upload isn't marked as sent", local().users.u[day].controls.options === 3 && local().users.u[day].sent < local().users.u[day].rev);
+    await U.send();
+    check("...and goes up with the next one", row().value.controls.options === 3);
+
+    // A past day leaves the device only once the account holds its last total.
+    const past = "2026-01-05", s = local();
+    s.users.u[past] = { v: 1, day: past, device: s.device, platform: "mac", rev: 3, sent: 3, sessions: 2, screens: { kanji: 2 }, controls: {}, seconds: { kanji: 40 }, hours: { "21": 2 } };
+    devU.text.set("raume-use", JSON.stringify(s));
+    accU.db.stat_records.push({ id: "late", user_id: "u", kind: "use", key: past + "|" + s.device, value: Object.assign({}, s.users.u[past], { rev: 2, sessions: 1 }) });
+    delete accU.db.stat_records.at(-1).value.sent;
+    await U.send();
+    check("a past day the account holds an older total of stays on the device", !!local().users.u[past] && local().users.u[past].sent === 2);
+    await U.send();
+    const pastRow = rows().find(r => r.key.startsWith(past + "|"));
+    check("...is sent again, then leaves it once the account holds it", !local().users.u[past] && pastRow.value.rev === 3 && pastRow.value.sessions === 2 && !("sent" in pastRow.value));
+    check("today's row stays on the device", !!local().users.u[day]);
+
+    // Active time: a touch now and then while a screen is on show.
+    const realNow = wu.Date.now;
+    let t = realNow();
+    wu.Date.now = () => t;
+    wu.document.dispatchEvent(new wu.Event("pointerdown"));
+    U.flush();
+    const before = local().users.u[day].seconds.vocabulary || 0;
+    t += 30000; wu.document.dispatchEvent(new wu.Event("pointerdown"));
+    t += 20 * 60000; wu.document.dispatchEvent(new wu.Event("pointerdown"));
+    wu.Date.now = realNow;
+    U.flush();
+    check("active time adds the gaps between touches, five minutes at most", Math.round(local().users.u[day].seconds.vocabulary - before) === 330);
+
+    check("the use rows stay out of a backup", (await wu.RaumeStudy.flashcards.backup.prepareAccountBackup()).indexOf('"use"') < 0 && rows().length === 2);
+    check("screens are named by what they are, never which table or note",
+      ["#table-v12", "#practice", "#practice/games", "#notes/journal-2026-01-02", "#notes/books", "#help/reviewing", "#customize", ""].map(U.screenOf).join()
+        === "table,practice/dashboard,practice/games,journal,books,help,customise,vocabulary");
+
+    wu.signOutNow();
+    await wait(20);
+    const kept = JSON.stringify(local());
+    tap("#optionsBtn");
+    U.flush();
+    check("signed out, nothing is counted", JSON.stringify(local()) === kept);
+    wu.close();
   }
 
   console.log(failures ? "\n" + failures + " failed." : "\nAll sync checks passed.");

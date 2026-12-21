@@ -216,8 +216,12 @@ window.RaumeStudy.flashcards.backup = (function () {
   function strip(rows) {
     return (rows || []).map(function (r) { var o = Object.assign({}, r); delete o.user_id; return o; });
   }
+  // stat_records' use counts (js/use-counts.js) are not part of a backup.
   async function readAll(client, uid, table) {
-    var res = await dataOps().fetchAllRows(function () { return client.from(table).select("*").eq("user_id", uid); });
+    var res = await dataOps().fetchAllRows(function () {
+      var q = client.from(table).select("*").eq("user_id", uid);
+      return table === "stat_records" ? q.neq("kind", "use") : q;
+    });
     if (res.error) throw res.error;
     return strip(res.data);
   }
@@ -586,7 +590,7 @@ window.RaumeStudy.flashcards.backup = (function () {
     var rows = st.rows(st.parts(a.statRecords || []))
       .concat(st.rows({ runs: s.puzzle_runs || [], journey: s.journey, known: s.known_kanji || {} }));
     if (!rows.length) return 0;
-    var res = await dataOps().fetchAllRows(function () { return client.from("stat_records").select("id,kind,key,value").eq("user_id", uid); });
+    var res = await dataOps().fetchAllRows(function () { return client.from("stat_records").select("id,kind,key,value").eq("user_id", uid).neq("kind", "use"); });
     if (res.error) { if (st.missingTable(res.error)) return 0; throw res.error; }
     var have = {};
     res.data.forEach(function (r) { have[r.kind + "\n" + r.key] = r.value; });

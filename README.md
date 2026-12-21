@@ -677,6 +677,9 @@ Practice works with or without an account. The two modes never mix.
   silent loss.
 - **One backup file** holds cards, reviews, notes, Journal, my words, stats and
   settings.
+- **Use counts**: signed in, raume counts the screens I open, the controls I
+  tap, active time and the hours I use it, a row a day per device. Never what
+  I type or which word; not in the backup.
 - **Nothing is deleted** except my own words, tables and notes. A hidden word
   keeps its schedule and history.
 - **Sync status**: when something can't sync, Practice shows **Sync now** or

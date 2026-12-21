@@ -776,7 +776,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   }
   // fetchAllFromServer: the account's rows, merged per kind -> { runs, journey, known }.
   async function readStats(client, user) {
-    var res = await fetchAllRows(function () { return client.from(STAT_TABLE).select("id,kind,key,value").eq("user_id", user.id); });
+    var res = await fetchAllRows(function () { return client.from(STAT_TABLE).select("id,kind,key,value").eq("user_id", user.id).neq("kind", "use"); });
     if (res.error && !missingTable(res.error)) throw res.error;
     var server = [];
     if (res.error) {

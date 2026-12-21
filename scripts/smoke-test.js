@@ -3531,14 +3531,14 @@ async function main() {
     ops.currentUser = realUser;
     BR.__testHooks.setPlainSignOut(realSignOut);
     mem = [];
-    check("About raume's Privacy is one line, what's kept where behind its ⓘ: guest data on the device, the account in the EU, GitHub Pages' IP logs", (() => {
+    check("About raume's Privacy is one line, what's kept where behind its ⓘ: guest data on the device, the account in the EU with the use counts, GitHub Pages' IP logs", (() => {
       const foot = document.getElementById("helpPrivacyFoot"), info = document.querySelector('.help-about .set-info');
-      const line = document.querySelector(".help-about .help-static").textContent === "No tracking, ads or cookies";
+      const line = document.querySelector(".help-about .help-static").textContent === "No ads, cookies or outside tracking";
       const t = foot.textContent, closed = foot.hidden;
       info.click();
       const open = !foot.hidden && info.getAttribute("aria-expanded") === "true";
       info.click();
-      return line && closed && open && foot.hidden && /stays on this device/.test(t) && /stored in the EU/.test(t) && /GitHub Pages/.test(t);
+      return line && closed && open && foot.hidden && /stays on this device/.test(t) && /stored in the EU/.test(t) && /screens and controls I use/.test(t) && /GitHub Pages/.test(t);
     })());
     const toast = document.querySelector(".undo-toast");
     if (toast) toast.remove();
@@ -4970,6 +4970,7 @@ async function main() {
         const api = {
           select(cols) { if (st.op === "select") st.cols = cols || "*"; else st.ret = cols || "*"; return api; },
           eq(c, v) { st.filters.push(r => r[c] === v); return api; },
+          neq(c, v) { st.filters.push(r => r[c] !== v); return api; },
           in(c, arr) { st.filters.push(r => arr.includes(r[c])); return api; },
           order() { return api; },
           range(a, b) { st.range = [a, b]; return api; },

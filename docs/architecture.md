@@ -772,8 +772,8 @@ the backup along.
 clear on sign-out; Supabase's free plan keeps no backups), so
 `buildAccountBackup()` reads every row the account owns with the anon key —
 `flashcards`, `review_logs`, `kana_cards`, `kana_review_logs`, the
-`flashcard_settings` row, `custom_tables`, `custom_rows`, `stat_records`,
-`bug_reports` and `notes` (html
+`flashcard_settings` row, `custom_tables`, `custom_rows`, `stat_records`
+(less its `use` rows), `bug_reports` and `notes` (html
 four notes at a time; they can be 5 MB each) — through `fetchAllRows`, with
 `user_id` stripped; `journal_entries`, which has no id, is paged by day.
 `scripts/sync-test.js` fails when `schema.sql` has a table the file lacks.
@@ -822,7 +822,7 @@ All prefixed `raume-` (`raume-theme`, `raume-show-polite`,
 `raume-table-custom`, `raume-custom-vocab-*`, `raume-flashcards-*`,
 `raume-kana-*`, `raume-games-setup` — the
 Puzzles and Games setup screens' last choices (`{ puzzles, games }`, each mode /
-source / tables / script / size / sortBy / register / exercise; browser-local), `raume-games-saved` — a game left part-way, one per game mode (`{ v: 1, at, settings, puzzle, progress }`, the progress at its last question -- Match's at the start of its round; browser-local, never synced: cleared when the game is finished, ended or started afresh; `crosswords.js` `saveGame`), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends and the Stats screen's Recall tile, `dashboard.measuredRecall` over the last 30 days; signed in, both count a year of `review_logs` instead, once a day; the Recall fetch also reads the 30 days' `kana_review_logs` days for Stats' What I practised, as a kana card keeps only its latest review), `raume-answer-kana` — `"1"` while Settings › Card types › English to kana is on (English to romaji answered in kana; one en-ro card, so its row and English to romaji take turns; a synced preference; `store.answerInKana`, read by `vocab-index.js` for English → Romaji and reading cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Timer › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customise table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-import-flags` — the imported words Customise › Import lists as not matching raume's tables (row ids; browser-local, dropped as each is fixed), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-journal-count` — how many of the day's Journal questions show, 1–5 (absent = 3; a synced preference), `raume-links` — Notes › Links, the sites I learn from (`[{ url, name, group }]`, in order; absent = none; a synced preference, `notes.js` `readLinks` / `saveLinks`), `raume-notes-study` — a lesson note's English / Furigana choices (a synced preference; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-review-days` — the days I reviewed in the last five weeks with whose they are (`{ owner, days }`; browser-local), so the Dashboard's streak draws right before the review history loads), `raume-puzzle-runs` — every finished
+source / tables / script / size / sortBy / register / exercise; browser-local), `raume-games-saved` — a game left part-way, one per game mode (`{ v: 1, at, settings, puzzle, progress }`, the progress at its last question -- Match's at the start of its round; browser-local, never synced: cleared when the game is finished, ended or started afresh; `crosswords.js` `saveGame`), the guest flashcard cache's `reviewDays` (`{ "YYYY-MM-DD": [reviews, of cards in review, remembered] }`, 400 days kept, for the Dashboard's Trends and the Stats screen's Recall tile, `dashboard.measuredRecall` over the last 30 days; signed in, both count a year of `review_logs` instead, once a day; the Recall fetch also reads the 30 days' `kana_review_logs` days for Stats' What I practised, as a kana card keeps only its latest review), `raume-answer-kana` — `"1"` while Settings › Card types › English to kana is on (English to romaji answered in kana; one en-ro card, so its row and English to romaji take turns; a synced preference; `store.answerInKana`, read by `vocab-index.js` for English → Romaji and reading cards), `raume-card-seconds` / `raume-kana-seconds` — Settings › Timer › Time per card / Time per kana in seconds (10, 15, 20 or 30; absent = off; synced preferences; `store.cardSeconds` / `kanaSeconds`, run by `shared.cardTimer`), `raume-app-badge` — `"1"` when Settings › App › Badge is on (browser-local; `bootstrap.js` recounts after every `store.onSave`, on visibility change and every five minutes), `raume-last-backup` — when this device last saved a backup (ISO time; browser-local), `raume-recent-searches` — the reference search's Recent list (newest first, at most eight; browser-local), `raume-table-picker-recent` — the Customise table sheet's Recent tables (ids, newest first, at most four; browser-local), `raume-import-flags` — the imported words Customise › Import lists as not matching raume's tables (row ids; browser-local, dropped as each is fixed), `raume-use` — the use counts not yet confirmed by the account (`{ device, users: { <user id>: { <day>: row } } }`; browser-local, see Use counts), `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see Journal), `raume-journal-drafts` — what's written in a Journal field and not added yet (browser-local), `raume-journal-count` — how many of the day's Journal questions show, 1–5 (absent = 3; a synced preference), `raume-links` — Notes › Links, the sites I learn from (`[{ url, name, group }]`, in order; absent = none; a synced preference, `notes.js` `readLinks` / `saveLinks`), `raume-notes-study` — a lesson note's English / Furigana choices (a synced preference; the notes themselves live in IndexedDB `raume-notes`, see Class notes), `raume-review-days` — the days I reviewed in the last five weeks with whose they are (`{ owner, days }`; browser-local), so the Dashboard's streak draws right before the review history loads), `raume-puzzle-runs` — every finished
 puzzle and game, for the Dashboard's Puzzles / Games cards and the Stats screen
 ([`js/flashcards/puzzle-runs.js`](../js/flashcards/puzzle-runs.js)):
 an array of `{ id, at, mode, n, ms, miss | right | help, setup, splits, missed }` — `mode` is
@@ -940,6 +940,41 @@ rows go up after the rest, apart: an account whose table predates that kind
 - A project without the table yet (`PGRST205` / `42P01`) keeps these stats
   on the device until `schema.sql` is
   re-run; the next fetch then sends them all.
+
+### Use counts
+
+`js/use-counts.js` (`RaumeStudy.useCounts`, loaded after `bug-reports.js`;
+reads `.flashcards.dataOps` and `.store`) records how I use raume, signed in
+only. Nothing in the app shows it; the rows are read with a query.
+
+- **One row a study day per device:** `stat_records` kind `use`, key
+  `<study day>|<device id>`, value `{ v, day, device, platform, rev, sessions,
+  screens, controls, seconds, hours }`. The device id is made once and kept
+  with the counts (`raume-use`); clearing the device starts a new id, so an
+  old row is never written over with a smaller one. Rows are never pruned.
+- **What counts:** `sessions` (raume coming to the foreground); `screens`
+  (an opening by screen name from the address: `table`, `kanji`,
+  `practice/<tab>`, `journal`, `book`…, never which table, word or note --
+  coming back to raume counts the screen again); `hours` (those openings by
+  local hour, `"00"`-`"23"`); `controls` (taps on a fixed list: ids, classes,
+  then words such as Filter or Study, a search field's focus, an Options row
+  by its setting); `seconds` (estimated active time: at each touch, key,
+  wheel or scroll, the time since the last one, five minutes at most, goes
+  to the screen on show; nothing while hidden). Days are `store.studyDateStr`
+  (4am to 4am).
+- **Never lost on the way:** taps add to memory, which goes onto the device
+  (`shared.keep`) a second after a change and at once on `visibilitychange`
+  hidden / `pagehide`; a refused write keeps them in memory. Each write bumps
+  the day's `rev`. Sending (sign-in, back to the foreground, `online`, going
+  to the background) upserts every day whose `rev` is past its `sent`, then
+  marks `sent` with the `rev` it carried, so counts added mid-upload go next
+  time. A past day leaves the device only after a read-back shows the
+  account holding its `rev`; else `sent` drops and it goes again. Offline,
+  or on a project whose check lacks `use`, it all waits on the device.
+- **Apart from the learning stats:** `readStats`, the backup file and
+  `mergeStats` all skip kind `use`; it has no `statWins` rule and no store.
+- Signed out (or a guest) nothing is counted; what gathered before a sign-out
+  stays with that account.
 
 ### Preferences and answer times
 
@@ -1128,6 +1163,8 @@ js/
                         lesson notes drawn natively, any other HTML in the sealed frame
   bug-reports.js        Report a Problem: the sheet (new report / My Reports / one report),
                         kept in Supabase `bug_reports` or, as a guest or offline, `raume-bug-reports`
+  use-counts.js         how I use raume: screens, controls, active time and hours, a
+                        `stat_records` row a day per device, signed in only
 notes-frame.html        the sealed page a non-lesson note is shown in (its own CSP, no scripts)
 data/vocabulary.js      the vocabulary as plain data; every row has a permanent id
                         (adjective rows carry adj:"i" / adj:"na" for the type pill;
