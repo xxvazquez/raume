@@ -1343,7 +1343,7 @@ Installable and offline-capable once visited.
 
 ```bash
 npm run validate            # check every JS file parses + the vocab data is well-formed (no deps)
-npm install && npm test     # render the page in jsdom and exercise it; runs the SW test too
+npm install && npm test     # render the page in jsdom and exercise it; sync, SW and sentence tests too
 node scripts/smoke-test.js games   # just one area: reference | flashcards | games
 node scripts/sync-test.js          # sync, two windows, full storage, backups, on an in-memory account
 npm run generate:vocab-ids  # assign ids to any new vocab rows
@@ -1501,7 +1501,13 @@ fails, since it would silently read as ichidan in the UI.
   as parallel processes; `--serial` runs them in one page, in order. A new
   check goes in the area it exercises; a helper more than one area needs goes
   at the top of `main()`. An area that depends on earlier state sets it up
-  itself when run alone (games enters guest mode on Practice). The page runs
+  itself when run alone (games enters guest mode on Practice). The page's
+  `Math.random` draws from one seed per area, printed first, so a failure
+  reruns exactly: `SMOKE_SEED=<seed> node scripts/smoke-test.js <area>`.
+  Fixed counts (rows, tables, kanji, verbs) and Help's line rules (140
+  characters at most, none said twice) live in `validate`, so a content change
+  needs no smoke run; `npm test` runs the sync test beside the smoke areas.
+  The page runs
   on an http origin (`http://raume.test/`) served from the repo, so
   localStorage works and every persistence check really runs (a `file://` page
   in jsdom can't store anything); a refused write is tested with

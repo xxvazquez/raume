@@ -697,7 +697,7 @@ Plain HTML, CSS and classic `<script>` tags, all hanging off one global,
 
 ```bash
 npm run validate                    # every JS file parses, the vocab data is well-formed
-npm install && npm test             # jsdom smoke test + service-worker test
+npm install && npm test             # smoke, sync, service-worker tests
 node scripts/smoke-test.js games    # one area: reference | flashcards | games
 node scripts/sync-test.js           # sync, two windows, full storage, backups
 node scripts/check-import.js my.tsv # a word list against raume's own rows
@@ -706,6 +706,7 @@ npm run generate:vocab-ids          # give new vocab rows their permanent ids
 ```
 
 The smoke test can't reach Supabase, so the signed-in path is checked by hand.
+It prints its seed: `SMOKE_SEED=<seed>` before it reruns a failure exactly.
 
 Pushing `main` deploys to GitHub Pages only once `npm run validate` and the
 full `npm test` pass (`.github/workflows/pages.yml`); a failure stops it.

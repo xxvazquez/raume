@@ -41,6 +41,21 @@ function want(area) { return !picked.length || picked.includes(area); }
   }
 }
 
+// The page's Math.random draws from one seed, printed with the run, so a
+// failure that depends on a shuffle (a sentence, a puzzle) reruns exactly:
+// SMOKE_SEED=<seed> node scripts/smoke-test.js <area>. Each area draws its
+// own seed unless one is given.
+const SEED = /^\d+$/.test(process.env.SMOKE_SEED || "") ? +process.env.SMOKE_SEED % 4294967296 : Math.floor(Math.random() * 4294967296);
+function seededRandom(seed) { // mulberry32
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // Leaves once everything printed is out: a bare process.exit cuts off what a
 // pipe hasn't taken yet, which lost the failing check's name on GitHub.
 function quit(code) { process.stdout.write("", () => process.stderr.write("", () => process.exit(code))); }
@@ -105,6 +120,7 @@ function wordMetrics(panel) {
 const opensList = m => m.el.matches("button") && [...m.el.querySelectorAll("svg")].some(s => s !== m.bar);
 
 async function main() {
+  console.log("Seed " + SEED + " (rerun: SMOKE_SEED=" + SEED + " node scripts/smoke-test.js " + (picked.length ? picked.join(" ") : "--serial") + ")");
   // The page runs on an http origin served straight from the repo, as GitHub
   // Pages serves it: on a file:// URL jsdom gives the page an opaque origin
   // where localStorage throws, which quietly turned every "is it saved?"
@@ -143,6 +159,7 @@ async function main() {
     // (its `|| ` guard), so seeding an empty one here before any script runs
     // wins without having to intercept the file load.
     beforeParse(window) {
+      window.Math.random = seededRandom(SEED);
       window.RaumeStudy = { config: { url: "", anonKey: "" } };
       // jsdom has no Badging API: a stand-in that records what the app asks
       // for, so the app-icon badge (Settings › App) can be checked.
@@ -432,9 +449,12 @@ async function main() {
 
   console.log("Rendering");
   const sections = document.querySelectorAll(".table-section");
-  check("renders 68 table sections", sections.length === 68);
+  // The counts themselves are pinned by the validator; here every table and
+  // row in the data renders.
+  const dataTables = window.RaumeStudy.data.vocabularyTables;
+  check("renders a section per table (" + dataTables.length + ")", sections.length === dataTables.length);
   const totalRows = document.querySelectorAll(".vocab tbody tr[data-vocab-id]").length;
-  check("renders 2562 vocabulary rows", totalRows === 2562);
+  check("renders every vocabulary row (" + totalRows + ")", totalRows === dataTables.reduce((n, t) => n + t.rows.length, 0));
   check("a verb's panel data lists its polite and plain forms and て-form, worked out by group (行った, 泳いで, 来(こ)ない, ある → ない, いらっしゃらない)", (() => {
     const forms = id => JSON.parse(document.querySelector('tr[data-vocab-id="' + id + '"] .verb-forms-note')?.dataset.forms || "[]").map(f => f[0]);
     const iku = forms("v0141"), oyogu = forms("v0155"), kuru = forms("v0135"), taberu = forms("v0139");
@@ -501,12 +521,12 @@ async function main() {
       return t.length > 1 && t.join() === t.slice().sort((a, b) => a.localeCompare(b)).join();
     });
   })());
-  check("the Kanji section: 102 N5 kanji in 7 themed tables, themes in teaching order (Numbers & Money first, not A-Z), kanji in authored order (一 first), each a tile -- the bare character over its on readings and then its kun readings, each on its own line, its first meaning under them (間 reads between, not between, interval), the full meaning kept for search and the sheet", (() => {
+  check("the Kanji section: the N5 kanji in 7 themed tables, themes in teaching order (Numbers & Money first, not A-Z), kanji in authored order (一 first), each a tile -- the bare character over its on readings and then its kun readings, each on its own line, its first meaning under them (間 reads between, not between, interval), the full meaning kept for search and the sheet", (() => {
     const kanjiSecs = [...document.querySelectorAll('#vocabulary .table-section[data-category="N5 Kanji"]')];
     const rows = kanjiSecs.flatMap(s => [...s.querySelectorAll("tbody tr")]);
     const yama = rows.find(r => r.querySelector(".kanji-char").textContent === "山");
     const miru = rows.find(r => r.querySelector(".kanji-char").textContent === "見");
-    return kanjiSecs.length === 7 && kanjiSecs.every(s => s.dataset.section === "kanji") && rows.length === 102
+    return kanjiSecs.length === 7 && kanjiSecs.every(s => s.dataset.section === "kanji") && rows.length === window.RaumeStudy.data.vocabularyTables.filter(t => t.category === "N5 Kanji").reduce((n, t) => n + t.rows.length, 0)
       && kanjiSecs.map(s => s.querySelector(".section-title-text").textContent).join(",") === "Numbers & Money,Days & Time,People & Body,Places & Directions,Nature & Things,Verb Kanji,Adjective Kanji"
       && kanjiSecs[0].querySelector("tbody tr .kanji-char").textContent === "一"
       && rows.every(r => r.classList.contains("kanji-tile") && r.tabIndex === 0 && !r.cells[0].querySelector("ruby") && r.cells[0].querySelector(".kanji-readings.furigana"))
@@ -602,12 +622,12 @@ async function main() {
     return !/<script[^>]+kanji-strokes/.test(html) && /<link rel="preload" as="script" id="kanjiStrokesSrc"/.test(html)
       && document.querySelectorAll('script[src*="kanji-strokes"]').length === 1 && !!window.RaumeStudy.data.kanjiStrokes["休"];
   })());
-  check("the N4 kanji: 145 in 10 themed tables under their own N4 Kanji header, after N5's, each row level 4, none an N5 kanji again", (() => {
+  check("the N4 kanji: 10 themed tables under their own N4 Kanji header, after N5's, each row level 4, none an N5 kanji again", (() => {
     const n4 = [...document.querySelectorAll('#vocabulary .table-section[data-category="N4 Kanji"]')];
     const heads = [...document.querySelectorAll('#vocabulary .cat-heading[data-section="kanji"]')].map(h => h.dataset.category);
     const data = window.RaumeStudy.data.vocabularyTables.filter(t => t.category === "N4 Kanji").flatMap(t => t.rows);
     const n5 = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.category === "N5 Kanji").flatMap(t => t.rows.map(r => r.jp[0].kanji)));
-    return n4.length === 10 && n4.every(s => s.dataset.section === "kanji") && data.length === 145
+    return n4.length === 10 && n4.every(s => s.dataset.section === "kanji") && n4.reduce((n, sec) => n + sec.querySelectorAll("tbody tr").length, 0) === data.length
       && heads.join() === "N5 Kanji,N4 Kanji" && data.every(r => r.type === "kanji" && r.jlpt === 4 && !n5.has(r.jp[0].kanji));
   })());
   check("every kanji has its KanjiVG stroke order, as many strokes as its row says; the sheet draws them in order -- faint outline, numbered strokes -- Replay starts over, and Help credits KanjiVG and its licence", (() => {
@@ -842,7 +862,7 @@ async function main() {
     const godanIchidan = rows.filter(r => !r.cells[1].querySelector(".verb-badge-irregular"));
     const kiru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kiru");
     const kuru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kuru");
-    return badgeOk && rows.length === 313 && document.querySelectorAll(".vocab .adj-note").length === 0
+    return badgeOk && rows.length === window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs" && t.category === "Word Types").rows.length && document.querySelectorAll(".vocab .adj-note").length === 0
       && irr.length === 9 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
       && !!kiru && kiru.cells[1].querySelector(".verb-badge-godan.verb-badge-irr")
       && !!kuru && kuru.cells[1].querySelector(".verb-badge-irregular.verb-badge-irr")
@@ -3398,10 +3418,10 @@ async function main() {
       && !!document.getElementById("helpSearch") && topics.length === 7 && topics.every(s => s.hidden)
       && topics.filter(s => !s.classList.contains("help-about")).every(s => s.querySelectorAll(".help-rows > li").length >= 5);
   })());
-  check("no Help line is said twice, and every line is a term + one short line", (() => {
+  // Lines said twice and the 140-character limit are the validator's.
+  check("every Help line is a term + one short line", (() => {
     const lis = [...document.querySelectorAll("#helpPage .help-topic .help-rows > li")];
-    const descs = lis.map(li => li.querySelector(".help-desc").textContent);
-    return new Set(descs).size === descs.length && lis.every(li => li.children.length === 2 && li.querySelector(".help-term")) && descs.every(d => d.length <= 140);
+    return lis.length > 0 && lis.every(li => li.children.length === 2 && li.querySelector(".help-term") && li.querySelector(".help-desc"));
   })());
   {
     const field = document.getElementById("helpSearch");
@@ -10086,7 +10106,7 @@ async function main() {
   }
   console.log("Page health");
   check("no uncaught page errors, missing resources or off-site requests" + (pageProblems.length ? ":\n      " + pageProblems.join("\n      ") : ""), pageProblems.length === 0);
-  console.log(failures === 0 ? "\nSmoke test passed." : "\n" + failures + " smoke test check(s) failed.");
+  console.log(failures === 0 ? "\nSmoke test passed." : "\n" + failures + " smoke test check(s) failed (seed " + SEED + ").");
   quit(failures === 0 ? 0 : 1);
 }
 

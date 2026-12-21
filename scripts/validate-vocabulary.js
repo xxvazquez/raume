@@ -14,6 +14,38 @@ if (tableCount !== expectedTables || rowCount !== expectedRows) {
   console.error("Vocabulary validation failed: found " + rowCount + " rows across " + tableCount + " tables; expected " + expectedRows + " rows across " + expectedTables + " tables.");
   process.exit(1);
 }
+// The counts every table screen shows, pinned here so adding or removing
+// rows needs only this run (the smoke test checks each renders its data).
+const inCategory = c => tableList.filter(t => t.category === c);
+const verbs = tableList.find(t => t.title === "Verbs" && t.category === "Word Types");
+const counts = [
+  ["N5 Kanji tables", inCategory("N5 Kanji").length, 7], ["N5 kanji", inCategory("N5 Kanji").reduce((n, t) => n + t.rows.length, 0), 102],
+  ["N4 Kanji tables", inCategory("N4 Kanji").length, 10], ["N4 kanji", inCategory("N4 Kanji").reduce((n, t) => n + t.rows.length, 0), 145],
+  ["Verbs rows", verbs ? verbs.rows.length : 0, 313]
+].filter(([, found, expected]) => found !== expected);
+if (counts.length) { console.error("Vocabulary validation failed: " + counts.map(([name, found, expected]) => name + " " + found + ", expected " + expected).join("; ") + "."); process.exit(1); }
+// Help: every line one short line (140 characters at most, what a phone
+// shows in three rows), none said twice.
+{
+  const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+  const text = html => html.replace(/<[^>]*>/g, "").replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) =>
+    e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1)) : (entities[e] ?? m));
+  const descs = [];
+  const open = 'class="help-desc">';
+  for (let i = page.indexOf(open); i !== -1; i = page.indexOf(open, i + 1)) {
+    let depth = 1, j = i + open.length;
+    const re = /<span\b|<\/span>/g;
+    re.lastIndex = j;
+    for (let m; depth && (m = re.exec(page));) { depth += m[0] === "</span>" ? -1 : 1; j = m.index; }
+    descs.push(text(page.slice(i + open.length, j)));
+  }
+  const long = descs.filter(d => d.length > 140), twice = descs.filter((d, n) => descs.indexOf(d) !== n);
+  if (!descs.length || long.length || twice.length) {
+    console.error("Help validation failed: " + (!descs.length ? "no Help lines found" : (long.length ? "over 140 characters: " + long.join(" | ") : "") + (twice.length ? " said twice: " + twice.join(" | ") : "")));
+    process.exit(1);
+  }
+  console.log("Help validation passed: " + descs.length + " lines, each 140 characters at most, none said twice.");
+}
 if (!page.includes('role="status"') || !page.includes('aria-live="polite"')) { console.error("Accessibility validation failed: search results must use a live status region."); process.exit(1); }
 if (!page.includes('aria-label="Search vocabulary"') || !css.includes(":focus-visible")) { console.error("Accessibility validation failed: search labelling or focus styling is missing."); process.exit(1); }
 if (!/function\s+sortHeader/.test(fs.readFileSync("js/vocab/render.js", "utf8"))) { console.error("Accessibility validation failed: table headings must be rendered with sort controls."); process.exit(1); }
