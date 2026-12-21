@@ -88,6 +88,22 @@ async function fastGamePauses(win, run) {
   try { return await run(); } finally { win.setTimeout = real; }
 }
 
+// Stats' six word counts, read as I read them: each bar names its count
+// ("Studied: 4 of 7"), so the checks follow what the screen says, not
+// how it's built. `el` holds the bar with its name, figure and chevron.
+const WORD_METRICS = ["Studied", "Mastered", "Still to learn", "Meaning", "Say", "Read"];
+function wordMetrics(panel) {
+  const bars = [...panel.querySelectorAll('svg[role="img"][aria-label]')];
+  return WORD_METRICS.map(name => {
+    const bar = bars.find(b => b.getAttribute("aria-label").startsWith(name + ": "));
+    const m = bar && /: (\d+) of (\d+)$/.exec(bar.getAttribute("aria-label"));
+    return m ? { name, n: +m[1], of: +m[2], bar, el: bar.parentElement,
+      text: bar.parentElement.textContent.replace(/,/g, "").replace(/\s+/g, " ") } : null;
+  });
+}
+// A metric opens something when it's a button with a chevron by its name.
+const opensList = m => m.el.matches("button") && [...m.el.querySelectorAll("svg")].some(s => s !== m.bar);
+
 async function main() {
   // The page runs on an http origin served straight from the repo, as GitHub
   // Pages serves it: on a file:// URL jsdom gives the page an opaque origin
@@ -5195,18 +5211,15 @@ async function main() {
     const statsText = document.getElementById("fcPanelOverview").textContent;
     const statsPanel = document.getElementById("fcPanelOverview");
     check("Stats names the tables over their word counts", [...statsPanel.querySelectorAll(".fc-dash-head")].map(h => h.textContent).join("|") === "Words · All my tables|Details");
-    check("Words: three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it; then Meaning, Say, Read as their own group, each a JLPT-card row with its figure and bar", (() => {
-      const card = statsPanel.querySelectorAll(".fc-word-stats"), rows = card.length === 1 ? card[0].querySelectorAll(".fc-word-group") : [];
-      if (rows.length !== 2) return false;
-      const cards = [...rows[0].querySelectorAll(".fc-word-stat")];
-      const name = c => c.querySelector(".fc-jlpt-name").firstChild.textContent;
-      const skills = [...rows[1].querySelectorAll(".fc-word-stat")].map(name).join("|");
-      const n = c => parseInt(c.querySelector(".fc-kj-count b").textContent.replace(/,/g, ""), 10);
-      const of = cards.map(c => c.querySelector(".fc-kj-count").textContent.replace(/^[\d,]+ /, ""));
-      return cards.map(name).join("|") === "Studied|Mastered|Still to learn" && skills === "Meaning|Say|Read"
-        && of.every(t => t === of[0]) && /^of [\d,]+ words?$/.test(of[0])
-        && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3).replace(/,/g, ""), 10)
-        && [...card[0].querySelectorAll(".fc-word-stat")].every(c => c.matches(".fc-jlpt-level") && c.querySelector("svg.fc-bar[role=img]"));
+    check("Words: three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it, each showing its figure and bar; then Meaning, Say, Read as their own group after them", (() => {
+      const m = wordMetrics(statsPanel);
+      if (m.some(x => !x)) return false;
+      const [studied, mastered, left] = m, counts = m.slice(0, 3), skills = m.slice(3);
+      const group = xs => xs.every(x => x.el.parentElement === xs[0].el.parentElement) ? xs[0].el.parentElement : null;
+      const g1 = group(counts), g2 = group(skills);
+      return m.every(x => x.text.includes(x.name) && x.text.includes(x.n + " of " + x.of + (x.of === 1 ? " word" : " words")) && x.n <= x.of)
+        && counts.every(x => x.of === studied.of) && studied.n + left.n === studied.of && mastered.n <= studied.n
+        && !!g1 && !!g2 && g1 !== g2 && !!(g1.compareDocumentPosition(g2) & 4);
     })());
     check("the streak: days in a row, my longest run, this week as seven squares, the last 30 days", (() => {
       const s = statsPanel.querySelector(".fc-home-streak");
@@ -5285,7 +5298,7 @@ async function main() {
     await flush();
     // Stats' word counts, for the tables the Dashboard's pop-up chose.
     const onStats = read => { fcStats(); const v = read(document.getElementById("fcPanelOverview")); fcDashboard(); return v; };
-    const total = () => onStats(p => parseInt(p.querySelector(".fc-word-stat .fc-kj-count").textContent.replace(/,/g, "").split(" of ")[1], 10));
+    const total = () => onStats(p => wordMetrics(p)[0].of);
     const wordsHead = () => onStats(p => p.querySelector(".fc-dash-head").textContent);
     const ringTables = () => [...document.querySelectorAll("#fcPanelDashboard [data-ring-table]")].map(r => r.dataset.ringTable);
     const sentences = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass === "vocab-sentences").map(t => String(t.id)));
@@ -6645,23 +6658,23 @@ async function main() {
     const ringsDue = [...document.querySelectorAll("#fcPanelDashboard .fc-tring-sub")].reduce((n, e) => n + (parseInt((/^(\d+) due today/.exec(e.textContent) || [])[1], 10) || 0), 0);
     const goes = !!document.getElementById("fcStudyNow");
     fcStats();
-    const nums = [...document.querySelectorAll("#fcPanelOverview .fc-word-stats .fc-word-stat .fc-kj-count b")].map(n => +n.textContent);
+    const metrics = wordMetrics(document.getElementById("fcPanelOverview")), nums = metrics.map(m => m ? m.n : NaN);
     check("the day counts words, the rings the five still to do by table: two practised, five still due -- a word practised in one table is practised in both", /^2 of 7 practised today(, \d missed)?$/.test(label) // the deck's earlier reviews are shuffled: one may have been a miss
       && ringsDue === 5 && goes && c.cards.r1b.due === far);
     check("Studied, Mastered, Still to learn count each word once, of seven; Meaning and Say held by the mastered word", nums.slice(0, 5).join() === "4,1,3,1,1"
-      && document.querySelector("#fcPanelOverview .fc-word-stat .fc-kj-count").textContent === "4 of 7 words");
+      && !!metrics[0] && metrics[0].of === 7 && metrics[0].text.includes("4 of 7 words"));
     {
-      const open = k => { document.querySelector('#fcPanelOverview [data-word-list="' + k + '"]').click();
-        return [...document.querySelectorAll("#fcWordList tbody tr[data-vocab-id]")]; };
-      const cards = [...document.querySelector("#fcPanelOverview .fc-word-group").querySelectorAll(".fc-word-stat")].map(e => e.tagName + (e.querySelector(".list-chev") ? ">" : "")).join();
-      const learned = open("learned"), title = document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent;
+      const metric = i => wordMetrics(document.getElementById("fcPanelOverview"))[i];
+      const open = i => { metric(i).el.click(); return [...document.querySelectorAll("#fcWordList tbody tr[data-vocab-id]")]; };
+      const cards = [0, 1, 2].map(i => opensList(metric(i)) ? "opens" : "-").join();
+      const learned = open(0), title = document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent;
       const line = document.querySelector(".fc-wordlist-head").textContent, hash = window.location.hash;
       const rings = learned.filter(r => r.classList.contains("known-row")).length;
       document.getElementById("fcBack").click();
-      const mastered = open("mastered").map(r => r.dataset.vocabId);
+      const mastered = open(1).map(r => r.dataset.vocabId);
       document.getElementById("fcBack").click();
       check("Studied and Mastered open their words in raume's table, each word once; Still to learn opens nothing",
-        cards === "BUTTON>,BUTTON>,DIV" && title === "Studied" && learned.length === 4 && rings === 1 && /^4 words/.test(line) && /Print$/.test(line)
+        cards === "opens,opens,-" && title === "Studied" && learned.length === 4 && rings === 1 && /^4 words/.test(line) && /Print$/.test(line)
         && hash === "#practice/learned" && mastered.join() === singles[0] && F.getActiveTab() === "overview", [cards, title, learned.length, rings, line, hash, mastered].join(" | "));
     }
     fcDashboard();
