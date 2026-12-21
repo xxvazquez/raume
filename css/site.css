@@ -7816,16 +7816,22 @@ button.fc-done-tile:active { opacity: .7; }
    reuse the existing card, list and palette language.
    --------------------------------------------------------------------- */
 
-/* One shared grid past 620px for the Dashboard's multi-item rows --
-   .fc-stats-grid and .fc-viz-grid -- so a seam in one lines up with
-   a seam in another instead of three grids each rounding independently (each
-   was previously its own auto-fit / 2-col / 4-col system). Placed after all
-   three base rules so it wins the cascade regardless of source order. */
+/* One shared grid past 620px for the figures (.fc-stats-grid), so a seam in
+   one lines up with a seam in another. Placed after the base rules so it
+   wins the cascade regardless of source order. */
 @media (min-width: 620px) {
-  .fc-stats-grid, .fc-viz-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .fc-stats-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .fc-stat-tile { grid-column: span 3; }
-  .fc-viz-card { grid-column: span 6; }
   .fc-kana-scripts { grid-template-columns: 1fr 1fr; }
+}
+/* Stats' cards pair two to a row (Reviews beside Due, Puzzles beside Games;
+   a .fc-viz-wide card keeps the row) only while the column gives each half
+   room for a recent run's name, its date line and its time -- measured on
+   the column itself, as Words' split is, so the sidebar's width counts. */
+.fc-dash-progress { container: fc-board / inline-size; }
+@container fc-board (min-width: 680px) {
+  .fc-viz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc-viz-card:not(.fc-viz-wide) .fc-pz-stats .fc-stat-tile { grid-column: span 6; }
 }
 
 /* The one progress bar (dashboard.js progressBarHtml): teal -- progress

@@ -202,6 +202,10 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         " days’ reviews of cards already in review, the share I remembered" + (recallPending ? ", shown from " + RECALL_MIN + " reviews" : "") + "." +
         (retentionLow ? " The forecast is below my " + retentionTarget + "% target (Settings › Word recall target)." : "") +
         (recallHigh ? " Recall is well above my " + retentionTarget + "% target, so the gaps between reviews could be longer." : "") + "</p>";
+    // Puzzles and Games share a row only while both have runs: an empty
+    // card's one line would leave a hole beside a full one.
+    var pzRuns = window.RaumeStudy.flashcards.puzzleRuns;
+    var pzPaired = !!pzRuns && pzRuns.summary(now, "puzzles").total > 0 && pzRuns.summary(now, "games").total > 0;
     var weekShown = !shownWeekly() || shownWeekly().some(function (d) { return d.count; });
     panel.innerHTML =
       journeyHtml(tilesHtml) +
@@ -218,8 +222,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       // Alone on its row, the forecast takes the whole of it.
       (forecast.total || forecast.later ? '<div class="fc-viz-card' + (weekShown ? "" : " fc-viz-wide") + '">' + vizTitle("Due next 7 days") + dueForecastHtml(forecast) + "</div>" : "") +
       kanaCardHtml(now) +
-      puzzlesCardHtml(now) +
-      gamesCardHtml(now) +
+      puzzlesCardHtml(now, pzPaired) +
+      gamesCardHtml(now, pzPaired) +
       kanjiCardHtml() +
       jlptCardHtml() +
       "</div>" +
@@ -1254,27 +1258,28 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // as Studied's row is: a chevron by its name, the whole card the target --
   // Kana to its tab, Puzzles and Games to their Stats, Kanji to its section.
   // `figure`: a card's one figure, trailing its title row instead of
-  // taking a row of its own (Kana, Kanji).
-  function cardOpen(cls, go, name, figure) {
+  // taking a row of its own (Kana, Kanji). `paired`: half a row where
+  // the column has room (Puzzles beside Games), else the whole of it.
+  function cardOpen(cls, go, name, figure, paired) {
     var title = vizTitle(name, "", window.RaumeStudy.shared.chevron("right", "list-chev"));
-    return '<button type="button" class="fc-viz-card fc-viz-wide ' + cls + '" data-dash-go="' + go + '">' +
+    return '<button type="button" class="fc-viz-card' + (paired ? "" : " fc-viz-wide") + ' ' + cls + '" data-dash-go="' + go + '">' +
       (figure ? '<span class="fc-card-head">' + title + figure + "</span>" : title);
   }
   // How many in the last seven days (today included).
   function weekCount(sum) { return sum.days.reduce(function (n, d) { return n + d.count; }, 0); }
   // Puzzles: grids and word searches solved, and the last few.
-  function puzzlesCardHtml(now) {
+  function puzzlesCardHtml(now, paired) {
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
     if (!runs) return "";
     var sum = runs.summary(now, "puzzles");
     // Nothing solved yet: one line, not a card of zeroes, and nothing to open.
     if (!sum.total) return '<div class="fc-viz-card fc-viz-wide fc-puzzles-card">' + vizTitle("Puzzles") + '<p class="fc-note fc-pz-none">No puzzles solved yet.</p></div>';
-    return cardOpen("fc-puzzles-card", "stats-puzzles", "Puzzles") + '<div class="fc-stats-grid fc-pz-stats">' + statTile(sum.total, "Puzzles solved") + statTile(weekCount(sum), "Last 7 days") + "</div>" +
+    return cardOpen("fc-puzzles-card", "stats-puzzles", "Puzzles", "", paired) + '<div class="fc-stats-grid fc-pz-stats">' + statTile(sum.total, "Puzzles solved") + statTile(weekCount(sum), "Last 7 days") + "</div>" +
       '<h4 class="fc-pz-sub">Recent puzzles</h4><ul class="fc-pz-list">' + sum.recent.slice(0, 3).map(runRowHtml).join("") + "</ul></button>";
   }
   // Games: Match and Listening -- how many and when, how well I hear
   // words, how fast I match them, and the last few.
-  function gamesCardHtml(now) {
+  function gamesCardHtml(now, paired) {
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
     if (!runs) return "";
     var sum = runs.summary(now, "games");
@@ -1286,7 +1291,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // already says there isn't.
     var week = weekCount(sum);
     var tiles = statTile(sum.total, "Games played") + statTile(week, "Last 7 days");
-    return cardOpen("fc-games-card", "stats-games", "Games") + '<div class="fc-stats-grid fc-pz-stats">' + tiles + "</div>" +
+    return cardOpen("fc-games-card", "stats-games", "Games", "", paired) + '<div class="fc-stats-grid fc-pz-stats">' + tiles + "</div>" +
       (week ? '<h4 class="fc-pz-sub">Games last 7 days</h4>' + weeklyActivityChart(sum.days, "Games per day over the last 7 days") : "") +
       '<h4 class="fc-pz-sub">Recent games</h4><ul class="fc-pz-list">' + sum.recent.slice(0, 3).map(runRowHtml).join("") + "</ul></button>";
   }

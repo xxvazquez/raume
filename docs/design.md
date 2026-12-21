@@ -1786,9 +1786,14 @@ and Help.
   the left edge of a wide window.
 - **The Dashboard** gets its own wider cap (900px). Uncapped, its tiles and
   cards are sized as *fractions* of the sheet, so a 2-up row ballooned into two
-  ~600px panels holding a couple of words each. Capped, the top row, the four
-  stat tiles and the viz cards also share one 12-column grid past 620px, so a
-  seam in one lines up with a seam in another.
+  ~600px panels holding a couple of words each. Capped, the top row and the
+  stat tiles share one 12-column grid past 620px, so a seam in one lines up
+  with a seam in another.
+- **Stats' cards pair by the column, not the window.** Reviews beside Due and
+  Puzzles beside Games share a row only while the Stats column is 680px or
+  wider (a container query, as the Words split), so each half keeps 300px
+  inside: a recent run's longest grey line stays on one line, clear of its
+  time. Narrower, and on every phone, each card takes the whole row.
 
 ## Motion
 
@@ -1895,8 +1900,9 @@ yet a Puzzles or Games card is one grey line and opens nothing.
   sum of its bar), Reviews last 7 days and Due next 7 days (each only once it
   has something to chart — an empty chart is no news), Kana ("35 to study now"
   trailing its title row, then Hiragana and Katakana "46 of 104
-  practised" over teal bars and the reading speed), Puzzles and Games (full
-  width, always there, one card each: two stat cells that hold for every game —
+  practised" over teal bars and the reading speed), Puzzles and Games (always
+  there, one card each, side by side when both have runs -- an empty one's
+  single line keeps the whole row: two stat cells that hold for every game —
   solved / played and how many in the last 7 days (no streak of their own — a
   finished one counts toward the one streak; each game's own measure is in its
   Stats) — Games' week as the Reviews-this-week bars, only when a game was
