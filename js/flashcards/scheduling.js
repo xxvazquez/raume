@@ -515,12 +515,12 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   // Mastery, one rule everywhere (the tables' rows and rings, the
   // Dashboard, Stats, the journey). A word has up to three skills, each
-  // tested by its own card: Meaning (Japanese -> English), Say (English ->
-  // romaji, or kana) and Read (the bare kanji to its reading: a word's
+  // tested by its own card: Meaning (Japanese -> English), English to romaji
+  // (or kana) and Read (the bare kanji to its reading: a word's
   // jk-ro, a Kanji row's kc-ro). A skill is held when its card is in review
   // with a stability of three weeks or more -- FSRS: likely still recalled
   // after 21 days -- and has a proven recall (below). Known needs Meaning
-  // and Say held, whichever card types are switched on; a row raume can't
+  // and English to romaji held, whichever card types are switched on; a row raume can't
   // ask to say (a Kanji row, a row whose romaji is still kana) needs
   // Meaning alone. Read never counts towards Known. A word in two tables
   // holds a skill when either copy does.
@@ -590,7 +590,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   }
   // Known by hand: a row I marked Known (its hold menu, a kanji's sheet --
   // RaumeStudy.knownKanji), by word. A mark is Known whatever the cards say
-  // and adds nothing to Meaning, Say or Read; while marked, a vocabulary
+  // and adds nothing to Meaning, English to romaji or Read; while marked, a vocabulary
   // word's cards sit out (markedWordKeys), and un-marking hands them back.
   // A kanji's mark never makes a word written with it Known.
   function handKnown() {

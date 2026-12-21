@@ -385,18 +385,18 @@ flowchart LR
   plurals and accents aside); a homograph (そば noodles / そば beside) gets a
   `wordSense` suffix on its key and keeps its own answers. Mastered is one rule for the tables' rows and rings, the
   Dashboard, Stats and the journey: `scheduling.masteredVocab(cards, hand)`.
-  A word's skills (`skillDirections`): Meaning jp-en, Say en-ro (none for a
+  A word's skills (`skillDirections`): Meaning jp-en, English to romaji en-ro (none for a
   Kanji row or a row whose romaji is still kana), Read jk-ro / a Kanji
   row's kc-ro. A skill is held (`wordSkills`, every active card, dealt or
   not) when its card is in review, stability >= `MASTERED_DAYS` (21) and
   the card has a proven recall: a Hard / Good / Easy answered from review
   at least `DAY_MS` after the answer before, with no Again since
-  (`provenFromLogs`). Known = Meaning and Say held, whatever is switched
+  (`provenFromLogs`). Known = Meaning and English to romaji held, whatever is switched
   on, or the row marked Known by hand (`knownKanji.markedIds`, by
   `wordKey`; `hand` collects those); a kanji's mark never reaches its
   words. A vocabulary row marked Known sits out of study: `studyableCards()`
-  skips every card of its `wordKey` (`markedWordKeys`; Meaning, Say and Read
-  alike), state, due dates and logs untouched, so un-marking hands them back
+  skips every card of its `wordKey` (`markedWordKeys`; Meaning, English to romaji and
+  Read alike), state, due dates and logs untouched, so un-marking hands them back
   as they were. A Kanji row's mark keeps its own cards dealing. Read never
   counts. Tricky (`interactions.js` `trickyVocab`) reads
   only jp-en and en-ro cards. One state per word: Known, Tricky, Learning

@@ -91,7 +91,7 @@ async function fastGamePauses(win, run) {
 // Stats' six word counts, read as I read them: each bar names its count
 // ("Studied: 4 of 7"), so the checks follow what the screen says, not
 // how it's built. `el` holds the bar with its name, figure and chevron.
-const WORD_METRICS = ["Studied", "Mastered", "Still to learn", "Meaning", "Say", "Read"];
+const WORD_METRICS = ["Studied", "Mastered", "Still to learn", "Meaning", "English to romaji", "Read"];
 function wordMetrics(panel) {
   const bars = [...panel.querySelectorAll('svg[role="img"][aria-label]')];
   return WORD_METRICS.map(name => {
@@ -5211,7 +5211,7 @@ async function main() {
     const statsText = document.getElementById("fcPanelOverview").textContent;
     const statsPanel = document.getElementById("fcPanelOverview");
     check("Stats names the tables over their word counts", [...statsPanel.querySelectorAll(".fc-dash-head")].map(h => h.textContent).join("|") === "Words · All my tables|Details");
-    check("Words: three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it, each showing its figure and bar; then Meaning, Say, Read as their own group after them", (() => {
+    check("Words: three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it, each showing its figure and bar; then Meaning, English to romaji, Read as their own group after them", (() => {
       const m = wordMetrics(statsPanel);
       if (m.some(x => !x)) return false;
       const [studied, mastered, left] = m, counts = m.slice(0, 3), skills = m.slice(3);
@@ -6661,7 +6661,7 @@ async function main() {
     const metrics = wordMetrics(document.getElementById("fcPanelOverview")), nums = metrics.map(m => m ? m.n : NaN);
     check("the day counts words, the rings the five still to do by table: two practised, five still due -- a word practised in one table is practised in both", /^2 of 7 practised today(, \d missed)?$/.test(label) // the deck's earlier reviews are shuffled: one may have been a miss
       && ringsDue === 5 && goes && c.cards.r1b.due === far);
-    check("Studied, Mastered, Still to learn count each word once, of seven; Meaning and Say held by the mastered word", nums.slice(0, 5).join() === "4,1,3,1,1"
+    check("Studied, Mastered, Still to learn count each word once, of seven; Meaning and English to romaji held by the mastered word", nums.slice(0, 5).join() === "4,1,3,1,1"
       && !!metrics[0] && metrics[0].of === 7 && metrics[0].text.includes("4 of 7 words"));
     {
       const metric = i => wordMetrics(document.getElementById("fcPanelOverview"))[i];

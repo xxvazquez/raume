@@ -333,7 +333,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     return out;
   }
   // A word is studied, or mastered, wherever it was studied: its copies in
-  // other tables count too. Meaning, Say and Read: the words holding that
+  // other tables count too. Meaning, English to romaji and Read: the words holding that
   // skill (scheduling wordSkills), of the words it's asked of.
   function wordCounts() {
     var l = wordLists();
@@ -510,14 +510,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // Stats, Words: six counts as the JLPT card's rows -- the name, "77 of 160
   // words" trailing at row size, a thin bar of its share under both (Still
   // to learn's grey). The counts and the skills are two groups: two cards on
-  // a phone, one card split down the middle wider, so Meaning, Say and Read
+  // a phone, one card split down the middle wider, so Meaning, English to romaji and Read
   // (how many words hold each, of the words it's asked of; Read: words with
   // kanji) never read as parts of the words' total. Mastered is Meaning and
-  // Say. Studied and Mastered open the words they count (renderWordList):
+  // English to romaji. Studied and Mastered open the words they count (renderWordList):
   // the row is the button, a chevron by its name says so, and at 0 there's
   // nothing to open.
   var WORD_STATS = [["learned", "Studied"], ["mastered", "Mastered"], ["left", "Still to learn"]];
-  var SKILL_STATS = [["meaning", "Meaning"], ["say", "Say"], ["read", "Read"]];
+  var SKILL_STATS = [["meaning", "Meaning"], ["say", "English to romaji"], ["read", "Read"]];
   // `note`: Mastered's words marked Known by hand, apart from those earned,
   // in grey after its name.
   function wordStatHtml(k, n, total, note) {

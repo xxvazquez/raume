@@ -949,7 +949,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // A Known change -- here or synced from another device -- repaints the
   // tiles and the open sheet's button in place.
   // Known words: the flashcards' one rule (scheduling.js masteredVocab --
-  // Meaning and Say held, each with a proven recall, or the row marked Known
+  // Meaning and English to romaji held, each with a proven recall, or the row marked Known
   // by hand). Flashcards loads
   // later, so it's read at repaint time only. MATURE_DAYS is a kana card's
   // own line (cardState below), the same three weeks.
