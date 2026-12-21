@@ -193,6 +193,20 @@ async function main() {
   const V1 = "sha-one-0000000000000000000000000000000000";
   const storage = new FakeCacheStorage();
 
+  console.log("The deploy ships everything the worker precaches");
+  {
+    // pages.yml copies only a fixed list of top-level files and folders into
+    // the site; anything the worker precaches outside it would 404 live only.
+    const workflow = fs.readFileSync(path.join(ROOT, ".github/workflows/pages.yml"), "utf8");
+    const cp = workflow.match(/cp -R ([\s\S]*?) _site\//);
+    const shipped = new Set(cp ? cp[1].replace(/\\\n/g, " ").split(/\s+/).filter(Boolean) : []);
+    const listed = name => { const m = SW_SOURCE.match(new RegExp("const " + name + " = \\[([\\s\\S]*?)\\];")); return m ? m[1].match(/'[^']*'/g).map(q => q.slice(1, -1)) : []; };
+    const tops = [...new Set(listed("UNVERSIONED").concat(listed("VERSIONED")).filter(u => u !== "./").map(u => u.split("/")[0]))];
+    const missing = tops.filter(t => !shipped.has(t));
+    check("the deploy copies every top-level file and folder in UNVERSIONED and VERSIONED" + (missing.length ? " (missing: " + missing.join(", ") + ")" : ""),
+      tops.length > 5 && shipped.size > 5 && !missing.length);
+  }
+
   console.log("Fresh install precaches the versioned shell");
   const sw1 = loadServiceWorker(V1, storage);
   await sw1.install();

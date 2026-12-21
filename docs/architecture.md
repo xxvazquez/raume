@@ -1597,7 +1597,8 @@ checkout fetches the full history) and the commit time in Warsaw) and deploys on
 `index.html`, `notes-frame.html`, `manifest.webmanifest`, `favicon.png`,
 `sw.js`, `.nojekyll`, the licence files and `audio/ css/ data/ fonts/ icons/
 js/ vendor/`, copied into `_site/`. A new top-level file the app loads has
-to join that list.
+to join that list; `scripts/sw-test.js` fails when the worker precaches one
+it lacks.
 Bump `version` for a release worth naming; the build number moves by itself. Set the repo's Pages source to "GitHub Actions" once.
 
 `.github/workflows/tests.yml` runs the same `npm test` by hand only
