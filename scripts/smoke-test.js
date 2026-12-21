@@ -5196,20 +5196,29 @@ async function main() {
         && /--column-w/.test(r.style.paddingLeft));
       return !!root && parseInt(root.style.getPropertyValue("--column-w"), 10) > 0 && !!pad;
     })());
-    check("the stat tiles and the viz cards share one 12-col grid past 620px, so their seams line up", (() => {
-      const media = allCssRules.find(r => r.media && /min-width:\s*620px/.test(r.media.mediaText));
-      if (!media) return false;
-      const rules = [...media.cssRules];
-      const cols = (cls) => {
-        const r = rules.find(r => r.selectorText && r.selectorText.split(",").map(s => s.trim()).includes(cls));
-        return r && r.style.gridTemplateColumns;
-      };
-      const grid12 = /repeat\(\s*12\s*,/;
-      return grid12.test(cols(".fc-stats-grid") || "") && grid12.test(cols(".fc-viz-grid") || "");
-    })());
     document.getElementById("fcDashStats").click();
     const statsText = document.getElementById("fcPanelOverview").textContent;
     const statsPanel = document.getElementById("fcPanelOverview");
+    // jsdom does no layout, so this reads the rules that make the grid and
+    // checks Stats' own markup sits where they apply.
+    check("Stats' grid: figures on one 12-col grid past 620px (four a row); cards pair two to a row once the Stats column (fc-board) is 680px, their figures then six of the twelve each", (() => {
+      const inside = (cond, sel) => {
+        const block = allCssRules.find(cond);
+        const r = block && [...block.cssRules].find(x => x.selectorText && x.selectorText.split(",").map(t => t.trim()).includes(sel));
+        return r && r.style;
+      };
+      const wide = r => r.media && /min-width:\s*620px/.test(r.media.mediaText) && [...r.cssRules].some(x => x.selectorText === ".fc-stats-grid");
+      const board = r => r.conditionText && /^fc-board\s*\(min-width:\s*680px\)/.test(r.conditionText);
+      const figures = inside(wide, ".fc-stats-grid"), tile = inside(wide, ".fc-stat-tile");
+      const pair = inside(board, ".fc-viz-grid"), half = inside(board, ".fc-viz-card:not(.fc-viz-wide) .fc-pz-stats .fc-stat-tile");
+      const holder = allCssRules.find(r => r.selectorText === ".fc-dash-progress" && /fc-board\s*\/\s*inline-size/.test(r.style.getPropertyValue("container")));
+      const grid = statsPanel.querySelector(".fc-dash-progress > .fc-viz-grid");
+      return !!(figures && /repeat\(\s*12\s*,/.test(figures.gridTemplateColumns) && tile && /span 3/.test(tile.gridColumn)
+        && pair && /repeat\(\s*2\s*,/.test(pair.gridTemplateColumns) && half && /span 6/.test(half.gridColumn)
+        && holder && grid && grid.querySelector(".fc-viz-card")
+        // the cards pair by the column, never by the window's 620px
+        && !inside(wide, ".fc-viz-grid"));
+    })());
     check("Stats names the tables over their word counts", [...statsPanel.querySelectorAll(".fc-dash-head")].map(h => h.textContent).join("|") === "Words · All my tables|Details");
     check("Words: three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it, each showing its figure and bar; then Meaning, English to romaji, Read as their own group after them", (() => {
       const m = wordMetrics(statsPanel);
