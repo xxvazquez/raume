@@ -3006,6 +3006,22 @@ async function main() {
     cvNs.deleteRows(made.map(r => r.id));
   }
   {
+    // A class copy's ⓘ reads like raume's row: usage note, particles, い / な
+    // with its note, a verb's group and note, and the grey note -- through a
+    // particle too (背が高い).
+    const veg = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables");
+    const raume = id => window.RaumeStudy.data.vocabularyTables.reduce((f, t) => f || (t !== veg && t.rows.find(r => r.id === id)), null);
+    const made = cvNs.addRows(String(veg.id), cvNs.parseImport("いくつ,ikutsu,\"how many, how old\"\n嫌(きら)い,kirai,dislike\n切(き)る / 切(き)ります,kiru / kirimasu,\"to cut, to slice\"\n背(せ)が高(たか)い,se ga takai,tall").rows);
+    const fields = ["enNote", "infoNote", "particles", "adj", "adjNote", "verbClass", "verbNote"];
+    const notes = r => JSON.stringify(fields.map(f => r[f] === undefined ? null : r[f]));
+    const off = made.map((m, i) => [m.id, ["v0719", "v0120", "v0125", "v1484"][i]])
+      .filter(([mine, theirs]) => { const copy = veg.rows.find(x => x.id === mine); return !copy || notes(copy) !== notes(raume(theirs)); })
+      .map(([, theirs]) => theirs);
+    check("a class copy's ⓘ takes raume's usage note, particles, い / な and its note, a verb's group and note, and 背が高い its grey note and level",
+      made.length === 4 && off.length === 0 && raume("v1484").enNote === "person" && (veg.rows.find(x => x.id === made[3].id) || {}).jlpt === 5, off.join());
+    cvNs.deleteRows(made.map(r => r.id));
+  }
+  {
     const vegTable = window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Vegetables");
     const first = cvNs.addRow(String(vegTable.id), cvNs.parseImport("茄(な)子(す)\tnasu\teggplant\t1").rows[0]);
     const again = cvNs.parseImport("茄(な)子(す)\tnaso\teggplant\t3").rows;
