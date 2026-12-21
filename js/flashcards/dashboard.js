@@ -363,7 +363,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       if (mastered[c.vocabId]) masteredKey[e.wordKey] = true;
     });
     function along(id) { return mastered[id] ? 2 : studiedId[id] ? 1 : 0; }
-    sched.scopedCards().forEach(function (c) {
+    sched.scopedCards(true).forEach(function (c) {
       var e = index[c.vocabId], k = e.wordKey;
       if (e.kanji || sentences[String(e.tableId)]) return;
       if (!words[k] || along(c.vocabId) > along(words[k])) words[k] = c.vocabId;
@@ -371,7 +371,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var out = { total: 0, learned: [], mastered: [], byHand: 0, skills: { meaning: [0, 0], say: [0, 0], read: [0, 0] } };
     Object.keys(words).forEach(function (k) {
       out.total++;
-      if (studied[k]) out.learned.push(words[k]);
+      // A word marked Known by hand isn't still to learn, reviewed or not.
+      if (studied[k] || masteredKey[k]) out.learned.push(words[k]);
       if (masteredKey[k]) { out.mastered.push(words[k]); if (hand[words[k]]) out.byHand++; }
       [["meaning", true], ["say", skills.sayAsked[k]], ["read", skills.readAsked[k]]].forEach(function (x) {
         if (!x[1]) return;
@@ -885,7 +886,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   function journeyHtml(tilesHtml) {
     var kj = kanjiCounts();
     var inDeck = {};
-    studyableCards().forEach(function (c) { inDeck[c.vocabId] = true; });
+    sched.countedCards().forEach(function (c) { inDeck[c.vocabId] = true; });
     var cols = [];
     // Every basic kana, hiragana and katakana -- not just the groups ticked on
     // the Kana tab, so unticking one never shrinks what I've done.
@@ -1743,11 +1744,12 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // Words mastered (scheduling.js masteredVocab, the one rule), of the
-  // words in study -- the ids, as a set. `earned`: only those my reviews
+  // words in study, those marked Known by hand included (sched.countedCards)
+  // -- the ids, as a set. `earned`: only those my reviews
   // proved, for the journey, whose records stay for good (a mark by hand can
   // come off again).
   function masteredWords(earned) {
-    var cards = studyableCards(), inStudy = {}, out = {}, hand = {}, m = sched.masteredVocab(getCache().cards, hand);
+    var cards = sched.countedCards(), inStudy = {}, out = {}, hand = {}, m = sched.masteredVocab(getCache().cards, hand);
     cards.forEach(function (c) { inStudy[c.vocabId] = true; });
     Object.keys(m).forEach(function (v) { if (inStudy[v] && !(earned && hand[v])) out[v] = true; });
     return out;

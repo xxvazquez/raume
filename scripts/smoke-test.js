@@ -4754,7 +4754,7 @@ async function main() {
     } catch (e) { /* no usable localStorage here */ }
     return before && unproven && meaningOnly && after && reviewsOnly && byHand && handedBack;
   })());
-  check("a word marked Known by hand leaves Study with every card, history and due dates untouched, and un-marking it hands them straight back; a Kanji row's mark keeps its own cards", (() => {
+  check("a word marked Known by hand leaves Study with every card, history and due dates untouched, still counted (countedCards), and un-marking it hands them straight back; a Kanji row's mark keeps its own cards", (() => {
     const F = window.RaumeStudy.flashcards, c = F.store.getCache(), kk = window.RaumeStudy.knownKanji;
     const index = F.vocabIndex.getVocabIndex(), sched = F.scheduling;
     const dealt = () => sched.studyableCards();
@@ -4778,6 +4778,7 @@ async function main() {
     kk.setKnown(kanji.vocabId, true);
     const out = ofWord(wk, dealt()).length === 0 && !inQueue();
     const kanjiStays = dealt().some(x => x.id === "tk");
+    const counted = ofWord(wk, sched.countedCards()).length === mine.length;
     const kept = snap() === was && JSON.stringify(c.reviewLogs || null) === logs && mine.every(x => x.active);
     kk.setKnown(word.vocabId, false);
     kk.setKnown(kanji.vocabId, false);
@@ -4790,7 +4791,7 @@ async function main() {
       delete all[word.vocabId]; delete all[kanjiId];
       window.localStorage.setItem("raume-kanji-known", JSON.stringify(all));
     } catch (e) { /* no usable localStorage here */ }
-    return before && out && kanjiStays && kept && back;
+    return before && out && kanjiStays && counted && kept && back;
   })());
   check("a proven recall is a right answer from review a day or more after the one before: never a first Easy, a same-day repeat or one an Again has followed", (() => {
     const p = window.RaumeStudy.flashcards.scheduling.provenFromLogs, H = 3600000, t = Date.UTC(2026, 10, 1);

@@ -397,7 +397,10 @@ flowchart LR
   words. A vocabulary row marked Known sits out of study: `studyableCards()`
   skips every card of its `wordKey` (`markedWordKeys`; Meaning, English to romaji and
   Read alike), state, due dates and logs untouched, so un-marking hands them back
-  as they were. A Kanji row's mark keeps its own cards dealing. Read never
+  as they were; counts (Stats' Words, the journey's Words mastered, a
+  session's mastered) read `countedCards()` / `scopedCards(true)`, which
+  keep them, so a marked word still counts as mastered ("by hand") and as
+  studied. A Kanji row's mark keeps its own cards dealing. Read never
   counts. Tricky (`interactions.js` `trickyVocab`) reads
   only jp-en and en-ro cards. One state per word: Known, Tricky, Learning
   (any active card reviewed), New.

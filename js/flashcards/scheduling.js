@@ -309,7 +309,11 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     studyMemo = { cache: c, index: index, key: key, cards: cards };
     return cards.slice();
   }
-  function studyableCardsNow(c, index) {
+  // Counting what I know (Stats, the journey, a session's "mastered"): the
+  // cards in study plus those of words marked Known by hand, which sit out
+  // of the deal but are still mine. Never used to deal.
+  function countedCards() { return studyableCardsNow(getCache(), vidx.getVocabIndex(), true); }
+  function studyableCardsNow(c, index, keepMarked) {
     var enabled = c.settings.enabled_directions;
     var hidden = hiddenWordKeys(index), marked = markedWordKeys(index);
     return activeCards().filter(function (card) {
@@ -335,7 +339,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       // ...nor a retired card (store.isRetiredDirection): kept, never dealt.
       if (store.isRetiredDirection(card.direction)) return false;
       // ...nor a vocabulary word marked Known by hand.
-      if (entry && !entry.kanji && marked[entry.wordKey]) return false;
+      if (!keepMarked && entry && !entry.kanji && marked[entry.wordKey]) return false;
       return !!entry && !isWordOut(entry, hidden);
     });
   }
@@ -414,8 +418,9 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     });
     return function (entry) { return !!entry && (tables[String(entry.tableId)] || levels[entry.jlpt || 0] || rows[entry.vocabId]) === true; };
   }
-  function scopedCards() {
-    var cards = studyableCards(), ids = studyScope();
+  // `counted`: with the marked words' cards too (countedCards), for counts.
+  function scopedCards(counted) {
+    var cards = counted ? countedCards() : studyableCards(), ids = studyScope();
     if (!ids.length) return onePerWord(cards);
     var index = vidx.getVocabIndex(), inScope = scopeTest(ids);
     return onePerWord(cards.filter(function (card) { return inScope(index[card.vocabId]); }));
@@ -989,7 +994,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     getScheduler: getScheduler, wordScheduler: wordScheduler, fitFirstStabilities: fitFirstStabilities, cleanFirstStabilities: cleanFirstStabilities, FIT_MIN_CARDS: FIT_MIN_CARDS, DEFAULT_W: DEFAULT_W, previewRatings: previewRatings, applyRating: applyRating,
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards,
-    hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, scopeLesson: scopeLesson, studyLessons: studyLessons, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards,
+    hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, scopeLesson: scopeLesson, studyLessons: studyLessons, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards, countedCards: countedCards,
     masteredVocab: masteredVocab, wordSkills: wordSkills, skillDirections: skillDirections, provenFromLogs: provenFromLogs, noteRecall: noteRecall, introducible: introducible, newInOrder: newInOrder,
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     shuffle: shuffle, spaceByVocab: spaceByVocab,
