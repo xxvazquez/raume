@@ -5530,14 +5530,17 @@ async function main() {
     const fc = window.RaumeStudy.flashcards, sh = window.RaumeStudy.shared, timer = () => document.querySelector("#fcPanelDashboard .fc-study-bar > .fc-card-timer");
     check("Time per card is off by default: the toolbar's timer line stays hidden", fc.store.cardSeconds() === 0 && !!timer() && timer().hidden);
     const realStart = sh.cardTimer.start;
-    let asked = 0;
-    sh.cardTimer.start = (host, key, ms, done) => { asked = ms; return realStart(host, key, ms ? 300 : 0, done); };
+    let asked = 0, expired;
+    const ranOut = new Promise(r => { expired = r; });
+    sh.cardTimer.start = (host, key, ms, done) => { asked = ms; return realStart(host, key, ms ? 300 : 0, () => { done(); expired(); }); };
     fc.store.setCardSeconds(15);
     try {
       fc.render();
       const shown = !timer().hidden;
       document.getElementById("fcAnswerInput").value = "zz";
-      await new Promise(r => setTimeout(r, 900));
+      // Wait for the shortened clock to run out, not a guessed time; 3s is
+      // only a ceiling, so a timer that never ends fails rather than hangs.
+      await Promise.race([ranOut, new Promise(r => setTimeout(r, 3000))]);
       const typed = document.querySelector("#fcPanelDashboard .fc-stage-typed");
       check("Time per card runs a line under the toolbar, and running out shows the answer as a miss, Again picked, what I typed kept", shown
         && (asked === 15000 || asked === 45000) && timer().hidden
@@ -6802,6 +6805,21 @@ async function main() {
     check("JLPT levels counts each N5 word once and no sentences (" + before + " of " + n5Rows + " N5 rows; a copy and a sentence add none: " + after + ")",
       before > 0 && before <= n5Rows && after === before);
     {
+      // 暑い and 熱い read the same and both mean "hot", but are two words:
+      // moving 熱い up to N4 takes exactly one from N5.
+      const rowOf = id => window.RaumeStudy.data.vocabularyTables.reduce((f, t) => f || t.rows.find(r => r.id === id), null);
+      const hot = rowOf("v0318"), weather = rowOf("v0509");
+      hot.jlpt = 4;
+      F.vocabIndex.resetIndex();
+      F.render();
+      const moved = n5Total();
+      hot.jlpt = 5;
+      F.vocabIndex.resetIndex();
+      F.render();
+      check("JLPT levels counts 暑い and 熱い as two words: one moved to N4 leaves N5 one short (" + before + " -> " + moved + ")",
+        weather.jlpt === 5 && moved === before - 1 && n5Total() === before);
+    }
+    {
       const tc = window.RaumeStudy.tableCustom, V = window.RaumeStudy.vocab;
       const home = window.RaumeStudy.data.vocabularyTables.find(t => t.rows.includes(orig));
       const ringTotal = () => V.tableProgress[String(home.id)].total;
@@ -6992,11 +7010,20 @@ async function main() {
         ops.recordStudyActivity(day(0));
         await flush(); await flush();
         const waited = sent.length === 0 && c2.pendingSettings.current_streak === 1 && account.longest_streak === 12;
+        // The sync chip shows only trouble: the failed push above says so with
+        // Sync now; the retry on its way and the sync that lands show nothing.
+        const chip = document.getElementById("fcSyncChip"), chipText = () => chip.hidden ? "" : chip.querySelector(".fc-sync-chip-text").textContent;
+        const syncBtn = () => chip.querySelector(".fc-sync-now");
+        const stalled = chipText(), stalledBtn = syncBtn() ? syncBtn().textContent : "";
         down = false;
         ops.syncNow();
+        const inFlight = chipText();
         for (let t = 0; t < 50 && Object.keys(c2.pendingSettings).length; t++) await new Promise(r => setTimeout(r, 20));
         check("a device that slept joins the account's streak instead of overwriting it; unread, its streak waits in the queue",
           waited && account.current_streak === 8 && account.longest_streak === 12 && c2.settings.current_streak === 8 && Object.keys(c2.pendingSettings).length === 0);
+        check("a sync that fails shows the chip with Sync now; the retry on its way and the sync that lands hide it",
+          /^\d+ changes? couldn.t sync$/.test(stalled) && stalledBtn === "Sync now" && inFlight === "" && chipText() === "" && !syncBtn(),
+          [stalled, stalledBtn, inFlight, chipText()].join(" | "));
       } finally {
         Object.assign(fcStore.getCache().settings, run(null, 0, 0)); fcStore.getCache().pendingSettings = {}; fcStore.saveCache();
         auth("SIGNED_OUT", null);
