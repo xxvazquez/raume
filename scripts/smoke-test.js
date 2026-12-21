@@ -5407,6 +5407,25 @@ async function main() {
       return rings.length > 0 && rings.every(r => +/of (\d+) known/.exec(r.querySelector(".table-ring").getAttribute("aria-label"))[1]
         === Object.values(idx).filter(e => String(e.tableId) === r.dataset.ringTable && e.jlpt === 4).length);
     })());
+    {
+      // Several picked read as what they are: "2 JLPT levels", "1 table, 1 JLPT level".
+      const label = () => document.getElementById("fcDashTables").textContent;
+      st.setDashTables(["jlpt:5", "jlpt:4"]); fcNs.render();
+      const levels = label();
+      st.setDashTables([tA, "jlpt:4"]); fcNs.render();
+      const mixed = label();
+      // A level whose words sit in one table and a class table's copy of them:
+      // each table gets its ring, the copies' too.
+      const was = [idx[pair[0]].jlpt, idx[pair[1]].jlpt];
+      idx[pair[0]].jlpt = idx[pair[1]].jlpt = 3;
+      st.setDashTables(["jlpt:3"]); fcNs.render();
+      const rings = ringTables();
+      idx[pair[0]].jlpt = was[0]; idx[pair[1]].jlpt = was[1];
+      st.setDashTables(["jlpt:4"]); fcNs.render();
+      check("the pop-up names several picks by kind (2 JLPT levels; 1 table, 1 JLPT level), and a table holding only a level's copies gets its ring",
+        /2 JLPT levels/.test(levels) && /1 table, 1 JLPT level/.test(mixed) && rings.includes(tA) && rings.includes(tB),
+        [levels, mixed, rings.join()].join(" | "));
+    }
     check("the streak counts every table, and says so while tables are chosen", onStats(p => /Counts every table/.test(p.querySelector(".fc-home-streak").textContent)));
     check("...and so does What I practised", (() => {
       const pr = fcNs.puzzleRuns, realAll = pr.all;
