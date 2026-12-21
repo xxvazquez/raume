@@ -924,6 +924,32 @@ const byId = (list, id) => list.find(x => x.id === id);
     w7.close();
   }
 
+  console.log("A removed game");
+  {
+    const accR = makeAccount(), devA = makeDevice(), devB = makeDevice(), devC = makeDevice();
+    accR.db.flashcard_settings = [{ user_id: "u" }];
+    const game = (id, ms) => ({ id, at: "2026-12-08T07:26:37.676Z", mode: "crossword", n: 10, ms, help: 0, setup: "tables:0|hiragana|10" });
+    accR.db.stat_records = [["gone", 3471], ["kept", 250000]].map(([id, ms]) => ({ id: "s-" + id, user_id: "u", kind: "run", key: id, value: game(id, ms) }));
+    const runsOf = w => w.RaumeStudy.flashcards.puzzleRuns;
+    const ids = w => runsOf(w).all().filter(r => !runsOf(w).isMarker(r)).map(r => r.id).sort().join();
+    const wA = await openWindow(devA, accR, "u"), wB = await openWindow(devB, accR, "u");
+    await wait(200);
+    check("both devices hold both games first", ids(wA) === "gone,kept" && ids(wB) === "gone,kept");
+    check("removing a game takes it out here and leaves a marker; a marker can't be removed, nor an unknown id",
+      runsOf(wA).remove(["gone", "nope"]) === 1 && ids(wA) === "kept" && runsOf(wA).live().map(r => r.id).join() === "kept"
+      && runsOf(wA).remove(runsOf(wA).all().filter(r => r.removes).map(r => r.id)) === 0);
+    await wait(200);
+    check("the marker reaches the account", accR.db.stat_records.some(r => r.kind === "run" && r.value.removes === "gone"));
+    // The other device still holds the game and puts it back in the account, as a copy from before markers would.
+    check("...while the other device, not yet synced, still holds the game", ids(wB) === "gone,kept");
+    accR.db.stat_records = accR.db.stat_records.filter(r => r.key !== "gone").concat([{ id: "s-back", user_id: "u", kind: "run", key: "gone", value: game("gone", 3471) }]);
+    const wB2 = await openWindow(devB, accR, "u"), wC = await openWindow(devC, accR, "u");
+    await wait(200);
+    check("yet once a device reads the marker the game is gone there, and a new device never shows it",
+      ids(wB2) === "kept" && ids(wC) === "kept" && runsOf(wC).all().some(r => r.removes === "gone"));
+    check("the kept game is untouched", JSON.stringify(runsOf(wC).all().find(r => r.id === "kept")) === JSON.stringify(game("kept", 250000)));
+  }
+
   console.log("Use counts");
   {
     const accU = makeAccount(), devU = makeDevice();

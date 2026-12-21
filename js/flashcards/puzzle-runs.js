@@ -19,7 +19,11 @@
 // Reset stats for one style adds a marker record { mode, reset: true }
 // rather than only deleting: the log syncs by union, so a plain delete
 // would come straight back from another device. Everything of that style
-// up to its latest marker is left out of every number.
+// up to its latest marker is left out of every number. Removing one game
+// works the same way: a marker { mode: "removed", removes: <its id> } that
+// every device obeys, the game dropped from each log the marker reaches. Its
+// mode is none a game has, so a copy of raume from before markers existed
+// skips it instead of counting a 0-second game.
 // localStorage is the immediate source of truth (capped at MAX, newest
 // kept, plus any older game still holding a record); while signed in each new game is pushed best-effort as its own
 // stat_records row (js/flashcards/data-ops.js + bootstrap.js) and merged
@@ -41,7 +45,8 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   function clean(arr) {
     if (!Array.isArray(arr)) return [];
     return arr.filter(function (r) {
-      return r && typeof r.id === "string" && typeof r.at === "string" && MODES.indexOf(r.mode) !== -1 &&
+      return r && typeof r.id === "string" && typeof r.at === "string" &&
+        (MODES.indexOf(r.mode) !== -1 || (r.mode === "removed" && typeof r.removes === "string")) &&
         typeof r.n === "number" && typeof r.ms === "number";
     });
   }
@@ -50,6 +55,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   // a style's latest reset marker. A record only ever goes by being beaten
   // or reset, never because newer games pushed it out.
   function capped(arr) {
+    arr = dropRemoved(arr);
     arr.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
     if (arr.length <= MAX) return arr;
     var keep = recordHolders(arr), cut = arr.length - MAX;
@@ -62,7 +68,8 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     });
     function hold(key, r, wins) { if (!top[key] || wins(r, top[key])) top[key] = r; }
     arr.forEach(function (r) {
-      if (r.reset || (resetAt[r.mode] && r.at <= resetAt[r.mode])) return;
+      if (r.removes) keep[r.id] = true;   // never cut: the game would come back
+      if (r.reset || r.removes || (resetAt[r.mode] && r.at <= resetAt[r.mode])) return;
       hold("style|" + r.mode, r, function (a, b) { return better(a.mode, measure(a), measure(b)); });
       if (r.setup && !r.ended) hold("setup|" + r.mode + "|" + r.setup, r, beats);
       if (r.mode === "match") {
@@ -76,6 +83,14 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     Object.keys(marker).forEach(function (m) { keep[marker[m]] = true; });
     return keep;
   }
+  // A game a removal marker names leaves the log, the marker stays.
+  function dropRemoved(arr) {
+    var gone = {};
+    arr.forEach(function (r) { if (typeof r.removes === "string") gone[r.removes] = true; });
+    return arr.filter(function (r) { return !gone[r.id]; });
+  }
+  // A reset or removal marker: a record, never a game played.
+  function isMarker(r) { return !!(r && (r.reset || r.removes)); }
   function load() {
     if (cache) return cache;
     try { cache = capped(clean(JSON.parse(window.localStorage.getItem(KEY)))); } catch (e) { cache = []; }
@@ -98,7 +113,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     runs.forEach(function (r) { var s = styleOf(r.mode); if (r.reset && (!resetAt[s] || r.at > resetAt[s])) resetAt[s] = r.at; });
     return runs.filter(function (r) {
       var s = styleOf(r.mode);
-      return !r.reset && (!mode || s === mode) && !(resetAt[s] && r.at <= resetAt[s]);
+      return !isMarker(r) && (!mode || s === mode) && !(resetAt[s] && r.at <= resetAt[s]);
     });
   }
 
@@ -153,6 +168,18 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
       .concat([{ id: newId(), at: new Date().toISOString(), mode: mode, n: 0, ms: 0, reset: true }]));
   }
 
+  // Removes the games with these ids (games only, not markers), for good
+  // on every device; how many were removed.
+  function remove(ids) {
+    var have = {}, now = new Date().toISOString();
+    load().forEach(function (r) { have[r.id] = r; });
+    var markers = (ids || []).filter(function (id) { return have[id] && !isMarker(have[id]); }).map(function (id) {
+      return { id: newId(), at: now, mode: "removed", n: 0, ms: 0, removes: id };
+    });
+    if (markers.length) save(load().concat(markers));
+    return markers.length;
+  }
+
   function applyRemote(arr) {
     var remote = clean(arr), byId = {};
     load().concat(remote).forEach(function (r) { byId[r.id] = r; });
@@ -160,7 +187,10 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     var remoteIds = {};
     remote.forEach(function (r) { remoteIds[r.id] = true; });
     var addsToRemote = merged.some(function (r) { return !remoteIds[r.id]; });
-    if (merged.length !== load().length) { cache = merged; persistLocal(); announce(); }
+    // A marker that arrives with its game leaving keeps the count the same.
+    var localIds = {};
+    load().forEach(function (r) { localIds[r.id] = true; });
+    if (merged.length !== load().length || merged.some(function (r) { return !localIds[r.id]; })) { cache = merged; persistLocal(); announce(); }
     if (addsToRemote && remotePush) { try { remotePush(all()); } catch (e) {} }
   }
 
@@ -315,7 +345,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
   function setRemotePush(fn) { remotePush = fn; }
 
   return {
-    record: record, all: all, live: live, reset: reset, resetAt: resetAt, summary: summary,
+    record: record, all: all, live: live, reset: reset, remove: remove, isMarker: isMarker, resetAt: resetAt, summary: summary,
     styleStats: styleStats, styleOf: styleOf, trickyWords: trickyWords, bestRound: bestRound, isGameMode: isGameMode, isScored: isScored, sanitize: function (arr) { return capped(clean(arr)); },
     applyRemote: applyRemote, onChange: onChange, setRemotePush: setRemotePush,
     STORAGE_KEY: KEY, MAX: MAX

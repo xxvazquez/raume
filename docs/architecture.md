@@ -843,9 +843,12 @@ word search is logged once when solved, never when revealed in full. Reset stats
 for a style adds a marker `{ mode, reset: true }` and drops that style's older
 games — the marker survives the union merge, so a reset stays reset on every
 device, and every count ignores that style's games up to its latest marker.
-Newest 500 kept, plus any older game that still holds a record (a personal
+One game is removed the same way (`puzzleRuns.remove(ids)`): a marker
+`{ mode: "removed", removes: <id> }`, a mode no older copy of raume reads, and
+every log the marker reaches drops that game; `isMarker` keeps both kinds out
+of every count and day. Newest 500 kept, plus any older game that still holds a record (a personal
 best, a style's best, Match's fastest round of a size) and each style's latest
-reset marker — a record only goes by being beaten or reset;
+reset marker and every removal marker — a record only goes by being beaten or reset;
 signed in, each game is pushed best-effort as its own `stat_records` row
 and merged back on sign-in by id), `raume-quiz-answers` — every Quiz answer
 ([`js/flashcards/quiz.js`](../js/flashcards/quiz.js)): an array of

@@ -717,7 +717,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     kanaStudyDays().forEach(function (d) { used.kana[d] = true; });
     if (pr) pr.all().forEach(function (r) {
       var d = localDateStr(new Date(r.at));
-      if (r.ended || !month[d]) return;
+      if (r.ended || pr.isMarker(r) || !month[d]) return;
       used[r.mode === "quiz" ? "quiz" : pr.isGameMode(r.mode) ? "games" : "puzzles"][d] = true;
       played[MODE_NAMES[r.mode]] = true;
     });
@@ -834,7 +834,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // review log doesn't hold.
   function studyDaysBeyondReviews() {
     var days = [], F = window.RaumeStudy.flashcards;
-    if (F.puzzleRuns) F.puzzleRuns.all().forEach(function (r) { if (!r.ended) days.push(localDateStr(new Date(r.at))); });
+    if (F.puzzleRuns) F.puzzleRuns.all().forEach(function (r) { if (!r.ended && !F.puzzleRuns.isMarker(r)) days.push(localDateStr(new Date(r.at))); });
     return days.concat(kanaStudyDays());
   }
   // Kana days: each kana card's latest review, plus every kana review of the
@@ -1796,7 +1796,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var now = new Date();
     var dueAfter = quiz ? 0 : wordsDue(now), before = session.before || { due: dueAfter, streak: 0, mastered: {} };
     var playedToday = quiz || (fc.puzzleRuns ? fc.puzzleRuns.all() : []).some(function (r) {
-      return !r.reset && !r.ended && r.at && localDateStr(new Date(r.at)) === localDateStr(now);
+      return !r.reset && !r.removes && !r.ended && r.at && localDateStr(new Date(r.at)) === localDateStr(now);
     });
     var moreReady = !quiz && buildQueue(now).some(function (id) { return !session.seen[id]; });
     var index = getVocabIndex();

@@ -385,7 +385,7 @@ window.RaumeStudy.flashcards.backup = (function () {
       customisedTables: b.tableCustom ? Object.keys(b.tableCustom).length : 0,
       knownKanji: b.knownKanji ? Object.keys(b.knownKanji).filter(function (id) { return b.knownKanji[id].k; }).length : 0,
       editedWords: b.wordEdits ? Object.keys(b.wordEdits).filter(function (id) { return !b.wordEdits[id].x; }).length : 0,
-      puzzleGames: b.puzzleRuns ? b.puzzleRuns.filter(function (r) { return !r.reset && r.mode !== "quiz"; }).length : 0,
+      puzzleGames: b.puzzleRuns ? b.puzzleRuns.filter(function (r) { return !r.reset && !r.removes && r.mode !== "quiz"; }).length : 0,
       quizAnswers: b.quizAnswers ? b.quizAnswers.length : 0,
       journalDays: b.journal ? Object.keys(b.journal.days).length : 0
     };
