@@ -8,11 +8,10 @@ This licence covers raume's original **content**, not its code (the code is
 under the PolyForm Noncommercial License 1.0.0 in [`LICENSE.md`](LICENSE.md)):
 
 - **The curated vocabulary:** the selection and arrangement of entries, their
-  notes and grammar tags in `data/vocabulary.js`, including the N5 kanji
-  tables (readings, examples, radicals).
-- **The explanations:** the in-app Help (`index.html` `#helpPage`, and the
-  Practice Help in `js/flashcards/views.js`), the kanji ⓘ explainers
-  (`js/vocab/render.js` `KANJI_HELP`), `README.md` and `docs/`.
+  notes and grammar tags in `data/vocabulary.js`, including the N5 and N4
+  kanji tables (readings, examples, radicals).
+- **The explanations:** the in-app Help (`index.html` `#helpPage`), the kanji
+  ⓘ explainers (`js/vocab/render.js` `KANJI_HELP`), `README.md` and `docs/`.
 
 ## Using it
 
