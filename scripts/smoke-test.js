@@ -7020,8 +7020,8 @@ async function main() {
       let down = false;
       const gone = { error: { message: "offline" }, data: null };
       window.RaumeStudy.config = { url: "https://example.test", anonKey: "x" };
-      let auth = null;
-      window.supabase = { createClient: () => ({ auth: { getSession: () => new Promise(() => {}), onAuthStateChange: cb => { auth = cb; } }, from: table => {
+      let auth = null, lost = false, wrapFetch = null;
+      window.supabase = { createClient: () => ({ auth: { getSession: () => lost ? Promise.resolve({ data: { session: null } }) : new Promise(() => {}), onAuthStateChange: cb => { auth = cb; } }, from: table => {
         // Only the settings row answers; every other read comes back an error.
         const q = { then: (ok, bad) => Promise.resolve(gone).then(ok, bad) };
         ["select", "eq", "gte", "in", "order", "range", "single", "insert", "update", "delete"].forEach(m => { q[m] = () => q; });
@@ -7032,7 +7032,10 @@ async function main() {
         q.upsert = patch => settings && !down ? ("current_streak" in patch && sent.push(patch), Object.assign(account, patch), Promise.resolve({ error: null })) : q;
         return q;
       } }) };
-      const warn = window.console.warn, error = window.console.error;
+      const fakeClient = window.supabase.createClient;
+      // The app's own fetch wrapper, kept to send it a refused request.
+      window.supabase.createClient = (u, k, o) => { wrapFetch = o && o.global && o.global.fetch; return fakeClient(); };
+      const warn = window.console.warn, error = window.console.error, realFetch = window.fetch;
       try {
         fcStore.getCache().pendingSettings = {}; fcStore.saveCache(); // what the days above queued
         ops.initAuth();
@@ -7047,11 +7050,11 @@ async function main() {
         const waited = sent.length === 0 && c2.pendingSettings.current_streak === 1 && account.longest_streak === 12;
         // The sync chip shows only trouble: the failed push above says so with
         // Sync now; the retry on its way and the sync that lands show nothing.
-        const chip = document.getElementById("fcSyncChip"), chipText = () => chip.hidden ? "" : chip.querySelector(".fc-sync-chip-text").textContent;
-        const syncBtn = () => chip.querySelector(".fc-sync-now");
+        const chip = () => document.getElementById("fcSyncChip"), chipText = () => chip().hidden ? "" : chip().querySelector(".fc-sync-chip-text").textContent;
+        const syncBtn = () => chip().querySelector(".fc-sync-now");
         const stalled = chipText(), stalledBtn = syncBtn() ? syncBtn().textContent : "";
         down = false;
-        ops.syncNow();
+        if (syncBtn()) syncBtn().click();
         const inFlight = chipText();
         for (let t = 0; t < 50 && Object.keys(c2.pendingSettings).length; t++) await new Promise(r => setTimeout(r, 20));
         check("a device that slept joins the account's streak instead of overwriting it; unread, its streak waits in the queue",
@@ -7059,10 +7062,27 @@ async function main() {
         check("a sync that fails shows the chip with Sync now; the retry on its way and the sync that lands hide it",
           /^\d+ changes? couldn.t sync$/.test(stalled) && stalledBtn === "Sync now" && inFlight === "" && chipText() === "" && !syncBtn(),
           [stalled, stalledBtn, inFlight, chipText()].join(" | "));
+        // The login dies under the app: a refused request finds no session,
+        // the chip turns to Sign in and its button opens the sign-in sheet;
+        // signing back in hides it.
+        lost = true;
+        window.fetch = () => Promise.resolve({ status: 401, clone: () => ({ json: () => Promise.resolve({}) }) });
+        await wrapFetch("https://example.test/rest/v1/flashcard_settings");
+        await flush(); await flush();
+        const outText = chipText(), outBtn = syncBtn() ? syncBtn().textContent : "";
+        if (syncBtn()) syncBtn().click();
+        const sheet = document.querySelector(".tpick.fc-auth .fc-auth-sheet");
+        if (sheet) document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        window.fetch = realFetch; lost = false;
+        auth("SIGNED_IN", { user: { id: "user-a" } });
+        await flush();
+        check("a lost login turns the chip to Sign in, which opens the sign-in sheet; signing back in hides it",
+          /signed out|Signed out/.test(outText) && outBtn === "Sign in" && !!sheet && chipText() === "",
+          [outText, outBtn, !!sheet, chipText()].join(" | "));
       } finally {
         Object.assign(fcStore.getCache().settings, run(null, 0, 0)); fcStore.getCache().pendingSettings = {}; fcStore.saveCache();
         auth("SIGNED_OUT", null);
-        window.console.warn = warn; window.console.error = error;
+        window.console.warn = warn; window.console.error = error; window.fetch = realFetch;
         window.RaumeStudy.config = cfg; window.supabase = lib;
       }
     }
