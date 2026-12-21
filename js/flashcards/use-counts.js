@@ -26,6 +26,11 @@ window.RaumeStudy.flashcards.useCounts = (function () {
   "use strict";
   var R = window.RaumeStudy, fc = R.flashcards, store = fc.store, ops = fc.dataOps, shared = R.shared;
   var KEY = "raume-use", IDLE_MS = 5 * 60 * 1000, SAVE_MS = 1000;
+  // Only the deployed app counts. A page from this Mac's own server
+  // (localhost, 127.0.0.1) or opened as a file is development and checking,
+  // not my use: it gathers and sends nothing. Rows already in the account,
+  // and Stats › Usage reading them, are untouched.
+  var LOCAL = location.protocol === "file:" || /^(localhost|127(\.\d+){3}|\[::1\])$|\.localhost$/.test(location.hostname);
 
   // The controls counted: by id, by class, then by their word (or name).
   var IDS = { optionsBtn: "options", expandAllBtn: "expand all", customizeBtn: "customise", helpToggle: "help",
@@ -68,7 +73,7 @@ window.RaumeStudy.flashcards.useCounts = (function () {
     if (owner === undefined) return;
     var d = delta, days = Object.keys(d);
     delta = {};
-    if (!owner || !days.length) return;
+    if (!owner || !days.length || LOCAL) return;
     var st = load(), mine = st.users[owner] || (st.users[owner] = {});
     days.forEach(function (day) {
       var rec = mine[day], x = d[day];
@@ -98,7 +103,7 @@ window.RaumeStudy.flashcards.useCounts = (function () {
   async function sendNow() {
     flush();
     var uid = owner, client = ops.getClient();
-    if (!uid || !client || navigator.onLine === false) return;
+    if (LOCAL || !uid || !client || navigator.onLine === false) return;
     var mine = load().users[uid] || {};
     var rows = Object.keys(mine).filter(function (d) { return mine[d].rev > (mine[d].sent || 0); }).map(function (d) {
       var value = Object.assign({}, mine[d]);

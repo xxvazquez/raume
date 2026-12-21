@@ -946,7 +946,9 @@ rows go up after the rest, apart: an account whose table predates that kind
 `js/flashcards/use-counts.js` (`RaumeStudy.flashcards.useCounts`, loaded
 after `quiz.js`, before `dashboard.js`; reads `.flashcards.dataOps` and
 `.store`) records how I use raume, signed in only, and sums it for Practice ›
-Stats › Usage.
+Stats › Usage. Only the deployed app counts: on `localhost`, `127.x.x.x`,
+`[::1]`, `*.localhost` or `file:` (`LOCAL`) it gathers and sends nothing,
+and rows already in the account stay.
 
 - **One row a study day per device:** `stat_records` kind `use`, key
   `<study day>|<device id>`, value `{ v, day, device, platform, rev, sessions,
