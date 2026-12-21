@@ -1952,9 +1952,11 @@ yet a Puzzles or Games card is one grey line and opens nothing.
   Dashboard's tables, the six counts as the JLPT card's rows
   (`.fc-jlpt-level`): the name, the figure at row size (ink) with grey "of
   480 words" trailing, a thin bar of its share under them, 14px apart, no
-  tiles and no hairlines. Two groups, two cards on a phone and one card
-  split by a hairline wider (Studied level with Meaning, the seam over the
-  streak card's): the counts, Studied, Mastered, Still to learn (its bar
+  tiles and no hairlines. Two groups: one card split by a hairline
+  (Studied level with Meaning, the seam over the streak card's) while the
+  column gives each group 340px, else two cards, one under the other -- a
+  container query on the column (`.fc-home`), so the sidebar's width counts,
+  not the window's (900px with the sidebar stacks): the counts, Studied, Mastered, Still to learn (its bar
   neutral grey); then the skills, Meaning, Say, Read, each "of" the words
   it's asked of. Studied and Mastered are buttons with a chevron by the
   name (none at 0); each row's 7px above and below make the 14px and its

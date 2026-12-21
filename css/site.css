@@ -7841,7 +7841,7 @@ A header row (the table pop-up -- a white control on the ground, as Tables |
 Options -- and Stats), then today's words, a ring a table, and the streak.
 Stats' Words group uses the same cards: three word counts, the streak beside
 the week's bars, and the last 30 days. */
-.fc-home { display: flex; flex-direction: column; gap: var(--card-gap); margin-bottom: var(--card-gap); }
+.fc-home { display: flex; flex-direction: column; gap: var(--card-gap); margin-bottom: var(--card-gap); container: fc-home / inline-size; }
 .fc-home > .fc-dash-today { margin-bottom: 0; }
 .fc-home .fc-viz-card { min-width: 0; }
 .fc-home .fc-viz-card:not(.fc-viz-wide) { grid-column: auto; }
@@ -7859,7 +7859,8 @@ the week's bars, and the last 30 days. */
    bar a neutral grey). Each row's 7px above and below make that 14px and
    its tap area (Studied and Mastered open their words), so a group's padding
    is the card's less 7. The counts and the skills are two groups: one card
-   split by a hairline wider, Studied level with Meaning; two cards on a phone. */
+   split by a hairline where the column has room, Studied level with
+   Meaning; two cards where it hasn't (the container query below). */
 .fc-word-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--paper); border-radius: var(--radius-card); }
 .fc-word-group { min-width: 0; padding: 9px var(--row-pad); }
 .fc-word-group + .fc-word-group { border-left: 1px solid var(--row-line); }
@@ -7876,6 +7877,14 @@ button.fc-word-stat { cursor: pointer; }
 @media (hover: hover) { button.fc-word-stat:hover .list-chev { color: var(--tint); } }
 button.fc-word-stat:active { opacity: .7; }
 button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+/* Side by side only while each group keeps 340px: the longest name with
+   its note, a five-digit figure and a bar long enough to compare. Measured
+   on the column itself, so the sidebar's width counts, not the window's. */
+@container fc-home (max-width: 679px) {
+  .fc-word-stats { grid-template-columns: 1fr; gap: var(--card-gap); background: none; border-radius: 0; }
+  .fc-word-group { background: var(--paper); border-radius: var(--radius-card); }
+  .fc-word-group + .fc-word-group { border-left: 0; }
+}
 /* A card's one figure trailing its title row (Kana, Kanji). */
 .fc-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
 .fc-card-head .fc-viz-title { margin: 0; min-width: 0; }
@@ -8015,9 +8024,6 @@ button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offse
 .fc-home-scale .fc-home-cell:first-of-type { margin-left: 4px; }
 .fc-home-scale .fc-home-cell:last-of-type { margin-right: 4px; }
 @media (max-width: 640px) {
-  .fc-word-stats { grid-template-columns: 1fr; gap: var(--card-gap); background: none; border-radius: 0; }
-  .fc-word-group { background: var(--paper); border-radius: var(--radius-card); }
-  .fc-word-group + .fc-word-group { border-left: 0; }
   .fc-home-split { grid-template-columns: 1fr; }
   .fc-home-half + .fc-home-half { border-left: 0; border-top: 1px solid var(--row-line); }
   .fc-home-bars-wrap { flex: none; height: 88px; }
