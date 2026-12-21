@@ -938,6 +938,9 @@ const byId = (list, id) => list.find(x => x.id === id);
     check("removing a game takes it out here and leaves a marker; a marker can't be removed, nor an unknown id",
       runsOf(wA).remove(["gone", "nope"]) === 1 && ids(wA) === "kept" && runsOf(wA).live().map(r => r.id).join() === "kept"
       && runsOf(wA).remove(runsOf(wA).all().filter(r => r.removes).map(r => r.id)) === 0);
+    const timeIds = [runsOf(wA).all().find(r => r.removes).id, wA.RaumeStudy.shared.timeId(), wA.RaumeStudy.shared.timeId()];
+    check("records take one id shape from shared.timeId: base-36 time, a dash, random characters, never the same twice",
+      timeIds.every(id => /^[0-9a-z]{8,}-[0-9a-z]{1,8}$/.test(id)) && new Set(timeIds).size === 3);
     await wait(200);
     check("the marker reaches the account", accR.db.stat_records.some(r => r.kind === "run" && r.value.removes === "gone"));
     // The other device still holds the game and puts it back in the account, as a copy from before markers would.

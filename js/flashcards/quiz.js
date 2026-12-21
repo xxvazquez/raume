@@ -43,7 +43,7 @@ window.RaumeStudy.flashcards.quiz = (function () {
   // nothing. `again`: a missed question's second go in the same round
   // (t: 1) -- the word's history shows it, a score never counts it.
   function record(vocabId, direction, right, again) {
-    var a = { id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10), at: new Date().toISOString(),
+    var a = { id: window.RaumeStudy.shared.timeId(), at: new Date().toISOString(),
       v: String(vocabId), d: direction, r: right ? 1 : 0 };
     if (again) a.t = 1;
     load().push(a);

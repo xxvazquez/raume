@@ -125,9 +125,7 @@ window.RaumeStudy.flashcards.puzzleRuns = (function () {
     return at;
   }
 
-  function newId() {
-    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
-  }
+  var newId = window.RaumeStudy.shared.timeId;
   function record(run) {
     var r = { id: newId(), at: new Date().toISOString(), mode: run.mode, n: run.n, ms: Math.round(run.ms) };
     if (run.setup) r.setup = run.setup;

@@ -25,6 +25,9 @@ window.RaumeStudy.shared = (function () {
       return v.toString(16);
     });
   }
+  // A record id that sorts by when it was made: the time in base 36, a dash,
+  // eight random characters (a finished game, a Quiz answer).
+  function timeId() { return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); }
   // A shuffled copy; the list itself keeps its order.
   function shuffle(arr) {
     var a = arr.slice();
@@ -1215,5 +1218,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, uuid: uuid, shuffle: shuffle, plural: plural, composeText: composeText, toHiragana: toHiragana, toKatakana: toKatakana, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, keep: keep, onOtherWindow: onOtherWindow, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst, answerFeel: answerFeel, MARK_RIGHT: MARK_RIGHT, MARK_WRONG: MARK_WRONG };
+  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, uuid: uuid, timeId: timeId, shuffle: shuffle, plural: plural, composeText: composeText, toHiragana: toHiragana, toKatakana: toKatakana, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, keep: keep, onOtherWindow: onOtherWindow, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst, answerFeel: answerFeel, MARK_RIGHT: MARK_RIGHT, MARK_WRONG: MARK_WRONG };
 })();
