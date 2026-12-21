@@ -5195,15 +5195,18 @@ async function main() {
     const statsText = document.getElementById("fcPanelOverview").textContent;
     const statsPanel = document.getElementById("fcPanelOverview");
     check("Stats names the tables over their word counts", [...statsPanel.querySelectorAll(".fc-dash-head")].map(h => h.textContent).join("|") === "Words · All my tables|Details");
-    check("three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it; then Meaning, Say, Read", (() => {
-      const rows = statsPanel.querySelectorAll(".fc-home-words");
+    check("one Words card: three word counts -- Studied, Mastered, Still to learn -- of one total, Studied + Still to learn making it; then Meaning, Say, Read as their own group, each a row with its figure and bar", (() => {
+      const card = statsPanel.querySelectorAll(".fc-word-stats"), rows = card.length === 1 ? card[0].querySelectorAll(".fc-word-group") : [];
+      if (rows.length !== 2) return false;
       const cards = [...rows[0].querySelectorAll(".fc-word-stat")];
-      const skills = rows[1] ? [...rows[1].querySelectorAll(".fc-viz-title")].map(t => t.textContent.replace(/^[^A-Z]+/, "")).join("|") : "";
-      const n = c => parseInt(c.querySelector(".fc-home-num").textContent, 10);
-      const of = cards.map(c => c.querySelector(".fc-home-sub").textContent);
-      return cards.map(c => c.querySelector(".fc-viz-title").textContent.replace(/\d+ by hand$/, "")).join("|") === "Studied|Mastered|Still to learn" && skills === "Meaning|Say|Read"
-        && of.every(t => t === of[0]) && /^of \d+ words?$/.test(of[0])
-        && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3), 10) && cards.every(c => c.querySelector("svg.fc-bar[role=img]"));
+      const name = c => c.querySelector(".fc-word-label").firstChild.textContent;
+      const skills = [...rows[1].querySelectorAll(".fc-word-stat")].map(name).join("|");
+      const n = c => parseInt(c.querySelector(".fc-kj-count b").textContent.replace(/,/g, ""), 10);
+      const of = cards.map(c => c.querySelector(".fc-kj-count").textContent.replace(/^[\d,]+ /, ""));
+      return cards.map(name).join("|") === "Studied|Mastered|Still to learn" && skills === "Meaning|Say|Read"
+        && of.every(t => t === of[0]) && /^of [\d,]+ words?$/.test(of[0])
+        && n(cards[0]) + n(cards[2]) === parseInt(of[0].slice(3).replace(/,/g, ""), 10)
+        && [...card[0].querySelectorAll(".fc-word-stat")].every(c => c.querySelector(".fc-title-tile") && c.querySelector("svg.fc-bar[role=img]"));
     })());
     check("the streak: days in a row, my longest run, this week as seven squares, the last 30 days", (() => {
       const s = statsPanel.querySelector(".fc-home-streak");
@@ -5282,7 +5285,7 @@ async function main() {
     await flush();
     // Stats' word counts, for the tables the Dashboard's pop-up chose.
     const onStats = read => { fcStats(); const v = read(document.getElementById("fcPanelOverview")); fcDashboard(); return v; };
-    const total = () => onStats(p => parseInt(p.querySelector(".fc-word-stat .fc-home-sub").textContent.slice(3), 10));
+    const total = () => onStats(p => parseInt(p.querySelector(".fc-word-stat .fc-kj-count").textContent.replace(/,/g, "").split(" of ")[1], 10));
     const wordsHead = () => onStats(p => p.querySelector(".fc-dash-head").textContent);
     const ringTables = () => [...document.querySelectorAll("#fcPanelDashboard [data-ring-table]")].map(r => r.dataset.ringTable);
     const sentences = new Set(window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass === "vocab-sentences").map(t => String(t.id)));
@@ -6642,15 +6645,15 @@ async function main() {
     const ringsDue = [...document.querySelectorAll("#fcPanelDashboard .fc-tring-sub")].reduce((n, e) => n + (parseInt((/^(\d+) due today/.exec(e.textContent) || [])[1], 10) || 0), 0);
     const goes = !!document.getElementById("fcStudyNow");
     fcStats();
-    const nums = [...document.querySelectorAll("#fcPanelOverview .fc-home-words .fc-word-stat .fc-home-num")].map(n => +n.textContent);
+    const nums = [...document.querySelectorAll("#fcPanelOverview .fc-word-stats .fc-word-stat .fc-kj-count b")].map(n => +n.textContent);
     check("the day counts words, the rings the five still to do by table: two practised, five still due -- a word practised in one table is practised in both", /^2 of 7 practised today(, \d missed)?$/.test(label) // the deck's earlier reviews are shuffled: one may have been a miss
       && ringsDue === 5 && goes && c.cards.r1b.due === far);
     check("Studied, Mastered, Still to learn count each word once, of seven; Meaning and Say held by the mastered word", nums.slice(0, 5).join() === "4,1,3,1,1"
-      && document.querySelector("#fcPanelOverview .fc-word-stat .fc-home-sub").textContent === "of 7 words");
+      && document.querySelector("#fcPanelOverview .fc-word-stat .fc-kj-count").textContent === "4 of 7 words");
     {
       const open = k => { document.querySelector('#fcPanelOverview [data-word-list="' + k + '"]').click();
         return [...document.querySelectorAll("#fcWordList tbody tr[data-vocab-id]")]; };
-      const cards = [...document.querySelector("#fcPanelOverview .fc-home-words").querySelectorAll(".fc-word-stat")].map(e => e.tagName + (e.querySelector(".list-chev") ? ">" : "")).join();
+      const cards = [...document.querySelector("#fcPanelOverview .fc-word-group").querySelectorAll(".fc-word-stat")].map(e => e.tagName + (e.querySelector(".list-chev") ? ">" : "")).join();
       const learned = open("learned"), title = document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent;
       const line = document.querySelector(".fc-wordlist-head").textContent, hash = window.location.hash;
       const rings = learned.filter(r => r.classList.contains("known-row")).length;
@@ -6747,11 +6750,12 @@ async function main() {
       && [...journey.querySelectorAll(".fc-stat-label")].map(l => (l.textContent.trim().match(/^[A-Z][a-z]+/) || [""])[0]).join("|") === "Reviews|Retention|Recall");
     const kanaScripts = [...panel.querySelectorAll(".fc-dash-kana .fc-kana-script")];
     const kanaOf = s => Number((s.querySelector(".fc-kj-count").textContent.match(/of (\d+)/) || [])[1]);
-    check("the Kana card splits the same 208 basic kana into Hiragana and Katakana, each with its bar, under what's to study now (not the Journey's total again)",
+    check("the Kana card splits the same 208 basic kana into Hiragana and Katakana, each with its bar, under what's to study now on its title row (not the Journey's total again); Kanji's count on its title row too",
       kanaScripts.map(s => s.querySelector(".fc-jlpt-name").textContent).join() === "Hiragana,Katakana"
       && kanaOf(kanaScripts[0]) + kanaOf(kanaScripts[1]) === 208 && kanaScripts.every(s => s.querySelector(".fc-progress, [role=progressbar], .fc-bar"))
-      && /to study now$/.test(panel.querySelector(".fc-dash-kana > .fc-kj-row .fc-kj-count").textContent)
-      && panel.querySelector(".fc-dash-kana").matches('button[data-dash-go="kana"]') && !panel.querySelector(".fc-dash-kana .fc-btn"));
+      && /to study now$/.test(panel.querySelector(".fc-dash-kana > .fc-card-head > .fc-kj-count").textContent)
+      && panel.querySelector(".fc-dash-kana").matches('button[data-dash-go="kana"]') && !panel.querySelector(".fc-dash-kana .fc-btn")
+      && (!panel.querySelector(".fc-kanji-card") || /^\d+ of \d+ known$/.test(panel.querySelector(".fc-kanji-card > .fc-card-head > .fc-kj-count").textContent)));
     // JLPT levels: words only, each once. A class-table copy of a word (same
     // reading and meaning, its own id) and a sentence add nothing.
     const n5Total = () => {

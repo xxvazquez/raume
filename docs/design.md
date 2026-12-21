@@ -1880,7 +1880,7 @@ the tables pop-up, so it's on screen as soon as the Dashboard opens. Everything 
 screen (`renderStats`, tab key `overview`). Stats reads; Practice plays:
 none of its cards holds a button. A card with somewhere to go is itself the
 button, a chevron by its name, the whole card the target (`button.fc-viz-card`,
-as Studied and Mastered): Kana to the Kana tab, Puzzles and Games one level
+as Studied and Mastered's rows are): Kana to the Kana tab, Puzzles and Games one level
 deeper to their Stats, their **‹** reading "Stats" and returning there
 (bootstrap.js `backTab`), Kanji to the Kanji section. With nothing played
 yet a Puzzles or Games card is one grey line and opens nothing.
@@ -1893,8 +1893,8 @@ yet a Puzzles or Games card is one grey line and opens nothing.
   `.fc-dash-head`), one `.fc-viz-card` each for
   Card progress (its grey title note the cards' total, "418 cards" -- the
   sum of its bar), Reviews last 7 days and Due next 7 days (each only once it
-  has something to chart — an empty chart is no news), Kana (the Kanji card's
-  layout: "35 to study now", then Hiragana and Katakana "46 of 104
+  has something to chart — an empty chart is no news), Kana ("35 to study now"
+  trailing its title row, then Hiragana and Katakana "46 of 104
   practised" over teal bars and the reading speed), Puzzles and Games (full
   width, always there, one card each: two stat cells that hold for every game —
   solved / played and how many in the last 7 days (no streak of their own — a
@@ -1904,7 +1904,8 @@ yet a Puzzles or Games card is one grey line and opens nothing.
   44px subtitle cells: the game's name, the date and whatever the result
   doesn't already say ("10 pairs · 2 misses") on the grey line, the result
   right in tabular figures ("9 / 10", "0:21.4") — each fact once), Kanji
-  ("12 of 102 known", a thin 6px bar under it, teal as every progress bar).
+  ("12 of 102 known" trailing its title row, as Kana's one figure
+  (`.fc-card-head`), a thin 6px bar under it, teal as every progress bar).
   Every progress bar is one component (`progressBarHtml`, tokens `--bar-h` /
   `--bar-track` / `--bar-fill` / `--bar-radius`: 6px, 2px corners, never a
   capsule, teal on a faint ink track) — the
@@ -1948,21 +1949,22 @@ yet a Puzzles or Games card is one grey line and opens nothing.
   seven day squares in Practice's colour (activity), today outlined until
   practised;
 - **Stats, Words** — under a "Words · All my tables" header naming the
-  Dashboard's tables, three equal cards: Studied (blue tile), Mastered (teal, the
-  tables' known colour), Still to learn (slate, the tables' new colour):
-  the card title with its tile, the number (a stat figure, ink) with grey
-  "of 480 words" beside it, a thin teal bar of its share (Still to learn's
-  neutral grey). The hue is the tile's alone.
-  Studied and Mastered are buttons with a chevron by the name (none at 0):
-  each pushes its words (`renderWordList`), a grey line ("354 words · All my
-  tables") with **Print** trailing, then raume's own table, A–Z, rings
-  included, its header only on paper. On a
-  phone one white card of three rows (tile + name left, number and "of …"
-  right, bar under). Mastered's title line ends "2 by hand" (the grey title
-  note) when any are marked Known by hand.
-  Under it, the same three-card row (one card of three rows on a phone) for
-  the skills: Meaning (indigo, an open book), Say (purple, a speaker), Read
-  (green, 読), each "of" the words it's asked of -- not buttons;
+  Dashboard's tables, one white card of six rows (`.fc-word-stats`), each its
+  own count: tile and name left, the figure at row size (ink) with grey "of
+  480 words" trailing, a thin bar of its share under them from the name's
+  edge, so the six bars start in one column. Inset hairlines between rows,
+  as every list. Two groups split by a full hairline -- stacked on a phone,
+  side by side wider (Studied level with Meaning, the seam over the streak
+  card's): the counts, Studied (blue tile), Mastered (teal, the tables' known
+  colour), Still to learn (slate, the tables' new colour; its bar neutral
+  grey); then the skills, Meaning (indigo, an open book), Say (purple, a
+  speaker), Read (green, 読), each "of" the words it's asked of. The hue is
+  the tile's alone. Studied and Mastered are buttons with a chevron by the
+  name (none at 0): each pushes its words (`renderWordList`), a grey line
+  ("354 words · All my tables") with **Print** trailing, then raume's own
+  table, A–Z, rings included, its header only on paper. Mastered's name is
+  followed by "2 by hand" in grey when any are marked Known by hand (it
+  wraps under the name before the figure ever squeezes);
 - **...then one card split down the middle** (a hairline; stacked on a
   phone) — left, Streak: orange title tile, "12 days in a row" (the number a
   stat figure, ink), "Longest run: 15 days", this week as seven day squares

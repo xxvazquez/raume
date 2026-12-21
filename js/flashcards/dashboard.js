@@ -259,14 +259,19 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     "Last 30 days": ["purple", '<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>'],
     "What I practised": ["purple", '<path d="M3.5 5h11M3.5 9h7M3.5 13h4"/>'],
   };
+  // A card's tile, also leading each of Stats' word rows.
+  function titleTile(name) {
+    var t = TITLE_TILES[name];
+    if (!t) return "";
+    var mark = t[1].charAt(0) === "<"
+      ? '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg>"
+      : '<span lang="ja" aria-hidden="true">' + t[1] + "</span>";
+    return '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>";
+  }
   // `extra`: trailing words on the title row (the streak's "Counts every
   // table"). `text`: the words to show instead of the card's own name.
   function vizTitle(name, extra, chev, text) {
-    var t = TITLE_TILES[name];
-    var mark = !t ? "" : t[1].charAt(0) === "<"
-      ? '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[1] + "</svg>"
-      : '<span lang="ja" aria-hidden="true">' + t[1] + "</span>";
-    return '<h3 class="fc-viz-title">' + (t ? '<span class="fc-title-tile" data-tile="' + t[0] + '">' + mark + "</span>" : "") + esc(text || name) + (chev || "") +
+    return '<h3 class="fc-viz-title">' + titleTile(name) + esc(text || name) + (chev || "") +
       (extra ? '<span class="fc-viz-title-note">' + esc(extra) + "</span>" : "") + "</h3>";
   }
   // A small glyph before each stat's label, as iOS Health marks its
@@ -509,22 +514,27 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     });
   }
 
-  // Stats, Words: a word count -- tile and name, the number in its hue, "of 480
-  // words" and a thin bar of its share. Studied and Mastered open the words
-  // they count (renderWordList): the whole card is the button, a chevron by
-  // its name says so, and at 0 there's nothing to open.
-  // Under them, a row for each skill: how many words hold it, of the words
-  // it's asked of (Read: words with kanji). Mastered is Meaning and Say.
+  // Stats, Words: one card of six rows, each its own count -- tile and
+  // name, "77 of 160 words" trailing at row size, a thin bar of its share
+  // under both (Still to learn's grey). Studied and Mastered open the words
+  // they count (renderWordList): the row is the button, a chevron by its
+  // name says so, and at 0 there's nothing to open. The counts and the
+  // skills are two groups -- stacked on a phone, side by side wider -- so
+  // Meaning, Say and Read (how many words hold each, of the words it's
+  // asked of; Read: words with kanji) never read as parts of one total.
+  // Mastered is Meaning and Say.
   var WORD_STATS = [["learned", "Studied"], ["mastered", "Mastered"], ["left", "Still to learn"]];
   var SKILL_STATS = [["meaning", "Meaning"], ["say", "Say"], ["read", "Read"]];
   // `note`: Mastered's words marked Known by hand, apart from those earned,
-  // on its title line.
+  // in grey after its name.
   function wordStatHtml(k, n, total, note) {
     var opens = n > 0 && (k[0] === "learned" || k[0] === "mastered"), tag = opens ? "button" : "div";
     return "<" + tag + (opens ? ' type="button" data-word-list="' + k[0] + '"' : "") +
-      ' class="fc-viz-card fc-word-stat' + (k[0] === "left" ? " fc-word-left" : "") + '" data-tile="' + TITLE_TILES[k[1]][0] + '">' +
-      vizTitle(k[1], note || "", opens ? window.RaumeStudy.shared.chevron("right", "list-chev") : "") +
-      '<div class="fc-word-figures"><span class="fc-home-num">' + n + '</span><span class="fc-home-sub">of ' + plural(total, "word") + "</span></div>" +
+      ' class="fc-word-stat' + (k[0] === "left" ? " fc-word-left" : "") + '" data-tile="' + TITLE_TILES[k[1]][0] + '">' +
+      '<span class="fc-kj-row"><span class="fc-word-name">' + titleTile(k[1]) + '<span class="fc-word-label">' + esc(k[1]) +
+      (opens ? window.RaumeStudy.shared.chevron("right", "list-chev") : "") +
+      (note ? '<span class="fc-word-note">' + esc(note) + "</span>" : "") + "</span></span>" +
+      '<span class="fc-kj-count"><b>' + numberText(n) + "</b> of " + numberText(total) + (total === 1 ? " word" : " words") + "</span></span>" +
       progressBarHtml(n, total, k[1] + ": " + n + " of " + total) + "</" + tag + ">";
   }
   // The Studied and Mastered screens (pushed from their cards): every word
@@ -675,11 +685,11 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var scope = sched.studyScope(), words = wordCounts(), counts = wordsByDay(sched.scopeTest(scope)), days = practisedDays(now);
     if (!words.total) return "";
     return '<h3 class="fc-dash-head">Words · ' + esc(scopeText(scope)) + '</h3><div class="fc-home">' +
-      '<div class="fc-home-words">' +
+      '<div class="fc-viz-card fc-word-stats"><div class="fc-word-group">' +
       wordStatHtml(WORD_STATS[0], words.learned, words.total) +
       wordStatHtml(WORD_STATS[1], words.mastered, words.total, words.byHand ? words.byHand + " by hand" : "") +
       wordStatHtml(WORD_STATS[2], words.total - words.learned, words.total) + "</div>" +
-      '<div class="fc-home-words">' + SKILL_STATS.map(function (k) { return wordStatHtml(k, words.skills[k[0]][0], words.skills[k[0]][1]); }).join("") + "</div>" +
+      '<div class="fc-word-group">' + SKILL_STATS.map(function (k) { return wordStatHtml(k, words.skills[k[0]][0], words.skills[k[0]][1]); }).join("") + "</div></div>" +
       '<div class="fc-viz-card fc-home-split">' + streakHtml(now, days, scope.length > 0) + weekBarsHtml(now, counts) + "</div>" +
       monthHtml(now, counts) + practiceHtml(now, days, scope.length > 0) + "</div>";
   }
@@ -1252,11 +1262,14 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   }
 
   // Stats reads; Practice plays. A card with somewhere to go is a button,
-  // as Studied is: a chevron by its name, the whole card the target --
+  // as Studied's row is: a chevron by its name, the whole card the target --
   // Kana to its tab, Puzzles and Games to their Stats, Kanji to its section.
-  function cardOpen(cls, go, name) {
+  // `figure`: a card's one figure, trailing its title row instead of
+  // taking a row of its own (Kana, Kanji).
+  function cardOpen(cls, go, name, figure) {
+    var title = vizTitle(name, "", window.RaumeStudy.shared.chevron("right", "list-chev"));
     return '<button type="button" class="fc-viz-card fc-viz-wide ' + cls + '" data-dash-go="' + go + '">' +
-      vizTitle(name, "", window.RaumeStudy.shared.chevron("right", "list-chev"));
+      (figure ? '<span class="fc-card-head">' + title + figure + "</span>" : title);
   }
   // How many in the last seven days (today included).
   function weekCount(sum) { return sum.days.reduce(function (n, d) { return n + d.count; }, 0); }
@@ -1296,8 +1309,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var kj = kanjiCounts();
     if (!kj) return "";
     var known = kj.known, total = kj.total;
-    return cardOpen("fc-kanji-card", "kanji", "Kanji") +
-      '<div class="fc-kj-row"><span class="fc-kj-count"><b>' + known + "</b> of " + total + " known</span></div>" +
+    return cardOpen("fc-kanji-card", "kanji", "Kanji", '<span class="fc-kj-count"><b>' + known + "</b> of " + total + " known</span>") +
       progressBarHtml(known, total, known + " of " + total + " kanji known") + "</button>";
   }
   // --- Dashboard: JLPT levels ---
@@ -1381,9 +1393,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       return { name: s[1], started: p.started, total: p.total };
     });
     if (!scripts[0].total && !scripts[1].total) return "";
-    return cardOpen("fc-dash-kana", "kana", "Kana") +
-      '<div class="fc-kj-row"><span class="fc-kj-count">' +
-      (toStudy ? "<b>" + toStudy + "</b> to study now" : "Nothing to study now") + "</span></div>" +
+    return cardOpen("fc-dash-kana", "kana", "Kana", '<span class="fc-kj-count">' +
+      (toStudy ? "<b>" + toStudy + "</b> to study now" : "Nothing to study now") + "</span>") +
       kanaStatsHtml(scripts, kana) + "</button>";
   }
   // Hiragana and Katakana practised, then reading speed: the Kana card's
