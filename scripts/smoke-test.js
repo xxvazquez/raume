@@ -8804,7 +8804,24 @@ async function main() {
       && q.choices.length >= 6 && q.word.blanks.every(i => q.choices.includes(q.word.jp[i].p))
       && q.choices.every((c, i) => !i || order.indexOf(q.choices[i - 1]) < order.indexOf(c)));
   })());
-  xwStart();
+  // The board checks play pinned sentences, never a random first pick:
+  // v2736 has two blanks (を, が), v2733 one (を), every blank with what it
+  // does. (One of two blanks with a role captions it under its circle, as
+  // a one-blank sentence does: v2729 broke the check that way.) A game needs
+  // six, so the first id plays with the five after it in its table, and
+  // the shuffle's first draw goes to it, whatever its weight.
+  const spSaved = { source: xw.state.source, ids: xw.state.trickyIds };
+  const spPlay = first => {
+    const rows = window.RaumeStudy.data.vocabularyTables.flatMap(t => t.rows), at = rows.findIndex(r => r.id === first);
+    xwSetup();
+    xw.state.source = "tricky";
+    xw.state.trickyIds = rows.slice(at, at + 6).map(r => r.id);
+    const realRandom = window.Math.random;
+    let draws = 0;
+    window.Math.random = () => draws++ ? 1e-6 : 1 - 1e-9;
+    try { xwStart(); } finally { window.Math.random = realRandom; }
+  };
+  spPlay("v2736");
   const spCur = () => xw.state.puzzle.questions.find(q => q.word.clue === document.querySelector("#fcPanelGames .fc-sb-clue").textContent);
   const spPick = p => [...document.querySelectorAll("#fcPanelGames .fc-sp-choice")].find(b => b.dataset.p === p).click();
   check("a Particles question: the English, the sentence with a circle per blank (the first outlined as next), and the six choices", (() => {
@@ -8815,10 +8832,12 @@ async function main() {
       && document.querySelectorAll("#fcPanelGames [style]").length === 0;
   })());
   const spFirst = spCur();
-  check("a wrong particle: its blank takes the right one in green, my pick struck through under it, no second copy of the sentence, what each particle does (captioned under each circle up to three blanks when they fit -- jsdom measures none, so two or more fall back -- else one line), Next waits; it comes back at the end", (() => {
-    const q = spFirst, right = q.word.blanks.map(i => q.word.jp[i].p);
-    // one the blank really rejects -- a は / が blank takes either
-    const wrong = q.choices.find(c => !xw.particleOk(q.word.jp[q.word.blanks[0]], c));
+  // A wrong particle on the first blank, the rest right: the board as marked.
+  const spWrongBoard = q => {
+    const right = q.word.blanks.map(i => q.word.jp[i].p);
+    // one every blank rejects -- a は / が blank takes either
+    const wrong = q.choices.find(c => q.word.blanks.every(i => !xw.particleOk(q.word.jp[i], c)));
+    if (!wrong) return false;
     spPick(wrong);
     if (right.length > 1) {
       document.querySelector('#fcPanelGames .fc-sp-blank[data-b="0"]').click(); // clears it again
@@ -8838,7 +8857,8 @@ async function main() {
       && !document.querySelector("#fcPanelGames .fc-ls-next").hidden;
     document.querySelector("#fcPanelGames .fc-ls-next").click();
     return ok;
-  })());
+  };
+  check("a wrong particle: its blank takes the right one in green, my pick struck through under it, no second copy of the sentence, what each particle does (captioned under each circle up to three blanks when they fit -- jsdom measures none, so two or more fall back -- else one line), Next waits; it comes back at the end", spFirst.word.id === "v2736" && spFirst.word.blanks.length === 2 && spWrongBoard(spFirst));
   for (let k = 0; k < 80 && !document.querySelector("#fcPanelGames .fc-mt-done"); k++) {
     const q = spCur();
     q.word.blanks.forEach(i => spPick(q.word.jp[i].p));
@@ -8850,6 +8870,15 @@ async function main() {
     return !!document.querySelector("#fcPanelGames .fc-mt-done") && !!last && last.right === n - 1
       && last.setup === "sentences|both|" + n + "|particles" && last.missed.join() === spFirst.word.id;
   })());
+  spPlay("v2733");
+  const spOne = spCur();
+  check("...and with one blank, its role is captioned under the circle instead", spOne.word.id === "v2733" && spOne.word.blanks.length === 1 && spWrongBoard(spOne));
+  for (let k = 0; k < 20 && !document.querySelector("#fcPanelGames .fc-mt-done"); k++) {
+    const q = spCur();
+    q.word.blanks.forEach(i => spPick(q.word.jp[i].p));
+    document.querySelector("#fcPanelGames .fc-ls-next").click();
+  }
+  xw.state.source = spSaved.source; xw.state.trickyIds = spSaved.ids;
   console.log("Flashcards: Sentences › Verb form");
   xwPick("exercise", "verbform");
   check("every sentence that marks its main verb plays in Verb form: its own form sits in a 2 × 2 of that verb's set, written as the sentence writes it", (() => {
