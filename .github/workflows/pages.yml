@@ -34,7 +34,7 @@ jobs:
         timeout-minutes: 10
         run: |
           npm run validate
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm test
       - uses: actions/configure-pages@v5
       - name: Cache-bust static assets

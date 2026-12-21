@@ -1584,7 +1584,7 @@ fails, since it would silently read as ichidan in the UI.
 
 Pushing `main` triggers the GitHub Pages workflow
 (`.github/workflows/pages.yml`), which first runs `npm run validate`, then
-`npm install` and the full `npm test` (smoke, sync, service-worker and sentence tests;
+`npm ci` and the full `npm test` (smoke, sync, service-worker and sentence tests;
 any failure stops the deploy, so a broken push never goes live), then strips the stylesheet's comments
 (`node scripts/strip-css-comments.js` -- about half of `css/site.css`
 gzipped; the source keeps them), swaps the cache-busting token for each
@@ -1602,8 +1602,9 @@ Bump `version` for a release worth naming; the build number moves by itself. Set
 
 `.github/workflows/tests.yml` runs the same `npm test` by hand only
 (`workflow_dispatch`), for a test run without a deploy; a push never
-triggers it, so the suite runs once per push. There is no lockfile, so a
-broken package release or a registry outage also holds up a deploy.
+triggers it, so the suite runs once per push. Both install with `npm ci`
+from the tracked `package-lock.json`, so a deploy tests the exact versions
+I tested here; a registry outage still holds one up.
 
 `.github/workflows/generate-audio.yml` is separate and manual-only
 (`workflow_dispatch`, not triggered by push) — see "Pronunciation audio"
