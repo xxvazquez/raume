@@ -41,7 +41,6 @@ window.RaumeStudy.journal = (function () {
   // Segments: raume's { kanji, reading } / { text } / { p } pieces
   // ---------------------------------------------------------------------
   function row(id) { return vidx && vidx.getRawVocabRow ? vidx.getRawVocabRow(id) : null; }
-  function segsOf(r) { return r ? (r.type === "verb-pair" ? r.forms[0].jp : r.jp) || [] : []; }
   function copy(x) { return JSON.parse(JSON.stringify(x)); }
   function plainOf(segs) { return (segs || []).map(function (s) { return s.kanji || s.text || s.p || ""; }).join(""); }
   function readingOf(segs) { return (segs || []).map(function (s) { return s.kanji ? (s.reading || s.kanji) : (s.text || s.p || ""); }).join(""); }

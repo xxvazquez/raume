@@ -1041,10 +1041,10 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     // Kana: the reading and what you wrote, side by side -- a letter diff
     // is a romaji thing.
     if (isKanaTarget(direction)) {
-      return { youHtml: esc(typedKana(typed) || "(nothing)"), correctHtml: esc(entry.jpReading || entry.jpPlain), note: "", near: false, marked: false };
+      return { youHtml: esc(typedKana(typed) || "(nothing)"), correctHtml: esc(entry.jpReading || entry.jpPlain), note: "", near: false };
     }
     if (!isRomajiTarget) {
-      return { youHtml: esc(typed || "(nothing)"), correctHtml: esc(entry.englishDisplay), note: "", near: false, marked: false };
+      return { youHtml: esc(typed || "(nothing)"), correctHtml: esc(entry.englishDisplay), note: "", near: false };
     }
     var displays = (entry.romajiAnswerDisplays || []).length ? entry.romajiAnswerDisplays : [entry.romajiDisplay];
     var closest = closestRomajiIndex(entry, normalizeAnswer(typed, true));
@@ -1075,8 +1075,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       }).join(" / "),
       note: note,
       // Exactly one letter wrong / missing / extra: a typo, not a different word.
-      near: !!typed && bad.length === 1,
-      marked: marked
+      near: !!typed && bad.length === 1
     };
   }
 
