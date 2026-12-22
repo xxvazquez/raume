@@ -598,7 +598,8 @@ Tapping a tile opens the **kanji sheet** — an iOS sheet: a centred
 `--radius-sheet` card over a scrim on a wide screen, a bottom sheet with a grab
 bar on a phone, at body level (never under a backdrop-filter). Its ground is
 `--group-ground`: the character in a white 76px tile beside the meaning as a
-title, then inset-grouped cards under list-header labels — Readings (one row per
+title (that row and its ✕ stay pinned as the sheet scrolls, and a swipe down on it
+closes the sheet), then inset-grouped cards under list-header labels — Readings (one row per
 reading, as Contacts lists phone numbers: a small grey *on’yomi* / *kun’yomi* over
 the 19px kana, okurigana lighter, its romaji grey beside it, and a tinted speaker
 trailing — the row plays on tap, the speaker is what says so), Writing (Strokes,

@@ -786,7 +786,8 @@ window.RaumeStudy.shared = (function () {
   // a third of its height, or a quick flick; let go sooner and it settles
   // back. It closes by pressing the sheet's own scrim, so a swipe and a tap
   // outside are one thing. A list inside scrolls first: the sheet moves only
-  // once everything under the finger is at its top. Left alone: a sheet I
+  // once everything under the finger is at its top, or from a pinned head.
+  // Left alone: a sheet I
   // type or pick several in (a swipe would lose it), a confirmation, and
   // anything with its own drag (a writing pad).
   (function swipeSheets() {
@@ -822,7 +823,7 @@ window.RaumeStudy.shared = (function () {
       g = null;
       var sheet = e.touches.length === 1 && e.target.closest && e.target.closest(SHEETS);
       if (!sheet || sheet.classList.contains("sheet-settle") || !window.matchMedia || !window.matchMedia("(max-width: 640px)").matches) return;
-      if (sheet.querySelector(KEEP) || !scrimOf(sheet) || !atTop(e.target, sheet)) return;
+      if (sheet.querySelector(KEEP) || !scrimOf(sheet) || !(e.target.closest(".ks-top") || atTop(e.target, sheet))) return;
       g = { sheet: sheet, x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, on: false, at: e.timeStamp };
     }, { passive: true });
     document.addEventListener("touchmove", function (e) {

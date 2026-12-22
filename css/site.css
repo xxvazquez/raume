@@ -4810,7 +4810,7 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known::afte
 /* Pinned: with its words open the sheet runs to several screens, and the ✕
    scrolled off left no way back to the tabs under it. */
 .ks-top {
-  position: sticky; top: 0; z-index: 2;
+  position: sticky; top: -18px; z-index: 2; /* the sheet's own top padding: it pins at the very edge */
   display: flex; align-items: center; gap: 14px; margin: -8px 0 0; padding: 8px 4px;
   background: var(--group-ground);
 }
@@ -5087,6 +5087,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
   }
+  .ks-top { top: -10px; }
   .ks-grab { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 12px; }
 }
 
