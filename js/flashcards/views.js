@@ -115,7 +115,7 @@ window.RaumeStudy.flashcards.views = (function () {
         ["Which rows", "Words with their own recording; for romaji, rows of the Sentences table."]]]
   ];
   function directionOn(d, s) {
-    if (d === "en-ka") return directionOn("en-ro", s) && store.answerInKana();
+    if (d === "en-ka") return s.enabled_directions["en-ro"] !== false && store.answerInKana();
     var on = store.isOptInDirection(d) ? s.enabled_directions[d] === true : s.enabled_directions[d] !== false;
     return d === "en-ro" ? on && !store.answerInKana() : on;
   }

@@ -9768,12 +9768,14 @@ async function main() {
     const placed = kanaRow.previousElementSibling === roBox().closest(".set-dir") && kanaRow.querySelector("span").textContent === "English to kana";
     kanaBox().checked = true; fcChange(kanaBox()); await flush();
     const toKana = !roBox().checked && window.RaumeStudy.flashcards.store.answerInKana() && window.RaumeStudy.flashcards.store.getCache().settings.enabled_directions["en-ro"] !== false;
+    window.RaumeStudy.flashcards.render();   // drawn again, as on opening Settings: still on
+    const kept = kanaBox().checked && !roBox().checked;
     roBox().checked = true; fcChange(roBox()); await flush();
     const back = !kanaBox().checked && !window.RaumeStudy.flashcards.store.answerInKana();
-    return placed && toKana && back && !document.getElementById("fcAnswerKana");
+    return placed && toKana && kept && back && !document.getElementById("fcAnswerKana");
   })());
   check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
-  for (const cb of dirChecks.filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
+  for (const cb of [...document.querySelectorAll(".fc-dir-checkbox")].filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
   check("the last direction can't be turned off: its tick comes back with a note",
     document.getElementById("fcDirError").hidden === false
     && [...document.querySelectorAll(".fc-dir-checkbox")].filter(cb => cb.checked).length === 1);
