@@ -3453,30 +3453,18 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       else if (darkMedia.addListener) darkMedia.addListener(onOsThemeChange);
     }
 
-    // Reading layer: on touch there's no hover, so a tap on a katakana unit
-    // pins its romaji (`.kr-on`) and a tap anywhere else clears it. On desktop
-    // the CSS :hover already handles it; a click just toggles the pin.
-    // At most one of each is pinned, and only here, so each is remembered
-    // rather than searched for across the page on every click.
-    const pinned = {};
-    function pin(kind, cls, el) {
-      if (pinned[kind] && pinned[kind] !== el) pinned[kind].classList.remove(cls);
-      if (el) { el.classList.toggle(cls); pinned[kind] = el.classList.contains(cls) ? el : null; }
-      else pinned[kind] = null;
-    }
+    // Whole-word/sentence romaji: a tap on the Japanese opens it, a tap
+    // elsewhere closes it. A katakana's or particle's own reading is a mouse
+    // hover only (css/site.css): on a phone it landed on top of the romaji
+    // the same tap opens. Only one word is open at a time, so it's
+    // remembered rather than searched for across the page on every click.
+    let openWord = null;
     document.addEventListener('click', function (event) {
       const t = event.target;
       if (!t || !t.closest) return;
-      // A tap on a button is that button's action (a game's よ。 tile), never
-      // a reading lookup -- it only clears what was pinned.
-      const inButton = !!t.closest('button');
-      pin('kr', 'kr-on', inButton ? null : t.closest('.kr'));
-      // Same touch-pin behaviour for a particle's reading (は -> "wa").
-      pin('particle', 'particle-on', inButton ? null : t.closest('.particle[data-r]'));
-      // Whole-word/sentence romaji reveal: click/tap the Japanese text to
-      // open its romaji, click/tap elsewhere to close it -- no hover trigger
-      // here (unlike .kr/.particle above), so this is the only way it opens.
-      pin('jw', 'jp-romaji-on', t.closest('.jpword[data-romaji]'));
+      const word = t.closest('.jpword[data-romaji]');
+      if (openWord && openWord !== word) openWord.classList.remove('jp-romaji-on');
+      openWord = word && word.classList.toggle('jp-romaji-on') ? word : null;
     });
 
     // Table personalisation: a chosen icon or custom name (from the section

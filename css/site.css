@@ -177,7 +177,7 @@
   --switch-off: color-mix(in srgb, var(--ink) 18%, var(--paper));
   --switch-thumb: #fff;
   --switch-thumb-shadow: 0 1px 3px rgba(0, 0, 0, .25);
-  /* The tap-a-kana romaji bubble and its caret: one fill. */
+  /* The katakana romaji bubble and its caret: one fill. */
   --tip-fill: rgba(28, 28, 30, .92);
   /* No pills: every button and control is a rounded rectangle, its corner
      set by its height -- a 50pt action, a 36-44pt control or segmented
@@ -3972,7 +3972,7 @@ body.ja-voice-ready .jp-speak-btn {
   ruby-align: center;
 }
 
-/* Interactive reading layer: hover (desktop) or tap (touch -> .kr-on) a
+/* Interactive reading layer, for a mouse only: hover a
    katakana unit to see its romaji, small and directly above it in a dark,
    rounded callout bubble with a small caret pointing back at the kana --
    the native iOS tooltip idiom, not a bordered box sitting on the page. A
@@ -4022,19 +4022,6 @@ body.ja-voice-ready .jp-speak-btn {
 }
 @media (hover: hover) { .kr:hover::after { opacity: 1; transform: translateX(-50%) scale(1); } }
 @media (hover: hover) { .kr:hover::before { opacity: 1; } }
-@media (hover: none) {
-  .kr:hover::after { opacity: 0; transform: translateX(-50%) scale(.85); }
-  .kr:hover::before { opacity: 0; }
-}
-/* .kr-on declared after the (hover: none) suppression above, not grouped
-   into the :hover rule, so a pinned-open reveal always wins that tie --
-   iOS Safari can leave a just-tapped element in a stuck :hover state, and
-   with equal specificity, a same-position :hover/.kr-on rule followed by a
-   later hover-none rule would let the stuck :hover re-hide what the tap
-   just pinned open. Same fix applied to .particle and .jpword below. */
-.kr.kr-on::after { opacity: 1; transform: translateX(-50%) scale(1); }
-.kr.kr-on::before { opacity: 1; }
-
 /* Meaning: dark, but a step below the Japanese so the Japanese still leads. */
 .vocab td:nth-child(2) { color: var(--ink-2); position: relative; }
 
@@ -5202,7 +5189,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
    rule -- a particle is the one place weight earns its keep as a grammar
    signal, but full bold (700) read too heavy against the running text. */
 .particle { color: var(--particle); font-weight: 600; }
-/* Hover (or tap) a particle to see how it's read -- は as "wa", へ as "e" --
+/* Hover a particle (a mouse only) to see how it's read -- は as "wa", へ as "e" --
    in ::after content(attr) so it stays out of textContent, sitting just below
    the particle so it clears the neighbouring kanji's furigana. Mirrors the
    katakana .kr reading layer above. */
@@ -5227,9 +5214,6 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
   transition: opacity var(--dur-press) var(--ease-standard);
 }
 @media (hover: hover) { .particle[data-r]:hover::after { opacity: 1; } }
-@media (hover: none) { .particle[data-r]:hover::after { opacity: 0; } }
-/* Declared after the hover-none suppression -- see .kr-on above for why. */
-.particle[data-r].particle-on::after { opacity: 1; }
 /* Inside a button (a game's よ。 tile) the reading never shows: the tap
    or hover is the button's, and the reading would give the answer away. */
 button .particle[data-r]::after, button .kr::after { display: none; }

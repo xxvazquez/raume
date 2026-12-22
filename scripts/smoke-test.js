@@ -1095,10 +1095,10 @@ async function main() {
     return /^\s*#[0-9a-f]{3,8}\s*$/i.test(light.style.getPropertyValue("--particle"))
       && /^\s*#[0-9a-f]{3,8}\s*$/i.test(dark.style.getPropertyValue("--particle"));
   })());
-  check("the particle reading tooltip is wired (::after hidden by default, shown on hover/tap)", (() => {
+  check("the particle reading tooltip is wired (::after hidden by default, shown on hover)", (() => {
     // jsdom's CSSOM drops `content: attr(data-r)`, so assert on the opacity flip.
     const base = allCssRules.find(r => r.selectorText === ".particle[data-r]::after");
-    const on = allCssRules.find(r => r.selectorText && /\.particle\[data-r\](:hover|\.particle-on)::after/.test(r.selectorText));
+    const on = allCssRules.find(r => r.selectorText && /\.particle\[data-r\]:hover::after/.test(r.selectorText));
     return !!base && base.style.opacity === "0" && !!on && on.style.opacity === "1";
   })());
   check("the four section accents are spread far enough apart in hue to read as distinct identities, light and dark", (() => {
@@ -1729,15 +1729,9 @@ async function main() {
   check("the whole-word reveal has no :hover trigger -- click/tap only, unlike .kr/.particle below", (() => {
     return !allCssRules.some(r => r.selectorText === ".jpword[data-romaji]:hover::after" || r.selectorText === ".jpword:hover::after");
   })());
-  check("the .kr/.particle reading layers: a tap-pinned reveal can't be re-hidden by a stuck :hover match (iOS can leave a tapped element in :hover) -- the pinned rule matches the hover-none suppression's specificity and is declared after it, so it wins the tie", (() => {
-    const isHoverNone = r => r.parentRule && r.parentRule.media && /hover:\s*none/.test(r.parentRule.media.mediaText);
-    const check1 = (hoverSel, onSel) => {
-      const noneIdx = allCssRules.findIndex(r => r.selectorText === hoverSel && isHoverNone(r));
-      const onIdx = allCssRules.findIndex(r => r.selectorText === onSel);
-      return noneIdx !== -1 && onIdx !== -1 && onIdx > noneIdx;
-    };
-    return check1(".kr:hover::after", ".kr.kr-on::after")
-      && check1(".particle[data-r]:hover::after", ".particle[data-r].particle-on::after");
+  check("a katakana's or particle's own reading shows for a mouse only -- a tap opens the word's romaji and nothing on top of it", (() => {
+    const shows = allCssRules.filter(r => r.selectorText && /(\.kr|\.particle)\S*::(after|before)/.test(r.selectorText) && r.style.opacity === "1");
+    return shows.length === 3 && shows.every(r => r.parentRule && r.parentRule.media && /hover:\s*hover/.test(r.parentRule.media.mediaText));
   })());
   check("every :hover rule sits behind a (hover: …) media query -- iOS leaves a tapped element stuck in :hover, so an ungated one keeps a tapped row or tab highlighted", (() => {
     // Gated = inside (hover: hover), or a (hover: none)-only query (an

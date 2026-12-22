@@ -118,9 +118,9 @@ place.
   (怖い, 猫), in kana only where Japanese is (りんご).
 - A word whose reading divides between its kanji shows a reading over each
   one (郵 便 局); one read only as a whole keeps one reading (今日, 部屋).
-- Tap a word for its romaji, a katakana for that sound, a particle for how
-  it's read (は is "wa"). The speaker plays a recorded voice; my own words
-  use the device's.
+- Tap a word for its romaji; with a mouse, point at a katakana or a particle
+  for how it's read (は is "wa"). The speaker plays a recorded voice; my own
+  words use the device's.
 - Grey words after a meaning give its context ("before a noun").
 - The English header sorts A–Z / Z–A. Sequences (days, counting, family) open
   in their taught order, and Verbs under u-verb, ru-verb and irregular headers.

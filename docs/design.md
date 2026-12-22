@@ -977,7 +977,7 @@ and Help.
   bar; **Print** pushes the same way (This section / Whole reference).
   Closing the sheet always reopens it on the main page.
 - **Controls library** — one set of components everywhere, tokens `--seg-track`,
-  `--seg-thumb`, `--seg-thumb-ink`, `--seg-thumb-shadow`, `--tab-select`, `--switch-off`, `--switch-thumb`, `--switch-thumb-shadow`, `--switch-on`, `--tip-fill` (the tap-a-kana romaji bubble), `--radius-button`:
+  `--seg-thumb`, `--seg-thumb-ink`, `--seg-thumb-shadow`, `--tab-select`, `--switch-off`, `--switch-thumb`, `--switch-thumb-shadow`, `--switch-on`, `--tip-fill` (the katakana romaji bubble), `--radius-button`:
   - **Chevron**: one glyph, `shared.js` `chevron("right" | "down" | "updown")`
     -- 13px, one stroke weight -- and `--chevron`, the same glyph as a CSS
     mask for a chevron drawn in a `::after`. `--faint` on a row's trailing
@@ -1455,14 +1455,7 @@ and Help.
   In flow, not a floating popover, so it grows the row instead of sitting
   over the one below. It stays in the DOM for search (the reading lives in
   the `data-romaji` attribute, read by `content: attr(...)`, so it never
-  touches textContent), and prints in place for a pinned-open row. The
-  hover-triggered `.kr-on` / `.particle-on` "pinned" rules are declared
-  after their `(hover: none)` suppression and repeat enough of the base
-  selector to tie its specificity — otherwise a stuck `:hover` state (iOS
-  can leave a just-tapped element hovered) could re-hide a reveal the tap
-  just pinned open; the old whole-word icon+popover design had this same
-  tie (before it dropped hover entirely), and it's the likely explanation
-  for reports of the reveal never opening on an iOS PWA. The katakana `.kr`
+  touches textContent), and prints in place for a pinned-open row. The katakana `.kr`
   layer itself renders as a dark, rounded callout with a small caret pointing
   at the kana — the iOS system-tooltip idiom, fixed dark fill in both themes
   — instead of a bordered box sitting on the page. Every word/verb row
