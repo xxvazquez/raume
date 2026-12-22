@@ -5765,18 +5765,21 @@ async function main() {
     const fc = window.RaumeStudy.flashcards, vi = fc.vocabIndex;
     const entries = Object.values(vi.getVocabIndex());
     const coffee = entries.find(e => e.jpReading === "コーヒー");
+    const tshirt = entries.find(e => e.jpReading === "Tシャツ");
     const cook = entries.find(e => e.romajiDisplay === "ryōri suru / ryōri shimasu");
     const kanjiOf = ch => entries.find(e => e.kanji && e.jpPlain === ch);
     const big = vi.cardView(kanjiOf("大"), { direction: "kc-ro", reps: 1 }).entry, uni = vi.cardView(kanjiOf("大"), { direction: "kc-ro", reps: 0 }).entry;
     const mittsu = vi.cardView(kanjiOf("三"), { direction: "kc-ro", reps: 1 }).entry;
     fc.store.setAnswerInKana(true);
     try {
-      return !!coffee && !!cook
+      return !!coffee && !!cook && !!tshirt
         && vi.answerPlaceholderFor("en-ro") === "Kana" && vi.answerPlaceholderFor("jp-ro") === "Romaji" && vi.answerPlaceholderFor("kc-ro") === "Kana"
         && vi.checkAnswer(coffee, "en-ro", "コーヒー") && vi.checkAnswer(coffee, "en-ro", "こーひー")
         && vi.checkAnswer(coffee, "en-ro", "ko-hi-") && !vi.checkAnswer(coffee, "en-ro", "こひ")
         && vi.checkAnswer(cook, "en-ro", "りょうり します")
         && vi.expectedDisplayFor(coffee, "en-ro") === "コーヒー"
+        // A reading with a letter in it is right as it's shown, or typed.
+        && ["Tシャツ", "tshatsu", "tしゃつ", "ti-shatsu"].every(t => vi.checkAnswer(tshirt, "en-ro", t)) && !vi.checkAnswer(tshirt, "en-ro", "シャツ")
         && vi.typedKana("konnnichiha") === "こんにちは"
         // A katakana word is typed in katakana; a mixed or hiragana one isn't.
         && vi.isKatakanaTarget(coffee, "en-ro") && !vi.isKatakanaTarget(coffee, "jp-en") && !vi.isKatakanaTarget(cook, "en-ro")

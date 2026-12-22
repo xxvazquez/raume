@@ -858,8 +858,11 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
       // Right when it spells the reading -- or sounds like one of the card's
       // romaji answers (こうひい for コーヒー, another form of the word).
       var kana = typedKana(input);
-      if (!kana || /[a-z]/i.test(kana)) return false;
-      if (foldKana(kana) === foldKana(entry.jpReading)) return true;
+      if (!kana) return false;
+      // The reading goes through the same conversion, so one written with a
+      // letter (Tシャツ) is right typed as it's shown, or tshatsu.
+      if (foldKana(kana) === foldKana(typedKana(entry.jpReading))) return true;
+      if (/[a-z]/i.test(kana)) return false;
       if (direction === "kc-ro" && entry.kanaAnswers) return entry.kanaAnswers.some(function (r) { return foldKana(r) === foldKana(kana); });
       input = window.RaumeStudy.kanaRomaji.toRomaji(kana);
     }
