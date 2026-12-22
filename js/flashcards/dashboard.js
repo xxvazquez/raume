@@ -2425,7 +2425,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     // The session's last card: its wrap-up has no ⋯, so Undo shows there.
     if (session.index >= session.queue.length) {
       hold(h, LAST_UNDO_MS);
-      h.close = window.RaumeStudy.shared.undoToast({ message: "Rated " + ratingName, onUndo: undoRating });
+      h.close = window.RaumeStudy.shared.undoToast({ message: "Rated " + ratingName, cls: "undo-toast-rating", onUndo: undoRating });
     }
   }
   // Undo for a mis-tapped rating: in the review's ⋯ menu (or Cmd+Z), never

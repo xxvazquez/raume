@@ -7224,33 +7224,17 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    card, a game's finish / ended / round-break / pause card -- sits in one
    inset at each width (tighter on a phone, roomier past 700px). */
 .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done { padding: 24px 22px; }
-/* With the chrome above hidden, a session shows just the card (or the
-   wrap-up) stranded at the top of a tall empty panel -- give the panel a
-   min-height and centre its one child instead. Two tiers because how much
-   height the chrome-hiding above actually freed differs: the app-frame
-   sheet + page padding it takes back is bigger on a wide window than on a
-   full-bleed phone. min-height only engages when the content is shorter
-   than it anyway, so a tall checked card just grows the panel as usual. */
-@media (min-width: 700px) {
-  .fc-tabpanel:not([hidden]):has(> .fc-review-card),
-  .fc-tabpanel:not([hidden]):has(> .fc-session-done) {
-    display: flex; flex-direction: column; justify-content: center;
-    min-height: 60vh;
-  }
-}
+/* The panel keeps a session's height while its card is short. */
+.fc-tabpanel:not([hidden]):has(> .fc-review-card) { display: flex; flex-direction: column; min-height: 60vh; }
 @media (max-width: 699px) {
-  .fc-tabpanel:not([hidden]):has(> .fc-review-card),
-  .fc-tabpanel:not([hidden]):has(> .fc-session-done) {
-    display: flex; flex-direction: column; justify-content: center;
-    min-height: calc(100svh - 60px);
-  }
+  .fc-tabpanel:not([hidden]):has(> .fc-review-card) { min-height: calc(100svh - 60px); }
 }
 /* The card is anchored near the top, not centred: centring re-centred it every
    time the verdict and ratings dropped in, so the prompt jumped upward under
    my thumb. Anchored, the prompt and the field never move; the answer just
-   grows downward. (The wrap-up screen stays centred.) Its toolbar row starts
-   at the top, as a game's does: no padding above it. */
-.fc-tabpanel:not([hidden]):has(> .fc-review-card) { justify-content: flex-start; }
+   grows downward. The wrap-up starts at the top too, as a game's finish
+   card does, however few words it holds. The toolbar row starts at the top,
+   as a game's does: no padding above it. */
 /* A session's toolbar row (shared.js studyBarHtml) is the games' own
    (.fc-xw-actions), on the ground above the card and as wide as it. */
 .fc-tabpanel > .fc-study-bar { width: 100%; max-width: 560px; margin: 0 auto 8px; }
@@ -7476,7 +7460,11 @@ mark.fc-diff-co {
    grid of words, so on a wide window it takes the room and the tiles
    reflow into more columns instead of rows to scroll through. */
 @media (min-width: 900px) { .fc-session-done { max-width: var(--column-w); } }
-.fc-done-top { display: flex; justify-content: flex-end; margin-bottom: -6px; }
+/* Done sits at the end of the score's own row. */
+.fc-done-top { position: relative; z-index: 1; align-self: flex-end; margin-bottom: -36px; }
+.fc-session-done-title { padding-right: 84px; }
+/* The last rating's Undo belongs to the wrap-up: it never follows me off it. */
+body:not(:has(#flashcardsPage:not([hidden]) .fc-tabpanel:not([hidden]) > .fc-session-done)) .undo-toast-rating { display: none; }
 .fc-session-done-title, .fc-today-num { margin: 0; font: 600 var(--game-word)/1.1 var(--font-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .fc-session-done-title-empty { font-size: var(--fs-section-title); }
 .fc-done-of { color: var(--faint); font-weight: 500; }

@@ -2447,8 +2447,8 @@ Kana alike) is the session's own words, not a dashboard: the review card's
 white card, lead-aligned, in three layers -- 560px like the card on a
 phone or narrow window, Practice's whole
 `--column-w` (760px) from 900px up so the word grid reflows into
-more columns instead of making me scroll. **The score**: Done at its top
-right (the button every sheet's Done is); "7 / 9" at `--game-word`
+more columns instead of making me scroll. **The score**: Done at the end
+of its row (the button every sheet's Done is); "7 / 9" at `--game-word`
 600, the total in `--faint`, its noun under it ("words right" — words, never
 cards, so it always matches the tiles); raume's progress bar (`--bar-h`, `--bar-radius`) cut into one segment per word,
 `--right` teal or `--wrong` apricot, the missed first as the tiles are; one
@@ -2485,9 +2485,8 @@ A session is the one screen where the masthead, the main nav, and
 Flashcards' own title/sync-status/tab row step aside: `body:has(#flashcardsPage
 … .fc-review-card, .fc-session-done)` hides them (`css/site.css`, "Review
 flow") for as long as either is on screen, and the tabpanel gets a
-viewport-relative `min-height` so the card centres in what that frees up
-instead of sitting pinned under a stack of chrome it doesn't need. One CSS
-rule covers both the vocabulary and Kana review cards, since they share the
+viewport-relative `min-height`. The review card and the wrap-up both start at
+the top, as a game does, however short they are. One CSS rule covers both the vocabulary and Kana review cards, since they share the
 same markup — no session-state flag to keep in sync in JS.
 
 **Stats** (`puzzle-stats.js`, `#fcPanelStats`) is a pushed screen like
@@ -2535,7 +2534,8 @@ the keyboard while one is up), what happened on the left ("Row hidden",
 "Table hidden", "Word hidden", "Word deleted"), the white
 **Undo** button on the right. Never over a review's cards: there it is
 **Undo rating** in the ⋯ menu, shown only while there is one to take back; only
-a session's last rating, on its wrap-up, uses the bar.
+a session's last rating, on its wrap-up, uses the bar, and leaving the
+wrap-up hides it.
 Six seconds, held while pointed at or focused (a rating's ends at six all
 the same: by then it is on its way to the account); a new one replaces the last;
 `role="status"` announces it without moving focus; it rises in, or just

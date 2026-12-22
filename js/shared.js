@@ -656,7 +656,7 @@ window.RaumeStudy.shared = (function () {
     if (old) old.remove();
     clearTimeout(undoTimer);
     var el = document.createElement("div");
-    el.className = "undo-toast";
+    el.className = "undo-toast" + (o.cls ? " " + o.cls : "");
     el.setAttribute("role", "status");
     el.innerHTML = '<span class="undo-toast-msg">' + escapeHtml(o.message) + "</span>" +
       '<button type="button" class="fc-btn undo-toast-btn">Undo</button>';

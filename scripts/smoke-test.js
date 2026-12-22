@@ -5592,19 +5592,13 @@ async function main() {
       fc.render();
     }
   }
-  check("the panel centres the card vertically during a session (desktop)", (() => {
-    // A stylesheet rule (not layout, which jsdom can't do): on a wide window the
-    // panel holding a review card / wrap-up becomes a centred flex column with a
-    // min-height. Nested in a min-width media query, so walk into those too.
+  check("a session's card starts at the top: the panel keeps its height but centres nothing, the wrap-up included", (() => {
+    // Stylesheet rules (jsdom has no layout), media queries included.
     const flat = [];
     const walk = list => { for (const r of list) { flat.push(r); if (r.cssRules) walk(r.cssRules); } };
     for (const ss of document.styleSheets) { try { walk(ss.cssRules); } catch (e) { /* cross-origin */ } }
-    const rule = flat.find(r => r.selectorText
-      && r.selectorText.includes(":has(> .fc-review-card)")
-      && r.selectorText.includes(".fc-session-done"));
-    return !!rule && rule.style.justifyContent === "center"
-      && /vh|px/.test(rule.style.minHeight)
-      && rule.parentRule && /min-width/.test(rule.parentRule.conditionText || rule.parentRule.media.mediaText);
+    const rules = flat.filter(r => r.selectorText && r.selectorText.startsWith(".fc-tabpanel") && /:has\(> \.fc-(review-card|session-done)\)/.test(r.selectorText));
+    return rules.some(r => /vh/.test(r.style.minHeight)) && rules.every(r => r.style.justifyContent !== "center");
   })());
   const answerInput = document.getElementById("fcAnswerInput");
   check("the answer field is named with its prompt for a screen reader", (() => {
