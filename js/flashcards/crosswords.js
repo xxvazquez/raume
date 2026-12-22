@@ -3195,10 +3195,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var GRID_MAX = 96, GRID_MIN = 22, ARROW_MIN = 50, LIST_MIN = 300;
   // The sizes go into one constructed sheet, so nothing carries a style=""
   // attribute (CSP); without one the CSS's own 40px squares stand.
-  var gridSheet = null, sizeCss = "", slideCss = "";
+  var gridSheet = null, sizeCss = "", slideCss = "", slid = 0;
   function sizeSheet(css) { sizeCss = css; writeSheet(); }
   // How far iOS has slid the view over the keyboard (wireGrid's onSlide).
   function slideLine(px) {
+    slid = px;
     var css = px ? " .fc-xw-play { --xw-slide: " + px + "px; }" : "";
     if (css !== slideCss) { slideCss = css; writeSheet(); }
   }
@@ -3910,16 +3911,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         else if (r0.right > w.right) wrap.scrollLeft += r0.right - w.right + 8;
       }
       var vv = window.visualViewport, r = cell.getBoundingClientRect();
-      var top = (vv ? vv.offsetTop : 0) + 12, bottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - 12;
+      var seen = window.RaumeStudy.shared.inSight(), top = seen.top + 12, bottom = seen.bottom - 12;
       // The pinned top bar (wide window) and, keyboard down, the floating
       // tab bar (phone) cover the page's edges.
       var head = document.querySelector(".masthead"), bar = document.querySelector(".site-nav");
       if (head && getComputedStyle(head).position === "sticky") top = Math.max(top, head.getBoundingClientRect().bottom + 12);
       if (vv && vv.height > window.innerHeight - 100 && bar && getComputedStyle(bar).position === "fixed") bottom = Math.min(bottom, bar.getBoundingClientRect().top - 8);
-      // A phone's clue line is pinned: it's always in sight, and a square
+      // The clue line is pinned: it's always in sight, and a square
       // only has to clear it.
       var line = currentEl && getComputedStyle(currentEl), pinned = line && line.position === "sticky";
-      if (pinned) top = Math.max(top, (parseFloat(line.top) || 0) + currentEl.offsetHeight + 4);
+      if (pinned) top = Math.max(top, seen.top + (parseFloat(line.top) || 0) - slid + currentEl.offsetHeight + 4);
       var upTo = currentEl && !pinned ? Math.min(currentEl.getBoundingClientRect().top, r.top) : r.top;
       if (r.bottom - upTo <= bottom - top) upTo = Math.max(upTo, r.bottom - (bottom - top));
       else upTo = r.top;

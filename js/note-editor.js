@@ -1071,7 +1071,7 @@ window.RaumeStudy.noteEditor = (function () {
     var lh = parseFloat(getComputedStyle(ed.blk).lineHeight) || 24;
     var top = Math.round(b.top - root.top + Math.min(b.height, lh) / 2 - 16);
     var left = Math.round(body.left - root.left);
-    var vv = window.visualViewport, bottom = (vv ? vv.height + vv.offsetTop : window.innerHeight) - 76;
+    var bottom = shared.inSight().bottom - 76;
     var menuH = ed.blkMenu.hidden ? 0 : ed.blkMenu.offsetHeight || 180;
     var menuTop = root.top + top + 36 + menuH > bottom ? top - menuH - 4 : top + 36;
     blkSheet.replaceSync(".rw-blk-tools { top: " + top + "px; left: " + left + "px; } .rw-blk-menu { top: " + Math.round(menuTop) + "px; left: " + (left + 20) + "px; }");
@@ -1402,7 +1402,7 @@ window.RaumeStudy.noteEditor = (function () {
     var top = Math.round(w.top - root.top - 16), right = Math.round(root.right - w.right + 2);
     // The menu opens under the ⋯, or over it when the keyboard and bar
     // leave no room below.
-    var vv = window.visualViewport, bottom = (vv ? vv.height + vv.offsetTop : window.innerHeight) - 76;
+    var bottom = shared.inSight().bottom - 76;
     var menuH = ed.tblMenu.hidden ? 0 : ed.tblMenu.offsetHeight || 236;
     var menuTop = w.top - 16 + 40 + menuH > bottom ? top - menuH - 6 : top + 40;
     tblSheet.replaceSync(".rw-tbl-more { top: " + top + "px; right: " + right + "px; } .rw-tbl-menu { top: " + Math.round(menuTop) + "px; right: " + right + "px; }");

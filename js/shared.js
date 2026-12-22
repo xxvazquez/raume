@@ -1210,6 +1210,13 @@ window.RaumeStudy.shared = (function () {
       pickedBtn.insertAdjacentHTML("beforeend", MARK_WRONG);
     }
   }
+  // What's in sight, top and bottom, in getBoundingClientRect's own
+  // coordinates. Never visualViewport.offsetTop: iOS's scrollY already
+  // counts its slide over the keyboard, so adding it counts it twice.
+  function inSight() {
+    var vv = window.visualViewport, top = vv ? vv.pageTop - window.scrollY : 0;
+    return { top: top, bottom: top + (vv ? vv.height : window.innerHeight) };
+  }
   // That kept focus leaves the on-screen keyboard up after Check, and on
   // an iPad in landscape it covers the answer and the ratings that just
   // appeared under the field. Scroll the rating row up above it; with no
@@ -1218,7 +1225,7 @@ window.RaumeStudy.shared = (function () {
     var vv = window.visualViewport;
     if (!el || !vv || vv.height >= window.innerHeight - 1) return;
     requestAnimationFrame(function () {
-      if (el.isConnected && el.getBoundingClientRect().bottom > vv.offsetTop + vv.height) el.scrollIntoView({ block: "end" });
+      if (el.isConnected && el.getBoundingClientRect().bottom > inSight().bottom) el.scrollIntoView({ block: "end" });
     });
   }
   // A card's field is focused by code, not a tap, so Safari doesn't
@@ -1240,5 +1247,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, uuid: uuid, timeId: timeId, shuffle: shuffle, plural: plural, composeText: composeText, toHiragana: toHiragana, toKatakana: toKatakana, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, releaseAudio: releaseAudio, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, keep: keep, onOtherWindow: onOtherWindow, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst, answerFeel: answerFeel, MARK_RIGHT: MARK_RIGHT, MARK_WRONG: MARK_WRONG };
+  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, uuid: uuid, timeId: timeId, shuffle: shuffle, plural: plural, composeText: composeText, toHiragana: toHiragana, toKatakana: toKatakana, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, releaseAudio: releaseAudio, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, keep: keep, onOtherWindow: onOtherWindow, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, inSight: inSight, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst, answerFeel: answerFeel, MARK_RIGHT: MARK_RIGHT, MARK_WRONG: MARK_WRONG };
 })();
