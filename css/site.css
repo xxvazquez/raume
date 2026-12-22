@@ -5739,8 +5739,8 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
 .meaning-note { display: inline-block; max-width: 100%; color: var(--note-ink); font-size: var(--fs-small); letter-spacing: .005em; }
 /* Search only: the tables of mine a result's word is also in (their own
    rows are left out of the results), a note like enNote's after the meaning. */
-.search-also { margin-left: .3em; }
-.meaning-note + .search-also::before { content: '· '; }
+/* The comma ends the note before it, so a wrapped line never starts with a mark. */
+.meaning-note:has(+ .search-also)::after { content: ','; }
 body:not(.is-searching) .search-also { display: none; }
 
 /* い/な-adjective badge: a small capsule in the trailing cluster beside the row

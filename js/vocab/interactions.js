@@ -2700,10 +2700,13 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         if (k.row.section !== section) return;
         const text = k.row.tr && k.row.tr.querySelector('.meaning-cell .meaning-text');
         if (!text) return;
-        const note = document.createElement('span');
-        note.className = 'meaning-note search-also';
+        // A real space before it, as before any note: gone when it wraps.
+        const also = document.createElement('span'), note = document.createElement('span');
+        also.className = 'search-also';
+        note.className = 'meaning-note';
         note.textContent = 'also in ' + k.also.join(', ');
-        text.appendChild(note);
+        also.append(' ', note);
+        text.appendChild(also);
       });
     }
     // What hangs off the rows on screen, once they've changed.

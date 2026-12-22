@@ -3358,7 +3358,7 @@ async function main() {
         && window.RaumeStudy.vocab.tableRows(newTable.id).some(r => r.romaji === "ue")
         && !!raume && !raume.classList.contains("search-hidden");
       const also = raume && raume.querySelector(".meaning-cell .search-also");
-      const named = !!also && also.textContent === "also in Positions" && !!also.closest(".meaning-text");
+      const named = !!also && also.textContent === " also in Positions" && !!also.closest(".meaning-text");
       s.value = ""; s.dispatchEvent(new window.Event("input", { bubbles: true }));
       return ok && named && !document.querySelector("#vocabulary .search-also");
     })());
