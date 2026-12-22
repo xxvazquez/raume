@@ -99,7 +99,7 @@ and fixed glyphs keep their size, as iOS's do.
   wave in the Mist pastels -- with the `raume` wordmark. The horizontal
   lockup tops the desktop / iPad landscape sidebar and the iPad portrait
   masthead, its wordmark as tall as the section names beside it: 36px by the
-  bar's 15px names, 32px by the sidebar's 13px ones. The wordmark stands about a
+  bar's 15px names, 28px in the narrow sidebar. The wordmark stands about a
   third of the mark's height clear of it (its own x-height), in every copy.
   The sidebar's hide glyph sits centred on the wordmark's letters, its edge on
   the rows' trailing glyph column. Every printed page and Save as PDF worksheet is
@@ -1242,12 +1242,12 @@ and Help.
 - **No sheet.** Past phone width there is no bordered white page any more:
   the `--group-ground` runs edge to edge like the phone, and the content keeps
   a centred 1180px column (`.app-frame > .app`). **≥900px (and taller than 500px) the masthead is an iPadOS
-  sidebar** (`--sidebar-w: 208px`, iPadOS's compact width), anchored to the window's leading edge on
+  sidebar** (`--sidebar-w: 176px`, as narrow as the logo and its hide glyph allow), anchored to the window's leading edge on
   `--paper` with a hairline, nothing floating: the logo on top, the four tabs
   (Vocabulary, Kanji, Library, Practice) as 44pt rows of glyph + name at 13px (the
   selected one on the neutral `--tab-select` highlight in its section tint),
-  and Help, Appearance and Account as the same rows at its foot (Appearance's value,
-  System / Light / Dark, trailing in grey on the label's baseline); every
+  and Help, Appearance and Account as the same rows at its foot (Appearance's
+  glyph alone shows System / Light / Dark: a screen, a sun, a moon); every
   row and the sidebar glyph take a list row's `--row-hover` wash under a
   pointer or a finger, as the iPad bar's tabs and glyphs do (wider than a
   phone; the phone's tab bar takes none, as iOS's doesn't), its name in

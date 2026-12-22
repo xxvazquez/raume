@@ -624,9 +624,6 @@ body {
    phone, a tablet) -- a bare glyph is guesswork on touch. Same
    icon-over-caption shape as the tab bar. */
 .masthead-cap { display: none; }
-/* The theme row's name and value share a line only in the sidebar; elsewhere
-   their wrapper is invisible. */
-.theme-caps { display: contents; }
 @media (hover: none), (max-width: 640px) {
   .masthead-gear { flex-direction: column; gap: 3px; width: auto; min-width: 52px; height: 50px; border-radius: var(--radius-button-lg); }
   .masthead-cap { display: block; font: 400 var(--fs-tab-label)/1 var(--font-ui); letter-spacing: .01em; color: inherit; }
@@ -4810,7 +4807,13 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.kanji-known::afte
   box-shadow: var(--shadow-menu);
 }
 .ks-grab { display: none; }
-.ks-top { display: flex; align-items: center; gap: 14px; padding: 0 4px 4px; }
+/* Pinned: with its words open the sheet runs to several screens, and the ✕
+   scrolled off left no way back to the tabs under it. */
+.ks-top {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 14px; margin: -8px 0 0; padding: 8px 4px;
+  background: var(--group-ground);
+}
 .ks-char {
   flex: none; width: 76px; height: 76px; border-radius: 18px; background: var(--paper);
   display: flex; align-items: center; justify-content: center;
@@ -5080,7 +5083,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 @media (max-width: 640px) {
   .kanji-sheet {
     left: 0; right: 0; top: auto; bottom: 0; transform: none;
-    width: auto; max-width: none; max-height: 86vh; max-height: 86dvh;
+    width: auto; max-width: none; max-height: 82vh; max-height: 82dvh;
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
   }
@@ -8335,7 +8338,7 @@ button.fc-word-line {
    the sticky search bar pins at the very top. An iPhone on its side keeps
    the tablet's tab row: a sidebar's rows don't fit that height. */
 @media (min-width: 900px) and (min-height: 501px) {
-  :root { --nav-h: 1px; --sidebar-w: 208px; }
+  :root { --nav-h: 1px; --sidebar-w: 176px; }
   /* Practice's Settings / Help would repeat the sidebar's foot: its Help
      opens Practice's Help while I'm there, and the Account menu holds
      Practice settings, as on a phone. */
@@ -8349,13 +8352,13 @@ button.fc-word-line {
     grid-row: 1; grid-column: 1; position: sticky; top: 0; z-index: 49;
     height: 100vh; height: 100dvh; box-sizing: border-box;
     flex-direction: column; align-items: stretch; justify-content: space-between;
-    padding: 18px 12px 12px;
+    padding: 20px 8px 12px;
     background: var(--paper); box-shadow: inset -.5px 0 0 var(--row-line);
   }
   .masthead::before { content: none; }
   .wordmark { align-self: flex-start; padding: 0 8px; }
   /* The sidebar's names are 13, so the logo steps down to match them. */
-  .wordmark img { height: 32px; }
+  .wordmark img { height: 28px; }
   /* The utility glyphs become captioned rows, like the sections above them. */
   .masthead-right { flex-direction: column; align-items: stretch; gap: 2px; margin: 0; }
   .masthead-right .theme-toggle, .masthead-right .masthead-gear {
@@ -8365,27 +8368,17 @@ button.fc-word-line {
   /* A sidebar's names are 13, as iPadOS and macOS set theirs: 15 read
      loud down a narrow column. */
   .masthead-right .masthead-cap { display: block; font: 400 var(--fs-small)/1 var(--font-ui); letter-spacing: .01em; color: var(--ink); }
-  .masthead-right .theme-toggle .masthead-cap { display: none; }
-  :root:not([data-theme-choice="light"]):not([data-theme-choice="dark"]) .masthead-right .theme-toggle .theme-cap-system,
-  :root[data-theme-choice="light"] .masthead-right .theme-toggle .theme-cap-light,
-  :root[data-theme-choice="dark"] .masthead-right .theme-toggle .theme-cap-dark { display: block; }
-  /* The theme row reads as a Settings row: "Appearance", its value trailing in grey. */
-  .masthead-right .theme-toggle .theme-caps { display: flex; flex: 1; min-width: 0; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .masthead-right .theme-toggle .theme-cap-name { display: block; }
-  .masthead-right .theme-toggle .theme-cap-system,
-  .masthead-right .theme-toggle .theme-cap-light,
-  .masthead-right .theme-toggle .theme-cap-dark { font-size: var(--fs-caption); letter-spacing: 0; color: var(--muted); }
   .masthead-right .masthead-gear.active { background: var(--tab-select); }
   .masthead-right .masthead-gear.active .masthead-cap { color: var(--accent-strong); }
   .masthead-account-dot { top: 10px; right: auto; left: 22px; }
   /* The account row is the last one, so its menu opens straight above it,
      lined up with the row's leading edge (12px padding + 44px row + 6px). */
-  .masthead > .account-menu { top: auto; bottom: 62px; right: auto; left: 12px; }
+  .masthead > .account-menu { top: auto; bottom: 62px; right: auto; left: 8px; }
   .site-nav {
     grid-row: 1; grid-column: 1; align-self: start;
     position: sticky; top: 78px; z-index: 50; margin: 78px 0 0;
     flex-direction: column; align-items: stretch; gap: 2px;
-    padding: 0 12px; overflow: visible;
+    padding: 0 8px; overflow: visible;
     background: none; border: 0; box-shadow: none; border-radius: 0;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
@@ -8410,7 +8403,7 @@ button.fc-word-line {
      sidebar in a focus mode. */
   .sidebar-toggle {
     display: grid; place-items: center; position: fixed; z-index: 51;
-    top: 16px; left: calc(var(--sidebar-w) - 51px); width: 44px; height: 44px;
+    top: 16px; left: calc(var(--sidebar-w) - 47px); width: 44px; height: 44px;
     appearance: none; border: 0; padding: 0; border-radius: var(--radius-field);
     background: none; color: var(--muted); cursor: pointer;
   }
