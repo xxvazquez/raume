@@ -8192,6 +8192,26 @@ async function main() {
     xwPick("script", "romaji");
     return typed && waiting && moved && hinted;
   })());
+  check("a word's last n, still waiting in its square, is ん once Check is pressed, and never marked wrong", (() => {
+    // A word ending on ん whose last square no other word crosses.
+    const cellsOf = p => [...p.answer].map((_, i) => p.dir === "down" ? (p.row + i) + "," + p.col : p.row + "," + (p.col + i));
+    let pl = null;
+    for (let tries = 0; !pl && tries < 40; tries++) {
+      xwPick("script", "romaji"); xwPick("script", "hiragana");
+      const pls = xw.state.puzzle.placements;
+      pl = pls.find(p => /ん$/.test(p.answer) && !pls.some(q => q !== p && cellsOf(q).includes(cellsOf(p).pop())));
+    }
+    if (!pl) { console.log("    (no word ending in ん dealt)"); return false; }
+    const [r, c] = cellsOf(pl).pop().split(",");
+    const last = document.querySelector('#fcPanelCrosswords .fc-xw-cell-input[data-r="' + r + '"][data-c="' + c + '"]');
+    last.focus();
+    last.dispatchEvent(new window.KeyboardEvent("keydown", { key: "n", bubbles: true, cancelable: true }));
+    const waiting = last.value === "n";
+    document.getElementById("fcXwCheck").click();
+    const right = last.value === "ん" && !last.closest(".fc-xw-cell").classList.contains("fc-xw-cell-wrong");
+    xwPick("script", "romaji");
+    return waiting && right;
+  })());
   check("a word search hides every answer in a square of letters, filled only with the answers' own letters, in all directions", (() => {
     const pool = xw.tableWordPool([xwOtherTable.id]).filter(w => w.romaji && w.romaji.length >= 3).map(w => ({ id: w.id, clue: w.clue, answer: w.romaji }));
     let slanted = 0, backwards = 0;

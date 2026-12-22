@@ -4024,11 +4024,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var input = e.target.closest(".fc-xw-cell-input");
       if (input) setActive(input);
     });
-    // Leaving the grid entirely (Print, a control, another tab) drops the
-    // highlight rather than leaving a stale tinted word on the page; the
-    // clue line keeps showing the last clue, so it doesn't flicker.
+    // Leaving the grid entirely (Print, a control, another tab, the keyboard
+    // put away) finishes a waiting n and drops the highlight rather than
+    // leaving a stale tinted word on the page; the clue line keeps showing
+    // the last clue, so it doesn't flicker.
     gridEl.addEventListener("focusout", function () {
-      window.setTimeout(function () { if (!gridEl.contains(document.activeElement)) clearWordHighlight(); }, 0);
+      window.setTimeout(function () { if (!gridEl.contains(document.activeElement)) { settle(); clearWordHighlight(); } }, 0);
     });
     // A second tap on the cell I'm already in flips direction, when an
     // across and a down word both run through it.
@@ -4217,6 +4218,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       after: function (input) { pend = null; verdict(input); go(openFrom(step(input, 1)) || input); },
       // Check's answer, in the clue line until the next square is tapped.
       say: showLine,
+      // Check reads what's typed: a word's last n is its ん by then.
+      settle: settle,
       activeCells: function () {
         var pl = lastInput && activePlacement(lastInput);
         return pl ? cellsForPlacement(pl) : [];
@@ -4962,6 +4965,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     countFilled();
 
     document.getElementById("fcXwCheck").addEventListener("click", function () {
+      nav.settle();
       var wrong = [];
       var all = checkGrid(gridEl, p, wrong);
       missCells(wrong);
