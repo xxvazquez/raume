@@ -1325,7 +1325,7 @@ manifest.webmanifest    PWA manifest
 favicon.png             48px favicon (index.html links this, not the master icon)
 icons/                  PWA app icons — see scripts/generate-icons.py; launch/ = iOS launch images (generate-launch-images.py)
 brand/                  the raume logo kit, not served: logo.png (the master app icon, the mark on
-                        white; source of the favicon + icons), every lockup and size in light/ and dark/
+                        white; source of the app icons), every lockup and size in light/ and dark/
 scripts/                vocab validator, import checker, id (generate-vocab-ids.js) + icon +
                         launch-image + audio generators, the deploy's CSS-comment strip + asset
                         stamping, smoke + sync + SW tests, the sentence checks (sentence-checks.js),
@@ -1456,10 +1456,12 @@ Installable and offline-capable once visited.
   `RaumeStudy.appUpdate` so the flashcards smoke test drives them with a
   stand-in service worker. `js/pull-refresh.js` (touch) stays as the manual
   reload.
-- App icons and the favicon are generated from `brand/logo.png` (the master icon:
+- App icons are generated from `brand/logo.png` (the master icon:
   the raume mark -- Fuji, the sun, clouds and a wave -- on a white 1024px
   square) by `scripts/generate-icons.py`: 192/512 PWA icons, maskable
-  copies, a 180px `apple-touch-icon.png` for iOS, and a 48px `favicon.png`.
+  copies and a 180px `apple-touch-icon.png` for iOS. The same script makes the
+  48px `favicon.png` from `brand/light/raume-mark-1024.png`, the bare mark with
+  no background.
   `brand/logo.png` itself is not served. Rerun the script after editing
   it; it needs Pillow (dev-time only).
 - The in-app logo: `icons/logo-horizontal.png` (the desktop / iPad top
@@ -1481,7 +1483,7 @@ node scripts/sync-test.js          # sync, two windows, full storage, backups, o
 npm run generate:vocab-ids  # assign ids to any new vocab rows
 node scripts/check-import.js words.tsv   # an import file vs raume's own rows: missing, spelt, translated or romanised another way
 node scripts/sentence-report.js --tatoeba # each sentence's status, stale evidence, level questions, source candidates
-npm run generate:icons      # rebuild the favicon + PWA icons from brand/logo.png (Pillow)
+npm run generate:icons      # rebuild the favicon + PWA icons from brand/ (Pillow)
 npm run generate:launch     # rebuild icons/launch/ (--group-ground launch images; re-run after changing it or adding a device size)
 npm run vendor:libs         # re-copy the vendored libs after a version bump
 python3 scripts/generate-guide-images.py   # redraw docs/guide/*.webp after replacing a screenshot in docs/guide/screens/ (Pillow)

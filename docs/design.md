@@ -109,7 +109,8 @@ and fixed glyphs keep their size, as iOS's do.
   Help's About raume over the version and over the sign-in screen and sheet; the phone has
   no wordmark row. Its letters are the logo sheet's own ink: #282b35 in light,
   #fbfcfe in dark (the dark copies vanish on a white preview -- by design). The mark alone on
-  white is the home-screen icon and favicon (`brand/logo.png` → `icons/`). It is
+  white is the home-screen icon (`brand/logo.png` → `icons/`); the browser tab's
+  favicon is the bare mark, no background. It is
   the brand mark, the one picture in raume; nothing else borrows from it.
 - **Inter** is everything else. Both are self-hosted (SIL OFL); there is no
   external font runtime.
