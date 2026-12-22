@@ -5478,6 +5478,8 @@ async function main() {
       st.getCache().twinsLinedUp = false;
       sched.lineUpTwins();
       check("copies studied apart line up once on the stronger one, not the newer", b.stability === 40 && b.state === 2 && st.getCache().twinsLinedUp === true);
+      const fc7 = window.RaumeStudy.flashcards.dashboard.dueForecast(new Date()), tally = sched.computeStats(new Date());
+      check("Due next 7 days counts a word in two tables once, as Card progress does", fc7.total + fc7.later === tally.learningCount + tally.reviewCount && fc7.total + fc7.later < sched.studyableCards().filter(c => c.state !== 0).length);
       Object.assign(b, { state: 3, stability: 2, lapses: 1, last_review: new Date(t0).toISOString() });
       sched.lineUpTwins();
       check("...after that on the copy reviewed last (a miss on another device reaches both)", a.state === 3 && a.stability === 2 && a.lapses === 1);

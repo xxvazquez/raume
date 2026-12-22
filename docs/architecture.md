@@ -453,9 +453,9 @@ flowchart LR
   after the first fetch): the first time on the stronger copy (stability),
   after that on the copy reviewed last (`cache.twinsLinedUp`). A push that
   fails is redone by the next line-up, since the copy is derived from the
-  reviewed card, which syncs through the outbox. `scopedCards` and
-  `computeStats` keep one card per word and direction (`onePerWord`, one
-  copy's cards first).
+  reviewed card, which syncs through the outbox. `scopedCards`,
+  `computeStats` and `dueForecast` keep one card per word and direction
+  (`onePerWord`, one copy's cards first).
 - **Dashboard numbers** come from data already kept: word counts from the
   cards; today's words (`todayPractice`) from `readyToStudy`, the day's
   new-word allowance and today's tracker (`fresh` / `reviewed`), by word;

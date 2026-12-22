@@ -1562,7 +1562,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
   // still queued offline (they're applied to the local cache immediately).
   // Goes through studyableCards(), so switched-off directions and paused
   // tables are left out, exactly as they are from the queue and the stat
-  // tiles. New cards (state 0) have no schedule yet and aren't counted.
+  // tiles, and a word in two tables counts once, as it does in both. New
+  // cards (state 0) have no schedule yet and aren't counted.
   // Overdue cards fold into "Today" -- that's when they're next asked for.
   function dueForecast(now) {
     var start = store.studyDayStart(now);
@@ -1572,7 +1573,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       days.push({ label: i === 0 ? "Today" : dateText(d, { weekday: "short" }).slice(0, 2), count: 0 });
     }
     var later = 0, total = 0;
-    studyableCards().forEach(function (card) {
+    sched.onePerWord(studyableCards()).forEach(function (card) {
       if (card.state === 0) return;
       if (isNaN(new Date(card.due).getTime())) return;
       var due = store.studyDayStart(card.due);
