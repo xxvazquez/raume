@@ -2136,7 +2136,7 @@ window.RaumeStudy.notes = (function () {
         }).join("") + "</div></div>"
       : "";
     var searchHtml = '<label class="search-box notes-search' + (listQuery ? " has-value" : "") + '">' + SEARCH_ICON +
-      '<input type="search" id="notesSearch" placeholder="Search" aria-label="Search all notes" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(listQuery) + '">' +
+      '<input type="search" id="notesSearch" enterkeyhint="search" placeholder="Search" aria-label="Search all notes" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(listQuery) + '">' +
       '<button type="button" class="clear-search" data-clear="notesSearch" aria-label="Clear search">×</button></label>';
     head += toolbarHtml(['<div class="find-bar notes-list-find">' + searchHtml + filterHtml + "</div>", addBtnHtml()]) + flashHtml();
     // A filter with nothing in it keeps the toolbar in place; only the

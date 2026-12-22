@@ -759,12 +759,8 @@ and Help.
   and a note's own. Segmented controls: UIKit's grey track (`--seg-track`)
   with the selected segment raised on a white thumb (`--seg-thumb-shadow`). Its text is 13px everywhere, under the 15px
   rows it searches; the placeholder is always just "Search", since the screen
-  already says what's searched. Focusing the empty field drops a **Recent** list under it (`.search-recents`):
-  a glass menu exactly the field's width (the whole bar's on a phone, where the
-  field is narrow), a 13px grey "Recent" header with a **Clear** button,
-  then 44px rows — faint magnifier, the query, a 44pt **×** — on inset
-  hairlines. A dropdown at every width: a bottom sheet would sit under the
-  phone keyboard. The glyph comes from a default per shipped table, or — for a table of my own —
+  already says what's searched. Focusing it opens nothing over the results.
+  The glyph comes from a default per shipped table, or — for a table of my own —
   `icons.suggest(name)` (keyword aliases over the icon set, `js/vocab/icons.js`),
   (`DEFAULT_TABLE_ICONS` in `js/vocab/render.js`) unless the reader picked one.
   The category name is a quiet label above its card, and a button: tapping

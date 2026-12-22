@@ -940,6 +940,7 @@ body {
   background: transparent;
   color: var(--ink);
   font: 400 var(--fs-english)/1 var(--font-ui);
+  height: 44px; margin: -4px 0; /* the field's whole height and a little more takes the tap */
 }
 /* A field or button types in raume's face: browsers give theirs Arial
    otherwise. Code and keys take the one mono face, never the browser's. */
@@ -965,57 +966,6 @@ code, kbd, pre { font-family: var(--font-mono); }
   flex: 0 0 auto;
 }
 .search-box.has-value .clear-search { display: block; }
-
-/* Recent searches: an iOS search "Recent" list dropping from the empty,
-   focused field -- glass like the other menus, 44px rows with a hairline
-   between, a 44pt remove target per row and Clear in the header. A dropdown
-   on a phone too: a bottom sheet would sit under the keyboard. It sits in
-   the field's label, so it's exactly the field's width on a wider screen. */
-.search-box { position: relative; }
-.search-recents {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  z-index: 60;
-  max-height: 60vh;
-  max-height: 60dvh;
-  overflow: auto;
-  padding: 4px 0 6px;
-  background: var(--paper);
-  border-radius: var(--radius-menu);
-  box-shadow: var(--shadow-menu);
-}
-.search-recents[hidden] { display: none; }
-.recents-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 16px; }
-.recents-title { margin: 0; font: 400 var(--fs-small)/var(--lh-row-sub) var(--font-ui); color: var(--muted); }
-.recents-list { margin: 0; padding: 0; list-style: none; }
-.recents-row { position: relative; display: flex; align-items: center; }
-.recents-row + .recents-row::before {
-  content: ""; position: absolute; top: 0; left: 41px; right: 0;
-  border-top: .5px solid var(--line);
-}
-.recents-go {
-  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
-  min-height: 44px; padding: 0 0 0 16px; border: 0; background: transparent;
-  text-align: left; font: 400 var(--fs-nav)/var(--lh-row) var(--font-ui); color: var(--ink); cursor: pointer;
-}
-.recents-go svg { flex: 0 0 auto; color: var(--faint); }
-.recents-q { min-width: 0; overflow-wrap: anywhere; }
-.recents-remove {
-  flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px;
-  border: 0; background: transparent; color: var(--faint); cursor: pointer;
-}
-@media (hover: hover) {
-  .recents-go:hover { background: var(--section-soft); color: var(--section-strong); }
-  .recents-remove:hover { color: var(--ink); }
-}
-.recents-go:active { background: var(--section-soft); }
-/* A phone's field is narrow beside Tables | Options: the list takes the
-   whole bar's width instead (it then hangs off .vocab-bar). */
-@media (max-width: 640px) {
-  .search-box { position: static; }
-}
 
 /* A switch that's on fills with the section's tint -- the muted tones it
    used read as a disabled grey track. */
@@ -1103,7 +1053,7 @@ body { --switch-on: var(--tint); }
   color: var(--tint); font: 400 var(--fs-card-heading)/1 var(--font-ui);
 }
 .options-back[hidden], .opt-page[hidden] { display: none; }
-.vocab-toolbar.options-open, .vocab-toolbar.tindex-open, .vocab-toolbar.recents-open { z-index: 70; }
+.vocab-toolbar.options-open, .vocab-toolbar.tindex-open { z-index: 70; }
 /* Inside the Options sheet's group the header's inset is padding. */
 .opt-head { margin: 0; padding: 12px 16px 6px; }
 .opt-group:not(:has(.opt-head)) { padding-top: 12px; }
@@ -3784,7 +3734,7 @@ body.is-searching #vocabulary .vocab thead { display: none; }
 .jp-phrase { white-space: nowrap; }
 .vocab.vocab-sentences td:nth-child(2),
 .vocab.vocab-sentences tbody tr:has(ruby) td:nth-child(2) {
-  padding: 0 14px 14px 14px; color: var(--ink-2); font-size: var(--fs-nav); line-height: 1.4;
+  padding: 0 14px 14px 14px; color: var(--ink-2); line-height: 1.4;
 }
 .vocab.vocab-sentences .jp-line { align-items: first baseline; }
 /* Furigana everywhere (tables, the kanji sheet, Customise, games, the
@@ -7181,17 +7131,17 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    list; a screen only places it. An action on a list's words is an action
    row in its own card, never a button inside a row. */
 .fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel,
-.ks-replay, .ks-write, .recents-clear, .cv-file-btn, .icon-picker-upload {
+.ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload {
   appearance: none; border: 0; cursor: pointer; white-space: nowrap; box-sizing: border-box;
   align-items: center; justify-content: center;
   min-height: var(--word-h, 36px); padding: 0 var(--word-pad, 14px); border-radius: var(--radius-button);
   background: var(--word-fill, var(--paper)); box-shadow: var(--word-lift, var(--control-lift));
   color: var(--tint); font: 500 var(--word-fs, var(--fs-small))/1 var(--font-ui);
 }
-.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .recents-clear, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
+.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel)[hidden] { display: none; }
 /* The white cards these stand on. */
-.fc-viz-card, .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done, .ks-card, .word-panel, .cv-card, .search-recents, .icon-picker, .br-shot-row, .undo-toast {
+.fc-viz-card, .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done, .ks-card, .word-panel, .cv-card, .icon-picker, .br-shot-row, .undo-toast {
   --word-fill: var(--field-fill); --word-lift: none;
 }
 /* In one row with the primary, its height, type and inset: the two differ
@@ -7199,8 +7149,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .cv-add-actions, .fc-sc-actions, .ios-confirm-acts {
   --word-h: 40px; --word-fs: var(--fs-body); --word-pad: 18px;
 }
-@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .recents-clear, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
-:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .recents-clear, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
+@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
 :is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-replay, .ks-write):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* The primary action -- iOS's tinted button: the section's pastel wash,
@@ -8178,13 +8128,13 @@ button.fc-word-line {
 .fc-btn, .masthead-gear, .sort-button, .vocab tbody .jp-speak-btn, .row-info-btn,
 .print-one, .seg > button, .fc-titlebar-btn, .fc-back,
 .tindex-trigger, .options-btn, .ks-close, .ks-step, .ks-info, .ks-known, .ks-replay, .ks-write, #kanjiSheet .jp-speak-btn,
-.done-btn, .tpick-cancel, .we-cancel, .we-save, .recents-clear, .cv-file-btn, .icon-picker-upload,
+.done-btn, .tpick-cancel, .we-cancel, .we-save, .cv-file-btn, .icon-picker-upload,
 .fc-stat-info, .info-btn, .kw-back, .clear-search { position: relative; }
 .fc-btn::after, .masthead-gear::after, .sort-button::after, .vocab tbody .jp-speak-btn::after, .row-info-btn::after,
 .print-one::after, .seg > button::after, .fc-titlebar-btn::after, .fc-back::after,
 .tindex-trigger::after, .options-btn::after, .ks-close::after, .ks-step::after, .ks-info::after, .ks-known::after, .ks-replay::after, .ks-write::after,
 #kanjiSheet .jp-speak-btn::after, .fc-stat-info::after,
-.done-btn::after, .tpick-cancel::after, .we-cancel::after, .we-save::after, .recents-clear::after, .cv-file-btn::after, .icon-picker-upload::after,
+.done-btn::after, .tpick-cancel::after, .we-cancel::after, .we-save::after, .cv-file-btn::after, .icon-picker-upload::after,
 .info-btn::after, .kw-back::after, .clear-search::after {
   content: ""; position: absolute;
   top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
@@ -8242,12 +8192,12 @@ button.fc-word-line {
   :root { --tabbar-bg: color-mix(in srgb, var(--paper) 74%, transparent); }
   :root[data-theme="dark"] { --tabbar-bg: color-mix(in srgb, var(--paper) 78%, transparent); }
 }
-.options-sheet, .tindex-menu, .section-menu-list, .search-recents {
+.options-sheet, .tindex-menu, .section-menu-list {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
 /* Menus and popovers: glass, a hairline edge, the one soft float shadow. */
-.tindex-menu, .section-menu-list, .search-recents {
+.tindex-menu, .section-menu-list {
   background: var(--glass-bg);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
 }
@@ -8286,7 +8236,7 @@ button.fc-word-line {
   .site-nav-link.active { background: var(--tab-select); color: var(--tint); }
 }
 @media print {
-  .options-sheet, .tindex-menu, .section-menu-list, .search-recents, .page-vocab .vocab-toolbar::before {
+  .options-sheet, .tindex-menu, .section-menu-list, .page-vocab .vocab-toolbar::before {
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   }
 }

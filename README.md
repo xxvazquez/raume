@@ -672,8 +672,8 @@ Practice works with or without an account. The two modes never mix.
 - **Local-first**: every change applies at once. What couldn't sync is queued,
   survives a reload or signing out, and retries on its own.
 - **Everything follows the account**: reviews, stats, settings and preferences,
-  the newer change winning. Only the theme, the icon badge, recent searches and
-  drafts stay on the device.
+  the newer change winning. Only the theme, the icon badge and drafts stay on
+  the device.
 - **Two devices at once** never overwrite each other: a review counts once, a
   note keeps both versions, a Journal day the sentences from both.
 - **A full device says so**: what can't be saved here shows a notice, never a

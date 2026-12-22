@@ -114,9 +114,8 @@
     <div class="vocab-bar">
       <label class="search-box">
         <svg class="search-icon" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>
-        <input id="tableSearch" type="search" aria-label="Search vocabulary" aria-controls="vocabulary" placeholder="Search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <input id="tableSearch" type="search" enterkeyhint="search" aria-label="Search vocabulary" aria-controls="vocabulary" placeholder="Search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
         <button type="button" class="clear-search" id="clearSearch" aria-label="Clear search">×</button>
-        <div class="search-recents" id="searchRecents" role="region" aria-label="Recent searches" hidden></div>
       </label>
       <div class="bar-capsule">
         <nav id="tableIndex" class="table-index" aria-label="Jump to a table"></nav>
@@ -214,7 +213,7 @@
     <h1>Help</h1>
     <label class="search-box help-search">
       <svg class="search-icon" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>
-      <input id="helpSearch" type="search" aria-label="Search Help" placeholder="Search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input id="helpSearch" type="search" enterkeyhint="search" aria-label="Search Help" placeholder="Search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
       <button type="button" class="clear-search" id="helpSearchClear" aria-label="Clear search">×</button>
     </label>
     <ul class="help-rows help-card help-hits" id="helpHits" hidden></ul>
@@ -283,7 +282,6 @@
     <ul class="help-rows help-card">
       <li><span class="help-term">Search</span><span class="help-desc">Japanese, kana, romaji or English, every table at once; <kbd>/</kbd> jumps in. A table’s full name lists all its words.</span></li>
       <li><span class="help-term">n5 … n1</span><span class="help-desc">Type one in search for that level’s words; n0 finds the words on no JLPT list. n4 eat searches within N4.</span></li>
-      <li><span class="help-term">Recent searches</span><span class="help-desc">Tap the empty field for the last eight; × removes one.</span></li>
       <li><span class="help-term">Topic headers</span><span class="help-desc">Tap one to fold its tables away.</span></li>
       <li><span class="help-term">A table’s screen</span><span class="help-desc">Its search narrows the rows; Filter beside it (All, Not known, New, Tricky, or a class table’s lessons) stays until I change it.</span></li>
       <li><span class="help-term">Study</span><span class="help-desc">The words the table shows join my flashcards and a round starts. A Kanji table’s ⋯ › Study does the same.</span></li>
@@ -507,7 +505,7 @@
       <li><span class="help-term">Couldn’t sync</span><span class="help-desc">Practice shows Sync now, or Sign in when the login ran out. What’s pending? lists what hasn’t gone up.</span></li>
       <li><span class="help-term">Changed in two places</span><span class="help-desc">Both edits stay. A note gets a copy beside it; a Journal day keeps the sentences from both.</span></li>
       <li><span class="help-term">Not saved on this device</span><span class="help-desc">Its storage is full. Keep raume open until it syncs; as a guest, save a backup first.</span></li>
-      <li><span class="help-term">What follows me</span><span class="help-desc">Cards, stats, notes, settings and preferences, the newer change winning. Theme, badge and recent searches stay on the device.</span></li>
+      <li><span class="help-term">What follows me</span><span class="help-desc">Cards, stats, notes, settings and preferences, the newer change winning. Theme and badge stay on the device.</span></li>
       <li><span class="help-term">Back up</span><span class="help-desc">Practice › Settings › Back up &amp; restore: one file with cards, reviews, notes, Journal, my words, stats and settings.</span></li>
       <li><span class="help-term">Restore</span><span class="help-desc">Signed in, it adds back what the account is missing; as a guest, it replaces what the file holds.</span></li>
       <li><span class="help-term">Nothing deleted</span><span class="help-desc">A hidden word keeps its schedule and history. Only my own words and tables really delete.</span></li>

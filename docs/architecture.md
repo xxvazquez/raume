@@ -865,8 +865,6 @@ All prefixed `raume-`:
   every five minutes)
 - `raume-last-backup` — when this device last saved a backup (ISO time;
   browser-local)
-- `raume-recent-searches` — the reference search's Recent list (newest first, at
-  most eight; browser-local)
 - `raume-table-picker-recent` — the Customise table sheet's Recent tables (ids,
   newest first, at most four; browser-local)
 - `raume-import-flags` — the imported words Customise › Import lists as not
@@ -1107,7 +1105,7 @@ skipped, nothing else stops):
   re-applies whichever Options differ (Show polite / romaji, Highlight
   progress, JLPT level, folded categories, the open table's Filter); other screens pick a value up
   the next time they read it. Device-only on purpose: the theme, the
-  icon badge, recent searches, drafts, backups, caches and outboxes.
+  icon badge, drafts, backups, caches and outboxes.
 
 ### Retrying a failed account push
 

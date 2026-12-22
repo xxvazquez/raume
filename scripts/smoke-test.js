@@ -1862,36 +1862,16 @@ async function main() {
       && !search
       && allCssRules.some(r => r.selectorText === ".compact-title" && !r.media && r.style.display === "none");
   })());
-  check("recent searches stay closed (and nothing throws) when storage is refused", () => withoutStorage(() => {
+  check("the search field opens nothing over the page, and Return puts the keyboard away with the results left showing", (() => {
     const input = document.getElementById("tableSearch");
-    input.focus(); input.value = "water"; input.dispatchEvent(new window.Event("input", { bubbles: true })); input.blur();
-    input.value = ""; input.dispatchEvent(new window.Event("input", { bubbles: true })); input.focus();
-    const closed = document.getElementById("searchRecents").hidden;
-    input.blur();
-    return closed;
-  }));
-  check("recent searches: a used query that found something is kept (Return or a tap on a result; not a miss, not one just left half-typed), lists under the empty focused field, and removes one at a time", (() => {
-    const input = document.getElementById("tableSearch");
-    const panel = document.getElementById("searchRecents");
-    const type = q => { input.value = q; input.dispatchEvent(new window.Event("input", { bubbles: true })); };
-    window.localStorage.removeItem("raume-recent-searches");
     input.focus();
-    const emptyHidden = panel.hidden;
-    type("water");
-    document.querySelector("#vocabulary tbody tr:not(.search-hidden) td:nth-child(2)").click(); input.blur();
-    input.focus(); type("ric"); input.blur();
-    input.focus(); type("xqzvj"); input.blur();
-    input.focus(); type("rice");
+    const bare = input.closest(".search-box").children.length === 3;
+    input.value = "rice"; input.dispatchEvent(new window.Event("input", { bubbles: true }));
     input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    type("");
-    const listed = [...panel.querySelectorAll(".recents-q")].map(n => n.textContent);
-    const shown = !panel.hidden;
-    panel.querySelector('.recents-remove[aria-label="Remove water"]').click();
-    const after = [...panel.querySelectorAll(".recents-q")].map(n => n.textContent);
-    panel.querySelector(".recents-clear").click();
-    input.blur();
-    const cleared = readLocalStorage("raume-recent-searches") === null && panel.hidden;
-    return emptyHidden && shown && listed.join("|") === "rice|water" && after.join("|") === "rice" && cleared;
+    const done = document.activeElement !== input && document.body.classList.contains("is-searching")
+      && !!document.querySelector("#vocabulary .table-section:not(.search-hidden) tbody tr:not(.search-hidden)");
+    input.value = ""; input.dispatchEvent(new window.Event("input", { bubbles: true }));
+    return bare && done;
   })());
   check("search finds a verb's polite form, a kanji word by its kana reading, romaji typed without long vowels or in keyboard spellings (mid-sentence too), and English only where a word starts", (() => {
     const input = document.getElementById("tableSearch");

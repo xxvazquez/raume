@@ -845,9 +845,10 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (focus) field.focus(); else field.blur();
   }
   document.addEventListener('keydown', function (e) {
-    if (e.target.closest && e.target.closest('.tscreen-search') && (e.key === 'Escape' || e.key === 'Enter')) {
-      if (e.key === 'Escape') clearTableFind(false); else e.target.blur();
-    }
+    if (e.target.closest && e.target.closest('.tscreen-search') && e.key === 'Escape') clearTableFind(false);
+    // In every search the keyboard's Search key puts the keyboard away, as
+    // iOS does: the results were already there, half of them under it.
+    if (e.key === 'Enter' && !e.isComposing && e.target.matches && e.target.matches('.search-box input')) e.target.blur();
   });
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('.tscreen-search-clear')) { e.preventDefault(); clearTableFind(true); }
@@ -2030,7 +2031,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     // Every meaning in the data, whole ("news", "glasses"), so a plural
     // typed as itself is never folded into another word (see qx.singular).
     let englishMeanings = new Set();
-    if (vocab.onRowDataChange) vocab.onRowDataChange(function () { rowInfo = new WeakMap(); englishMeanings = new Set(); });
+    if (vocab.onRowDataChange) vocab.onRowDataChange(function () { rowInfo = new WeakMap(); englishMeanings = new Set(); warmSoon(300); });
     function infoFor(row) {
       let info = rowInfo.get(row);
       if (info) return info;
@@ -2080,14 +2081,23 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       const jpCell = tr.cells[0], enCell = tr.cells[1];
       return { jpCell, enCell, jpwords: jpCell ? [...jpCell.querySelectorAll('.jpword[data-romaji]')] : [] };
     }
-    // Taken ahead of time while the page is idle (and again on focus, for
-    // anything added since), so the first letter typed doesn't pay for it.
+    // Taken ahead of time, a table at a time, once the page is at rest and
+    // again whenever the data changes, so neither the tap on the field nor
+    // the first letter typed pays for it.
     function warmIndex() {
       sections.forEach(s => vocab.tableRows(s.dataset.table).forEach(infoFor));
     }
-    if (window.requestIdleCallback) requestIdleCallback(warmIndex, { timeout: 3000 });
-    else setTimeout(warmIndex, 1500);
-    input.addEventListener('focus', warmIndex);
+    let warmTimer = 0;
+    function warmSoon(delay) {
+      clearTimeout(warmTimer);
+      let i = 0;
+      warmTimer = setTimeout(function step() {
+        const t0 = performance.now();
+        while (i < sections.length && performance.now() - t0 < 6) vocab.tableRows(sections[i++].dataset.table).forEach(infoFor);
+        if (i < sections.length) warmTimer = setTimeout(step, 16);
+      }, delay);
+    }
+    warmSoon(800);
 
     // "yon / shi" -> the whole, then each reading: both are right.
     function alternativesOf(r) {
@@ -2465,7 +2475,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
 
     let preSearch = null;
-    let lastSearchRows = 0;
     let lastQuery = '';
     function runSearch(typed) {
       const q = normQuery(input.value);
@@ -2601,8 +2610,6 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         empty.hidden = !q || !!totalRows;
         if (!empty.hidden) document.getElementById('searchEmptyTitle').textContent = 'No Results for “' + input.value.trim() + '”';
       }
-      lastSearchRows = totalRows;
-      syncRecents();
 
       // The best match overall should be first on the page; ties keep table order.
       const children = [...vocabHost.children];
@@ -2614,7 +2621,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
         const unmatched = s => s.rank === Infinity ? 1 : 0;
         sectionOrder.sort((a, b) => (unmatched(a) - unmatched(b)) || (a.sentences - b.sentences) || a.rank - b.rank || a.originalIndex - b.originalIndex);
         placeInOrder(vocabHost, sectionOrder.map(s => s.section), children.filter(el => el.classList.contains('table-section')));
-        showInTurn(sectionOrder, { gen, mq, alsoRows, budget: typed ? 10 : Infinity });
+        showInTurn(sectionOrder, { gen, mq, alsoRows, budget: typed ? 10 : Infinity, wait: !!typed, rows: 0 });
         if (q !== lastQuery) window.scrollTo(0, 0);
       } else {
         placeInOrder(vocabHost, vocabOrder, children);
@@ -2623,26 +2630,31 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
       }
       lastQuery = q;
     }
-    // Building a table never opened is most of a search's cost (one
-    // letter opens ~45 of them, ~300 ms). Typed, the tables are built best
-    // first within a frame's budget and the rest over the next frames,
-    // below the ones already on screen, so nothing above them moves. A
-    // newer search stops an unfinished one.
+    // Building and laying out tables is most of a search's cost (one letter
+    // matches ~45 of them). Typed, only the best tables are shown at once,
+    // enough to fill the screen; the rest follow below them, a frame's
+    // worth at a time, once I stop typing, so the next letter never waits
+    // for results I haven't scrolled to. A newer search stops an unfinished
+    // one.
+    const FIRST_ROWS = 24, REST_WAIT = 250;
     let searchGen = 0;
     function showInTurn(queue, job) {
       const t0 = performance.now();
       let i = 0;
+      const full = () => job.wait && job.rows >= FIRST_ROWS;
       for (; i < queue.length; i++) {
         const s = queue[i];
-        if (s.matches.length && s.section.classList.contains('rows-pending') && performance.now() - t0 > job.budget) break;
+        if (i && s.matches.length && (full() || performance.now() - t0 > job.budget)) break;
         showResults(s, job);
+        job.rows += s.matches.length;
       }
       const rest = queue.slice(i);
-      // Unbuilt and not shown yet: no empty card in the results meanwhile.
+      // Not shown yet: no empty card, nor the last search's rows, meanwhile.
       rest.forEach(s => s.section.classList.add('search-hidden'));
       searchShown();
       if (!rest.length) return;
-      afterPaint(function () { if (job.gen === searchGen) showInTurn(rest, job); });
+      const next = function () { if (job.gen === searchGen) showInTurn(rest, job); };
+      if (full()) { job.wait = false; setTimeout(next, REST_WAIT); } else afterPaint(next);
     }
     function afterPaint(fn) {
       let done = false;
@@ -2652,18 +2664,22 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     }
     function showResults(s, job) {
       const section = s.section, tbody = section.querySelector('tbody');
-      if (s.matches.length) {
-        // Only a table with a match is built, then its rows are matched
-        // back to the results by id, in order.
-        vocab.ensureRows(section);
-        const byId = new Map();
-        [...tbody.rows].sort(byOriginalIndex).forEach(tr => {
-          const k = tr.dataset.vocabId || '';
-          if (!byId.has(k)) byId.set(k, []);
-          byId.get(k).push(tr);
-        });
-        s.results.forEach(r => { const list = byId.get(r.data.id || ''); r.tr = list && list.length ? list.shift() : null; });
+      if (!s.matches.length) {
+        [...tbody.rows].forEach(tr => tr.classList.add('search-hidden'));
+        section.classList.remove('page-hidden');
+        section.classList.add('search-hidden');
+        return;
       }
+      // Only a table with a match is built, then its rows are matched
+      // back to the results by id, in order.
+      vocab.ensureRows(section);
+      const byId = new Map();
+      [...tbody.rows].sort(byOriginalIndex).forEach(tr => {
+        const k = tr.dataset.vocabId || '';
+        if (!byId.has(k)) byId.set(k, []);
+        byId.get(k).push(tr);
+      });
+      s.results.forEach(r => { const list = byId.get(r.data.id || ''); r.tr = list && list.length ? list.shift() : null; });
       const ranked = [], shown = new Set();
       s.matches.forEach(r => {
         if (!r.tr) return;
@@ -2764,110 +2780,9 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     document.getElementById('clearSearch').addEventListener('click', function () {
       input.value = ''; runSearch(); input.focus();
     });
-    // Recent searches, as in iOS search: focusing the empty field lists the
-    // last few lookups under it, each removable, with Clear for all of
-    // them. A query is kept once it was really used -- Enter, a tap on a
-    // result, or leaving the field -- and only if it found something, so
-    // the half-typed text on the way to it never lands in the list. This
-    // device only: it's a convenience, not part of my study record.
-    const RECENTS_KEY = 'raume-recent-searches';
-    const RECENTS_MAX = 8;
-    const recentsEl = document.getElementById('searchRecents');
-    function readRecents() {
-      try {
-        const list = JSON.parse(localStorage.getItem(RECENTS_KEY) || '[]');
-        return Array.isArray(list) ? list.filter(s => typeof s === 'string' && s).slice(0, RECENTS_MAX) : [];
-      } catch (e) { return []; }
-    }
-    function writeRecents(list) {
-      try {
-        if (list.length) localStorage.setItem(RECENTS_KEY, JSON.stringify(list));
-        else localStorage.removeItem(RECENTS_KEY);
-      } catch (e) {}
-    }
-    function rememberSearch() {
-      const q = input.value.trim();
-      if (!q || !lastSearchRows) return;
-      const key = q.toLowerCase();
-      writeRecents([q].concat(readRecents().filter(s => s.toLowerCase() !== key)).slice(0, RECENTS_MAX));
-    }
-    function renderRecents(list) {
-      const esc = window.RaumeStudy.shared.escapeHtml;
-      recentsEl.innerHTML =
-        '<div class="recents-head"><h3 class="recents-title" id="recentsTitle">Recent</h3>' +
-        '<button type="button" class="recents-clear">Clear</button></div>' +
-        '<ul class="recents-list" aria-labelledby="recentsTitle">' + list.map(function (s, i) {
-          return '<li class="recents-row">' +
-            '<button type="button" class="recents-go" data-i="' + i + '">' +
-              '<svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg>' +
-              '<span class="recents-q">' + esc(s) + '</span></button>' +
-            '<button type="button" class="recents-remove" data-i="' + i + '" aria-label="Remove ' + esc(s) + '">' +
-              '<svg viewBox="0 0 18 18" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14"/></svg></button>' +
-          '</li>';
-        }).join('') + '</ul>';
-    }
-    function hideRecents() {
-      if (!recentsEl || recentsEl.hidden) return;
-      recentsEl.hidden = true;
-      recentsEl.closest('.vocab-toolbar').classList.remove('recents-open');
-    }
-    function syncRecents() {
-      if (!recentsEl) return;
-      const list = input.value.trim() || document.activeElement !== input ? [] : readRecents();
-      if (!list.length) { hideRecents(); return; }
-      renderRecents(list);
-      recentsEl.hidden = false;
-      recentsEl.closest('.vocab-toolbar').classList.add('recents-open');
-    }
-    if (recentsEl) {
-      // Keep the field focused (and a phone keyboard up) through a tap on
-      // the list; a recent itself then puts the keyboard away to show results.
-      recentsEl.addEventListener('mousedown', function (event) { event.preventDefault(); });
-      recentsEl.addEventListener('click', function (event) {
-        const list = readRecents();
-        const go = event.target.closest('.recents-go');
-        const remove = event.target.closest('.recents-remove');
-        if (go) {
-          input.value = list[Number(go.dataset.i)] || '';
-          hideRecents();
-          runSearch();
-          input.blur();
-        } else if (remove) {
-          list.splice(Number(remove.dataset.i), 1);
-          writeRecents(list);
-          input.focus();
-          syncRecents();
-        } else if (event.target.closest('.recents-clear')) {
-          writeRecents([]);
-          input.focus();
-          hideRecents();
-        }
-      });
-      recentsEl.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') { input.focus(); hideRecents(); }
-      });
-      // Focus leaving both the field and the list closes it (Tab moves from
-      // one into the other without closing).
-      const closeIfFocusLeft = function () {
-        setTimeout(function () {
-          const a = document.activeElement;
-          if (a !== input && !recentsEl.contains(a)) hideRecents();
-        }, 0);
-      };
-      recentsEl.addEventListener('focusout', closeIfFocusLeft);
-      input.addEventListener('focusout', closeIfFocusLeft);
-      input.addEventListener('focus', syncRecents);
-    }
-    // Kept only once used -- Return, or a tap on a result -- as iOS does:
-    // leaving the field (a tab, a scroll that drops the keyboard) mid-word
-    // used to save half-typed queries like "on".
-    vocabHost.addEventListener('click', function () {
-      if (document.body.classList.contains('is-searching')) rememberSearch();
-    });
     input.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' && !event.isComposing) {
         if (searchQueued) queuedSearch();
-        rememberSearch();
         const first = document.querySelector('.table-section:not(.search-hidden) tbody tr:not(.search-hidden)');
         if (first) first.scrollIntoView({ block: 'center' });
       } else if (event.key === 'Escape') {
