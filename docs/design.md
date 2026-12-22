@@ -54,7 +54,7 @@ from one set of tokens in `:root`, so a list anywhere matches every other:
 | Group header           | `--fs-list-head`, `--list-head-gap`     | 13px grey, 6px above its card |
 | Between groups         | `--list-gap`                            | 22px               |
 | Between content cards  | `--card-gap`                            | 16px               |
-| Highlighted row        | `--row-hover` / `--row-press` fill      | hairlines beside it hidden |
+| Highlighted row        | `--row-hover` / `--row-press` fill      | hairlines beside it hidden; a row with no fill keeps them |
 
 A row's text sits on whole-pixel line heights and every hairline is a
 border, so a row that still lands between pixels (furigana, a ring)

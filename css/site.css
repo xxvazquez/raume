@@ -3066,6 +3066,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   background: transparent; color: var(--ink); text-align: left;
   font: 400 var(--fs-row)/var(--lh-row) var(--font-ui);
 }
+@media (hover: hover) { .tpick-row:where(button, label):hover { background: var(--row-hover); } }
 .tpick-row:active { background: var(--row-press-overlay); }
 .tpick-tile {
   flex: 0 0 auto; display: flex; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
@@ -3309,26 +3310,28 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 }
 /* A highlighted row hides the hairlines it touches, as iOS does: an inset
    line cutting into the wash read as a stray border. One rule for every
-   list, on hover (pointer) and press (touch). */
+   list, on hover (pointer) and press (touch). Only a row that takes the
+   wash: a row left white (a switch, a Journal sentence, a report's tick)
+   keeps its lines, or they just vanish. */
 @media (hover: hover) {
-  :is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):hover)::before,
-  :is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):hover) + li::before,
+  :is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):not(.jr-sent, .br-tick):hover)::before,
+  :is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):not(.jr-sent, .br-tick):hover) + li::before,
   .list > li:has(> .list-row:is(button, a, label):hover) > .list-row::before,
   .list > li:has(> .list-row:is(button, a, label):hover) + li > .list-row::before,
   :is(.list, .set-card, .set-card-actions) > :is(button, a, label).list-row:hover::before,
   :is(.list, .set-card, .set-card-actions) > :is(button, a, label).list-row:hover + .list-row::before,
-  :is(.set-card, .set-card-actions) > :is(button, a, label).set-row:hover::before,
-  :is(.set-card, .set-card-actions) > :is(button, a, label).set-row:hover + .set-row::before { opacity: 0; }
+  :is(.set-card, .set-card-actions) > :is(button, .set-pick, .fc-gs-mode).set-row:hover::before,
+  :is(.set-card, .set-card-actions) > :is(button, .set-pick, .fc-gs-mode).set-row:hover + .set-row::before { opacity: 0; }
   .opt-row:hover, .opt-row:hover + .opt-row, button.ks-row:hover + .ks-row { background-image: none; }
 }
-:is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):active)::before,
-:is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):active) + li::before,
+:is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):not(.br-tick):active)::before,
+:is(.notes-card, .jr-card, .tpick-list, .help-rows, .cv-owned-list) > li:has(> :is(button, a, label):not(.br-tick):active) + li::before,
 .list > li:has(> .list-row:is(button, a, label):active) > .list-row::before,
 .list > li:has(> .list-row:is(button, a, label):active) + li > .list-row::before,
 :is(.list, .set-card, .set-card-actions) > :is(button, a, label).list-row:active::before,
 :is(.list, .set-card, .set-card-actions) > :is(button, a, label).list-row:active + .list-row::before,
-:is(.set-card, .set-card-actions) > :is(button, a, label).set-row:active::before,
-:is(.set-card, .set-card-actions) > :is(button, a, label).set-row:active + .set-row::before { opacity: 0; }
+:is(.set-card, .set-card-actions) > :is(button, .set-pick, .fc-gs-mode).set-row:active::before,
+:is(.set-card, .set-card-actions) > :is(button, .set-pick, .fc-gs-mode).set-row:active + .set-row::before { opacity: 0; }
 .opt-row:active + .opt-row, button.ks-row:active, button.ks-row:active + .ks-row { background-image: none; }
 @media (max-width: 560px) {
   .fc-direction-check:active, .fc-direction-check:active + .fc-direction-check { border-top-color: transparent; }
