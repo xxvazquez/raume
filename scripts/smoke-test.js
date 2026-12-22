@@ -5784,6 +5784,26 @@ async function main() {
         && vi.checkAnswer(mittsu, "kc-ro", "みっ") && vi.checkAnswer(mittsu, "kc-ro", "み") && !vi.checkAnswer(mittsu, "kc-ro", "みつ");
     } finally { fc.store.setAnswerInKana(false); }
   })());
+  check("every word takes its own answer, typed as the card shows it, in every typed direction, romaji and kana alike", (() => {
+    const fc = window.RaumeStudy.flashcards, vi = fc.vocabIndex, bad = [];
+    const entries = Object.values(vi.getVocabIndex());
+    try {
+      for (const kana of [false, true]) {
+        fc.store.setAnswerInKana(kana);
+        for (const e of entries) {
+          for (const d of vi.directionsForEntry(e).filter(x => /^(jp-en|en-ro|ro-en|jk-ro|kc-ro|au-en|au-ro)$/.test(x))) {
+            // Kanji to reading takes its two words in turn.
+            for (const v of d === "kc-ro" ? [0, 1].map(reps => vi.cardView(e, { direction: d, reps }).entry) : [e]) {
+              const shown = vi.expectedDisplayFor(v, d);
+              if (!shown || !vi.checkAnswer(v, d, shown)) bad.push([e.vocabId, d, kana ? "kana" : "romaji", shown].join(" "));
+            }
+          }
+        }
+      }
+    } finally { fc.store.setAnswerInKana(false); }
+    if (bad.length) console.error("  own answer refused (" + bad.length + "): " + bad.slice(0, 12).join(" | "));
+    return entries.length > 2000 && !bad.length;
+  })());
   check("today's reviews from another device fold into this one's tally: one shared new-card allowance, a card introduced and reviewed counted once", (() => {
     const fc = window.RaumeStudy.flashcards, c = fc.store.getCache(), saved = c.day ? JSON.parse(JSON.stringify(c.day)) : null;
     const now = new Date();
@@ -9787,6 +9807,31 @@ async function main() {
   roEnBox.checked = true;
   fcChange(roEnBox); // leave every direction enabled again for later checks
   await flush();
+  check("every setting keeps what I set once Settings is drawn again, then goes back", await (async () => {
+    const list = () => [...document.querySelectorAll("#fcPanelSettings :is(input.set-switch, select)")];
+    // The card types have their own checks above (one is always left on).
+    const names = list().filter(el => el.id && !el.disabled).map(el => el.id), bad = [];
+    const value = el => el.type === "checkbox" ? el.checked : el.value;
+    const put = async (id, v) => {
+      const el = document.getElementById(id);
+      if (el.type === "checkbox") el.checked = v; else el.value = v;
+      fcChange(el); await flush();
+      window.RaumeStudy.flashcards.render(); await flush();
+      return document.getElementById(id);
+    };
+    for (const id of names) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const was = value(el);
+      const others = el.type === "checkbox" ? [!was] : [el.options[0].value, el.options[el.options.length - 1].value].filter(v => v !== was);
+      for (const v of others.concat([was])) {
+        const now = await put(id, v);
+        if (!now || value(now) !== v) { bad.push(id + "=" + v); break; }
+      }
+    }
+    if (bad.length) console.error("  settings not kept: " + bad.join(", "));
+    return names.length > 5 && !bad.length;
+  })());
 
   // The Kana trainer's own FSRS knobs, in the same tab.
   fcOpenPushed("settings");
