@@ -116,6 +116,14 @@ window.RaumeStudy.shared = (function () {
     return meaningsOf(b).some(function (m) { return mine.indexOf(m) !== -1; });
   }
 
+  // Stops an <audio> and lets its file go, so iOS takes its player off the
+  // lock screen (an element that still holds one keeps it there).
+  function releaseAudio(a) {
+    a.pause();
+    a.removeAttribute("src");
+    a.load();
+  }
+
   // Spoken pronunciation. Prefers a prerendered native-voice clip (see
   // scripts/generate-audio.js -- VOICEVOX, generated offline, never at
   // runtime) and falls back to the browser's own Web Speech API for anything
@@ -260,6 +268,15 @@ window.RaumeStudy.shared = (function () {
     // element nothing references can be GC'd mid-playback on some engines.
     var player = null;
     var currentAudio = null;
+    // A finished clip lets its file go: iOS keeps its player on the lock
+    // screen for as long as an element holds one, playing or not. The
+    // element itself stays, still unlocked by the tap that first played it.
+    function restPlayer() {
+      if (!player || !player.hasAttribute("src")) return;
+      currentAudio = null;
+      releaseAudio(player);
+    }
+    document.addEventListener("visibilitychange", function () { if (document.hidden) restPlayer(); });
     // The recording of a word. One with a pitch accent is named はし|1; a
     // caller that knows only the reading gets it too, when just one word is
     // read that way (はし could be 箸 or 橋, so it stays with the device).
@@ -275,7 +292,10 @@ window.RaumeStudy.shared = (function () {
       if (!audioManifest) return false;
       var h = clipOf(text);
       if (!h) return false;
-      if (!player) player = new Audio();
+      if (!player) {
+        player = new Audio();
+        player.addEventListener("ended", restPlayer);
+      }
       var audio = player;
       // VOICEVOX's default synthesis speed reads quick and clipped for a
       // learner -- match the same 0.8 slowdown applied to the Web Speech
@@ -380,6 +400,7 @@ window.RaumeStudy.shared = (function () {
       text = readNumbers(text);
       stopAll();
       if (playPrerendered(text, failed)) return;
+      restPlayer();
       if (failed) failed(); else speakWebSpeech(text);
     }
     // Fetches a clip ahead of the moment it plays (a review card's word while
@@ -1218,5 +1239,5 @@ window.RaumeStudy.shared = (function () {
     return true;
   }
 
-  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, uuid: uuid, timeId: timeId, shuffle: shuffle, plural: plural, composeText: composeText, toHiragana: toHiragana, toKatakana: toKatakana, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, keep: keep, onOtherWindow: onOtherWindow, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst, answerFeel: answerFeel, MARK_RIGHT: MARK_RIGHT, MARK_WRONG: MARK_WRONG };
+  return { escapeHtml: escapeHtml, LOCALE: LOCALE, dateText: dateText, timeText: timeText, numberText: numberText, compareText: compareText, isoDay: isoDay, dateOf: dateOf, singularEnglish: singularEnglish, shareMeaning: shareMeaning, uuid: uuid, timeId: timeId, shuffle: shuffle, plural: plural, composeText: composeText, toHiragana: toHiragana, toKatakana: toKatakana, foldKana: foldKana, foldScript: foldScript, englishHtml: englishHtml, ENGLISH_ARTICLE: ENGLISH_ARTICLE, speech: speech, releaseAudio: releaseAudio, confirmSheet: confirmSheet, openSheet: openSheet, notice: notice, failNotice: failNotice, undoToast: undoToast, keep: keep, onOtherWindow: onOtherWindow, swipeRows: swipeRows, iconLabel: iconLabel, CHECK_BUTTON_HTML: CHECK_BUTTON_HTML, LISTEN_ICON: LISTEN_ICON, SEND_ICON: SEND_ICON, BACK_ICON: BACK_ICON, MENU_ICON: MENU_ICON, studyBarHtml: studyBarHtml, bindStudyBar: bindStudyBar, cardTimer: cardTimer, answerStageHtml: answerStageHtml, sessionSummaryHtml: sessionSummaryHtml, fitSummaryTiles: fitSummaryTiles, youWroteHtml: youWroteHtml, chevron: chevron, CHECK_GLYPH: CHECK_GLYPH, filterButtonHtml: filterButtonHtml, keepFieldFocus: keepFieldFocus, showAboveKeyboard: showAboveKeyboard, scrollToTopFirst: scrollToTopFirst, answerFeel: answerFeel, MARK_RIGHT: MARK_RIGHT, MARK_WRONG: MARK_WRONG };
 })();

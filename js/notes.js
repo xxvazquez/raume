@@ -2406,22 +2406,34 @@ window.RaumeStudy.notes = (function () {
   // The recording: one <audio>, made on the first tap from the book's own
   // data. The whole book plays from where it stopped, the sentence being
   // read washed, its page turned to; a sentence's speaker plays only that one.
-  var bookSound = null, bookAudio = null, bookUrl = null, bookStop = 0;
+  // Paused or finished, it's let go and only its place kept, so iOS doesn't
+  // leave its player on the lock screen; the next tap makes it again.
+  var bookSound = null, bookAudio = null, bookUrl = null, bookStop = 0, bookAt = 0;
+  function restBook() {
+    if (!bookAudio) return;
+    var a = bookAudio;
+    bookAt = a.currentTime;
+    bookAudio = null;
+    window.RaumeStudy.shared.releaseAudio(a);
+  }
   function closeBook() {
-    if (bookAudio) { bookAudio.pause(); bookAudio.removeAttribute("src"); bookAudio = null; }
+    restBook();
+    bookAt = 0;
     if (bookUrl) { URL.revokeObjectURL(bookUrl); bookUrl = null; }
     bookSound = null;
   }
   function bookLines() { return hostEl ? Array.prototype.slice.call(hostEl.querySelectorAll(".bk-s[data-from]")) : []; }
   function playBook(from, to) {
     if (!bookSound) return;
-    if (!bookAudio) {
+    if (!bookUrl) {
       var cut = bookSound.indexOf(","), bin = atob(bookSound.slice(cut + 1)), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       bookUrl = URL.createObjectURL(new Blob([bytes], { type: bookSound.slice(5, cut).split(";")[0] }));
+    }
+    if (!bookAudio) {
       bookAudio = new Audio(bookUrl);
-      bookAudio.addEventListener("timeupdate", bookTick);
-      ["play", "pause", "ended"].forEach(function (ev) { bookAudio.addEventListener(ev, bookTick); });
+      ["timeupdate", "play", "pause", "ended"].forEach(function (ev) { bookAudio.addEventListener(ev, bookTick); });
+      bookAudio.addEventListener("pause", function () { if (this === bookAudio && this.paused) { restBook(); bookTick(); } });
     }
     var a = bookAudio;
     bookStop = to;
@@ -2431,10 +2443,10 @@ window.RaumeStudy.notes = (function () {
   }
   function bookTick() {
     var a = bookAudio;
-    if (!a || !hostEl) return;
+    if (!hostEl) return;
     // Another page took over, or the sentence (or the book) is read.
-    if (!a.paused && (hostEl.hidden || a.currentTime >= bookStop)) a.pause();
-    var on = !a.paused, lines = bookLines(), now = null;
+    if (a && !a.paused && (hostEl.hidden || a.currentTime >= bookStop)) a.pause();
+    var on = !!a && !a.paused, lines = bookLines(), now = null;
     if (on) lines.forEach(function (l) { if (a.currentTime >= +l.dataset.from - 0.3 && a.currentTime < +l.dataset.to + 0.3) now = l; });
     lines.forEach(function (l) {
       var mine = l === now;
@@ -2463,7 +2475,7 @@ window.RaumeStudy.notes = (function () {
   function listenBook() {
     if (bookAudio && !bookAudio.paused) { bookAudio.pause(); return; }
     var all = bookLines(), lines = bookPages()[bookPage].querySelectorAll(".bk-s[data-from]");
-    var at = bookAudio ? bookAudio.currentTime : 0;
+    var at = bookAudio ? bookAudio.currentTime : bookAt;
     if (lines.length && at > +lines[0].dataset.from && at < +lines[lines.length - 1].dataset.to) playBook(at, +all[all.length - 1].dataset.to + 0.3);
     else playFromPage();
   }
