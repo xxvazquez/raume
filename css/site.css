@@ -5956,7 +5956,16 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-xw-cur-main:focus-visible, .fc-xw-cur-step:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: 8px; }
 @media (hover: hover) { .fc-xw-cur-step:hover, .fc-xw-cur-main:hover .fc-xw-current-clue { opacity: .7; } }
 @media (hover: none) { .fc-xw-cur-step:active, .fc-xw-cur-main:active .fc-xw-current-clue { opacity: .7; } }
-@media (max-width: 640px) { .fc-xw-current { font-size: 17px; } }
+@media (max-width: 640px) {
+  .fc-xw-current { font-size: 17px; }
+  /* A grid taller than the space over the keyboard scrolls, so the clue
+     stays pinned over it, on plain ground as a book's rows. */
+  .fc-xw-play .fc-xw-current { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--xw-slide, 0px)); z-index: 47; }
+  .fc-xw-play .fc-xw-current::before {
+    content: ""; position: absolute; z-index: -1; inset: calc(-1 * env(safe-area-inset-top, 0px)) -16px 0;
+    background: var(--page-bg);
+  }
+}
 /* How to play is a ⋯ item opening a small glass note under the toolbar,
    not a standing line over the grid: the clue bar only appears once
    there's a clue to show. */

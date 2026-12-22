@@ -3195,15 +3195,21 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var GRID_MAX = 96, GRID_MIN = 22, ARROW_MIN = 50, LIST_MIN = 300;
   // The sizes go into one constructed sheet, so nothing carries a style=""
   // attribute (CSP); without one the CSS's own 40px squares stand.
-  var gridSheet = null;
-  function sizeSheet(css) {
+  var gridSheet = null, sizeCss = "", slideCss = "";
+  function sizeSheet(css) { sizeCss = css; writeSheet(); }
+  // How far iOS has slid the view over the keyboard (wireGrid's onSlide).
+  function slideLine(px) {
+    var css = px ? " .fc-xw-play { --xw-slide: " + px + "px; }" : "";
+    if (css !== slideCss) { slideCss = css; writeSheet(); }
+  }
+  function writeSheet() {
     if (gridSheet === null) {
       gridSheet = false;
       if ("adoptedStyleSheets" in document && typeof CSSStyleSheet === "function") {
         try { gridSheet = new CSSStyleSheet(); document.adoptedStyleSheets = document.adoptedStyleSheets.concat([gridSheet]); } catch (e) { gridSheet = false; }
       }
     }
-    if (gridSheet) gridSheet.replaceSync(css);
+    if (gridSheet) gridSheet.replaceSync(sizeCss + slideCss);
   }
   function fitGrid(el) {
     var rows = Number(el.dataset.rows), cols = Number(el.dataset.cols), w = el.clientWidth;
@@ -3910,7 +3916,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var head = document.querySelector(".masthead"), bar = document.querySelector(".site-nav");
       if (head && getComputedStyle(head).position === "sticky") top = Math.max(top, head.getBoundingClientRect().bottom + 12);
       if (vv && vv.height > window.innerHeight - 100 && bar && getComputedStyle(bar).position === "fixed") bottom = Math.min(bottom, bar.getBoundingClientRect().top - 8);
-      var upTo = currentEl ? Math.min(currentEl.getBoundingClientRect().top, r.top) : r.top;
+      // A phone's clue line is pinned: it's always in sight, and a square
+      // only has to clear it.
+      var line = currentEl && getComputedStyle(currentEl), pinned = line && line.position === "sticky";
+      if (pinned) top = Math.max(top, (parseFloat(line.top) || 0) + currentEl.offsetHeight + 4);
+      var upTo = currentEl && !pinned ? Math.min(currentEl.getBoundingClientRect().top, r.top) : r.top;
       if (r.bottom - upTo <= bottom - top) upTo = Math.max(upTo, r.bottom - (bottom - top));
       else upTo = r.top;
       var dy = upTo < top ? upTo - top : r.bottom > bottom ? r.bottom - bottom : 0;
@@ -4089,6 +4099,13 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }, 150);
     }
     if (window.visualViewport) window.visualViewport.addEventListener("resize", onViewport);
+    // A puzzle fits its page, so over the keyboard iOS slides the view
+    // rather than scrolling: the pinned clue line follows it down.
+    function onSlide() {
+      if (!gridEl.isConnected) { window.visualViewport.removeEventListener("scroll", onSlide); return; }
+      slideLine(Math.max(0, Math.round(window.visualViewport.offsetTop)));
+    }
+    if (window.visualViewport) { onSlide(); window.visualViewport.addEventListener("scroll", onSlide); }
 
     function typeText(input, text) {
       // An IME or the field itself may already have changed a right square.
@@ -4977,7 +4994,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       nav.say("Check", all ? "✓ Solved"
         : empty === cells ? "Nothing typed yet"
         : wrong.length ? "✕ " + wrong.length + " wrong" + (left ? " · " + left : "")
-        : "✓ All right so far · " + left);
+        : "✓ Right so far · " + left);
       if (all) solved(p.placements.length, gridEl.querySelectorAll(".fc-xw-cell-input").length);
     });
     bindMenu(panel, {

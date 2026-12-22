@@ -2164,7 +2164,9 @@ clue column holds only the clue line and Notes. Where the squares are under
 50px (a phone) each clue square shows its arrow alone and the clues are
 listed under the grid, rows led by the group's arrow, no numbers. Moving
 square to square focuses without the browser's scroll; the page moves only
-to bring a hidden square (and its clue line) back into view.
+to bring a hidden square (and its clue line) back into view. On a phone the
+clue line pins to the top of the screen on plain ground, so a tall grid
+scrolled over the keyboard never takes the clue away.
 
 A **word search**'s list is the English alone; with setup's **Write the
 Japanese first** switch on (off by default, a switch row under the value
