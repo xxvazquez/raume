@@ -80,7 +80,7 @@ One search field for every section takes Japanese, kana, romaji or English;
   sentences, with the match highlighted.
 - A table's full name lists its words. **n5** … **n1** keeps to a JLPT level
   (**n4 eat** searches within N4); **n0** finds words on no JLPT list.
-- The empty field offers my last eight searches; **Tables** jumps to a table.
+- **Tables** jumps to a table.
 - Every view has its own URL (`#kanji`, `#table-15`, `#practice/games`), so it
   can be bookmarked and a reload lands back on it.
 
@@ -145,15 +145,15 @@ place.
 Each theme is a grid of tiles, with the kanji, its readings and first meaning.
 The themes sit under N5 Kanji, then N4 Kanji, each folding like Vocabulary's.
 
-- Options › **JLPT level** keeps to one level; a theme's **Study** studies its
-  kanji, and the Dashboard's tables pop-up can keep a day to one level.
+- Options › **JLPT level** keeps to one level, as the Dashboard's tables pop-up
+  can for a day's study.
 - Tap a tile for its sheet: readings with audio, stroke count, radical, an
   example and more words with it. **‹ ›** or a swipe steps through the table.
 - The sheet draws the stroke order; **Write it** is a pad to practise on. A
   wrong stroke counts a miss, and three misses show a hint.
 - **Mark as known** turns a tile teal; Stats counts them.
-- **⋯** › **Study** adds each kanji to Practice: its meaning, and, once
-  switched on, its readings and writing it.
+- A theme's **⋯** › **Study** adds each kanji to Practice: its meaning, and,
+  once switched on, its readings and writing it.
 
 ### Options
 
@@ -343,6 +343,8 @@ to seven cards, named for what I see and what I answer:
   only words with their own recording get one. A session fetches its
   recordings as it starts, so they still play if the signal goes.
 
+What a session asks, and when:
+
 - A session mixes everything due today with the day's new cards, never the same
   word twice in a row.
 - New cards come from the class lessons picked on the Dashboard first, in
@@ -361,8 +363,6 @@ to seven cards, named for what I see and what I answer:
 - **After a break**, cards two or more days late come in shuffled rounds of 100,
   starting with the 100 I'm least likely to remember; **Keep going** deals the
   next round. New words wait until nothing is that late.
-- 100 is a first fixed size, not a best one: an ordinary day is about 70
-  reviews. If ordinary days grow well past that, it gets looked at again.
 - A day runs from 4am to 4am, so a session past midnight still counts as that
   evening's: for held words, new cards, what's due and the streak.
 - **Study** and **Missed today** follow the same rules for just those words,
