@@ -1338,6 +1338,18 @@ async function main() {
       own.document.dispatchEvent(new own.Event("visibilitychange"));
       return playing && ended && again && !a.hasAttribute("src") && a.loads === 2 && made.length === 1;
     })());
+
+    console.log("What's in sight over the keyboard");
+    const view = (scrollY, pageTop, offsetTop, height) => {
+      Object.defineProperty(own, "scrollY", { configurable: true, value: scrollY });
+      own.visualViewport = { pageTop, offsetTop, height };
+      const s = sh.inSight();
+      return s.top + "-" + s.bottom;
+    };
+    check("iOS's slide over the keyboard counts once: already in scrollY it adds nothing, outside it it moves both edges",
+      view(300, 300, 300, 400) === "0-400" && view(100, 300, 200, 400) === "200-600");
+    own.visualViewport = undefined;
+    check("...and with no visual viewport it's the whole window", sh.inSight().top === 0 && sh.inSight().bottom === own.innerHeight);
     own.close();
   }
 
