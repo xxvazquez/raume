@@ -1313,6 +1313,32 @@ async function main() {
         window.SpeechSynthesisUtterance = originalUtterance;
       }
     })());
+    // A page of its own: the main one has no fetch, so no recordings' list.
+    const own = new JSDOM("<!DOCTYPE html><body>", { url: "http://raume.test/", runScripts: "outside-only", pretendToBeVisual: true }).window;
+    const clips = fs.readFileSync(path.resolve("audio/manifest.json"), "utf8"), made = [];
+    own.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(clips)) });
+    own.Audio = function () {
+      const a = own.document.createElement("audio");
+      a.loads = 0;
+      a.play = () => Promise.resolve(); a.pause = () => {}; a.load = () => { a.loads++; };
+      made.push(a);
+      return a;
+    };
+    own.eval(fs.readFileSync(path.resolve("js/shared.js"), "utf8"));
+    const sh = own.RaumeStudy.shared;
+    await sh.speech.audioReady();
+    check("a word's recording lets its file go once it ends or raume goes to the background, on the one element iOS unlocked", (() => {
+      sh.speech.speak("みず");
+      const a = made[0], playing = !!a && /^audio\/.+\.mp3$/.test(a.getAttribute("src"));
+      a.dispatchEvent(new own.Event("ended"));
+      const ended = !a.hasAttribute("src") && a.loads === 1;
+      sh.speech.speak("みず");
+      const again = a.hasAttribute("src");
+      Object.defineProperty(own.document, "hidden", { configurable: true, value: true });
+      own.document.dispatchEvent(new own.Event("visibilitychange"));
+      return playing && ended && again && !a.hasAttribute("src") && a.loads === 2 && made.length === 1;
+    })());
+    own.close();
   }
 
   console.log("Kana -> romaji reading layer (hiragana + katakana)");
@@ -3999,9 +4025,44 @@ async function main() {
     check("a book's own expression is one word, particle and all, its own counter is explained, and its own word links in kana too (めがみ for 女神)", drained === "水を切ります,紙,切ります,紙,束,めがみ" && drainOwn === "水を切ります,束,めがみ", drained + " | " + drainOwn);
     check("Listen shows for a book with a recording, and each timed sentence has its own speaker", !host.querySelector("#bookListen").hidden
       && host.querySelectorAll(".bk-say").length === 2 && /media-src 'self' blob:/.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content));
-    host.remove();
-    window.location.hash = "#notes";
-    await new Promise(r => setTimeout(r, 0));
+    check("a paused or finished recording is let go, and Listen goes on from its place", await (async () => {
+      const real = { Audio: window.Audio, make: window.URL.createObjectURL, drop: window.URL.revokeObjectURL }, made = [];
+      window.URL.createObjectURL = () => "blob:book";
+      window.URL.revokeObjectURL = () => {};
+      window.Audio = function (src) {
+        const a = document.createElement("audio");
+        let paused = true;
+        a.setAttribute("src", src);
+        a.loads = 0;
+        Object.defineProperties(a, { paused: { get: () => paused }, readyState: { value: 1 }, currentTime: { value: 0, writable: true } });
+        a.play = () => { paused = false; a.dispatchEvent(new window.Event("play")); return Promise.resolve(); };
+        a.pause = () => { if (!paused) { paused = true; a.dispatchEvent(new window.Event("pause")); } };
+        a.load = () => { a.loads++; };
+        made.push(a);
+        return a;
+      };
+      const gone = a => !a.hasAttribute("src") && a.loads === 1;
+      try {
+        H.showBookHtml(title, '<article class="bk"><section class="bk-page">' + line("1.00-2.50", "犬(いぬ)です。", "It's a dog.") + line("3-4", "山(やま)です。", "It's a mountain.") + '</section></article><audio src="data:audio/mp4;base64,AAAA"></audio>', host);
+        const listen = host.querySelector("#bookListen");
+        listen.click();
+        const started = made.length === 1 && Math.abs(made[0].currentTime - 0.7) < 0.001 && listen.textContent === "Pause";
+        made[0].currentTime = 2;
+        listen.click();
+        const paused = gone(made[0]) && listen.textContent === "Listen";
+        listen.click();
+        const resumed = made.length === 2 && made[1].currentTime === 2 && listen.textContent === "Pause";
+        made[1].currentTime = 4.5;   // past the last sentence
+        made[1].dispatchEvent(new window.Event("timeupdate"));
+        return started && paused && resumed && gone(made[1]) && listen.textContent === "Listen";
+      } finally {
+        // Leaving the page closes the book, its recording's address too.
+        host.remove();
+        window.location.hash = "#notes";
+        await new Promise(r => setTimeout(r, 0));
+        window.Audio = real.Audio; window.URL.createObjectURL = real.make; window.URL.revokeObjectURL = real.drop;
+      }
+    })());
   })();
 
   console.log("Library › Links (the sites I learn from)");
