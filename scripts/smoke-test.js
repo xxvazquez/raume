@@ -8266,16 +8266,18 @@ async function main() {
     return typed && waiting && moved && hinted;
   })());
   check("a word's last n, still waiting in its square, is ん once Check is pressed, and never marked wrong", (() => {
-    // A word ending on ん whose last square no other word crosses.
-    const cellsOf = p => [...p.answer].map((_, i) => p.dir === "down" ? (p.row + i) + "," + p.col : p.row + "," + (p.col + i));
-    let pl = null;
-    for (let tries = 0; !pl && tries < 40; tries++) {
-      xwPick("script", "romaji"); xwPick("script", "hiragana");
-      const pls = xw.state.puzzle.placements;
-      pl = pls.find(p => /ん$/.test(p.answer) && !pls.some(q => q !== p && cellsOf(q).includes(cellsOf(p).pop())));
-    }
-    if (!pl) { console.log("    (no word ending in ん dealt)"); return false; }
-    const [r, c] = cellsOf(pl).pop().split(",");
+    // A set grid, so the word is always there, no other crossing its last square.
+    xwPick("script", "hiragana");
+    const grid = {}, numbers = {};
+    const placements = [["しんぶん", 0, 0, "across", 1], ["しまうま", 0, 0, "down", 1], ["ぶたにく", 0, 2, "down", 2],
+      ["くつした", 3, 2, "across", 3], ["たまご", 3, 5, "down", 4], ["ごみ", 5, 5, "across", 5]].map(([answer, row, col, dir, number], i) => {
+      [...answer].forEach((ch, n) => { grid[dir === "down" ? (row + n) + "," + col : row + "," + (col + n)] = ch; });
+      numbers[row + "," + col] = number;
+      return { id: "set" + i, clue: "word " + i, answer, row, col, dir, number };
+    });
+    xw.state.puzzle = { placements, rows: 6, cols: 7, grid, clueCells: {}, numbers };
+    window.RaumeStudy.flashcards.crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
+    const r = 0, c = 3;
     const last = document.querySelector('#fcPanelCrosswords .fc-xw-cell-input[data-r="' + r + '"][data-c="' + c + '"]');
     last.focus();
     last.dispatchEvent(new window.KeyboardEvent("keydown", { key: "n", bubbles: true, cancelable: true }));
