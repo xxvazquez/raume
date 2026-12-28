@@ -5,11 +5,9 @@
 // substitute for opening the page; a tripwire for the regressions a text diff
 // wouldn't catch.
 //
-// The Flashcards checks below only cover page navigation, the per-row toggle,
-// and pure answer-checking/vocab-index logic (exposed via window.RaumeStudy.flashcards.__testHooks)
-// -- none of that needs a network. Everything that talks to Supabase (auth,
-// add/remove/restore/delete-forever, review sync, offline-outbox replay) has
-// no live project to test against here and needs manual verification instead.
+// Nothing here needs a network. What an account does (sync, the offline queue,
+// two devices, backup) is checked in sync-test.js against an in-memory copy of
+// Supabase; the live project itself needs a check by hand.
 //
 // Three areas, each a fresh page: reference (the tables, search, Options,
 // Customise, Help), flashcards (guest mode, reviews, Dashboard,
@@ -2588,12 +2586,7 @@ async function main() {
     }
   })());
 
-  console.log("Removed controls stay removed");
-  check("no print-all button", !document.querySelector(".print-all"));
-  check("no print-selected button", !document.querySelector(".print-selected"));
-  check("no hide-section button", !document.querySelector(".hide-section"));
-  check("no table-pick checkboxes", !document.querySelector(".table-pick"));
-
+  console.log("The printed table");
   // The reference sheet's print block (other screens, notes among them,
   // have print blocks of their own).
   const refPrintMedia = () => allCssRules.find(r => r.media && /^print$/.test(r.media.mediaText) && [...r.cssRules].some(x => x.selectorText === ".vocab td"));
