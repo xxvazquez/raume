@@ -5347,6 +5347,24 @@ async function main() {
         && n("Puzzles") >= 1 && n("Quiz") === 0 && c.querySelectorAll("svg.fc-bar[role=img]").length === 5
         && /Not played in 30 days: .*Word search/.test(c.textContent) && !/Not played[^.]*Crossword/.test(c.textContent);
     }));
+    check("a removed game's marker, or a reset's, is no day practised and no game played, where a finished game is one", (() => {
+      const pr = window.RaumeStudy.flashcards.puzzleRuns, realAll = pr.all;
+      // Two past days: one with nothing on it, one a Quiz round was played.
+      const [at, quizAt] = [9, 10].map(n => new Date(Date.now() - n * 86400000).toISOString());
+      const quiz = { id: "m0", at: quizAt, mode: "quiz", n: 5, ms: 1000 };
+      const seen = extra => {
+        pr.all = () => realAll().concat([quiz], extra);
+        fcStats();
+        const p = document.getElementById("fcPanelOverview"), c = p.querySelector(".fc-practice-card");
+        return { days: +/(\d+) of the last 30 days practised/.exec(p.textContent)[1], card: c ? c.textContent : "" };
+      };
+      try {
+        const none = seen([]);
+        const marked = seen([at, quizAt].flatMap((day, i) => [{ id: "r" + i, at: day, mode: "removed", n: 0, ms: 0, removes: "gone" }, { id: "s" + i, at: day, mode: "crossword", n: 0, ms: 0, reset: true }]));
+        const played = seen([{ id: "m3", at, mode: "crossword", n: 5, ms: 1000 }]);
+        return marked.days === none.days && marked.card === none.card && played.days === none.days + 1;
+      } finally { pr.all = realAll; fcStats(); }
+    })());
     check("the Stats row pushes the Stats screen, its ‹ reading Practice", window.RaumeStudy.flashcards.getActiveTab() === "overview"
       && document.querySelector("#flashcardsPage .fc-titlebar-pushed h1").textContent === "Stats" && /Practice/.test(document.getElementById("fcBack").textContent)
       && document.querySelectorAll("#fcPanelOverview [style]").length === 0);
@@ -9618,14 +9636,17 @@ async function main() {
   window.RaumeStudy.flashcards.store.saveCache();
   window.RaumeStudy.flashcards.render();
 
-  check("one streak: a finished game is a study day, one ended early isn't (last: the two runs stay)", (() => {
+  check("one streak: a finished game is a study day, one ended early or removed isn't (last: the two runs stay)", (() => {
     const F = window.RaumeStudy.flashcards, set = F.store.getCache().settings;
     const saved = { c: set.current_streak, l: set.longest_streak, d: set.last_study_date };
     set.last_study_date = null; set.current_streak = 0;
     F.puzzleRuns.record({ mode: "match", n: 4, ms: 9000, ended: true });
     const afterEnded = set.last_study_date;
+    F.puzzleRuns.record({ mode: "match", n: 4, ms: 9000, ended: true });
+    const last = F.puzzleRuns.all().filter(r => r.mode === "match" && r.ended).pop();
+    const removed = F.puzzleRuns.remove([last.id]) === 1 && set.last_study_date === null;
     F.puzzleRuns.record({ mode: "match", n: 4, ms: 9000 });
-    const ok = afterEnded === null && set.last_study_date === F.store.localDateStr(new Date()) && set.current_streak === 1;
+    const ok = afterEnded === null && removed && set.last_study_date === F.store.localDateStr(new Date()) && set.current_streak === 1;
     set.current_streak = saved.c; set.longest_streak = saved.l; set.last_study_date = saved.d;
     return ok;
   })());
