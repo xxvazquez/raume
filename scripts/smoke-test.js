@@ -9661,6 +9661,7 @@ async function main() {
       [["touchstart", 100], ["touchmove", 100 + dy / 2], ["touchmove", 100 + dy], ["touchend", 100 + dy]].forEach(([type, y]) => {
         const e = new window.Event(type, { bubbles: true, cancelable: true });
         e.touches = type === "touchend" ? [] : [{ clientX: 50, clientY: y }];
+        e.changedTouches = [{ clientX: 50, clientY: y }];
         el.dispatchEvent(e);
       });
       await new Promise(r => setTimeout(r, 320));
@@ -9681,8 +9682,18 @@ async function main() {
     await swipe(ask, 400);
     const asks = ask.isConnected;
     document.querySelector(".ios-confirm-scrim").click();
+    document.querySelector("#vocabulary .vocab-kanji tr.kanji-tile").click();
+    const kanji = document.getElementById("kanjiSheet");
+    Object.defineProperty(kanji, "offsetHeight", { value: 300, configurable: true });
+    Object.defineProperty(kanji, "scrollTop", { value: 40, configurable: true });
+    await swipe(kanji.querySelector(".ks-card"), 200);
+    const reads = !kanji.hidden;
+    await swipe(kanji.querySelector(".ks-top"), 200);
+    const pinned = kanji.hidden;
+    delete kanji.offsetHeight; delete kanji.scrollTop;
     window.matchMedia = was;
     check("a swipe down closes a phone's bottom sheet, but never while its list is scrolled, and never a confirmation", up && scrolled && closed && asks, [up, scrolled, closed, asks].join());
+    check("a scrolled kanji's sheet scrolls under a swipe on its words, and closes from its pinned top row", reads && pinned, [reads, pinned].join());
   })();
   check("Words you've added rows swipe like Mail: vertical scrolling stays the browser's, and each swipe is a row's own button", (() => {
     const pan = allCssRules.find(r => r.selectorText === "#customizePage .cv-owned-row");
