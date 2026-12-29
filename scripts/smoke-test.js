@@ -8237,23 +8237,25 @@ async function main() {
     xwPick("script", "romaji");
     return k && h;
   })());
+  // A set hiragana grid, so the words a check types are always there.
+  const xwSetGrid = () => {
+    const grid = {}, numbers = {};
+    const placements = [["しんぶん", 0, 0, "across", 1], ["しまうま", 0, 0, "down", 1], ["ぶたにく", 0, 2, "down", 2],
+      ["くつした", 3, 2, "across", 3], ["たまご", 3, 5, "down", 4], ["いぬ", 5, 0, "across", 5], ["ごみ", 5, 5, "across", 6]].map(([answer, row, col, dir, number], i) => {
+      [...answer].forEach((ch, n) => { grid[dir === "down" ? (row + n) + "," + col : row + "," + (col + n)] = ch; });
+      numbers[row + "," + col] = number;
+      return { id: "set" + i, clue: "word " + i, answer, row, col, dir, number };
+    });
+    xw.state.puzzle = { placements, rows: 6, cols: 7, grid, clueCells: {}, numbers };
+    window.RaumeStudy.flashcards.crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
+  };
   check("a kana grid takes romaji from a keyboard: \"ka\" fills か and turns green, the next square takes focus; arrows move", (() => {
     xwPick("script", "hiragana");
     const kr = window.RaumeStudy.kanaRomaji;
-    // A word whose first square no word in the other direction crosses: on a
-    // crossing square typing follows the grid's current direction, and an
-    // arrow across it first turns that direction. A puzzle without one is
-    // drawn again.
-    const crossed = (pls, p) => pls.some(q => q.dir !== p.dir && (q.dir === "down"
-      ? q.col === p.col && p.row >= q.row && p.row < q.row + q.answer.length
-      : q.row === p.row && p.col >= q.col && p.col < q.col + q.answer.length));
-    let pl = null;
-    for (let tries = 0; !pl && tries < 10; tries++) {
-      if (tries) { xwPick("script", "romaji"); xwPick("script", "hiragana"); }
-      const pls = xw.state.puzzle.placements;
-      pl = pls.find(p => /^[あ-ゔ][あ-ゔ]/.test(p.answer) && !/^[ぁぃぅぇぉゃゅょっゎん]/.test(p.answer.slice(1)) && !crossed(pls, p));
-    }
-    if (!pl) return false;
+    // いぬ: no other word crosses its first square, where typing would follow
+    // the grid's current direction and an arrow across it would turn that.
+    xwSetGrid();
+    const pl = xw.state.puzzle.placements.find(p => p.answer === "いぬ");
     const at = (r, c) => document.querySelector('#fcPanelCrosswords .fc-xw-cell-input[data-r="' + r + '"][data-c="' + c + '"]');
     const first = at(pl.row, pl.col);
     first.focus();
@@ -8276,27 +8278,26 @@ async function main() {
     xwPick("script", "romaji");
     return typed && waiting && moved && hinted;
   })());
-  check("a word's last n, still waiting in its square, is ん once Check is pressed, and never marked wrong", (() => {
-    // A set grid, so the word is always there, no other crossing its last square.
+  check("a word's last n, still waiting in its square, is ん once Check is pressed or the keyboard is put away, and never marked wrong", await (async () => {
     xwPick("script", "hiragana");
-    const grid = {}, numbers = {};
-    const placements = [["しんぶん", 0, 0, "across", 1], ["しまうま", 0, 0, "down", 1], ["ぶたにく", 0, 2, "down", 2],
-      ["くつした", 3, 2, "across", 3], ["たまご", 3, 5, "down", 4], ["ごみ", 5, 5, "across", 5]].map(([answer, row, col, dir, number], i) => {
-      [...answer].forEach((ch, n) => { grid[dir === "down" ? (row + n) + "," + col : row + "," + (col + n)] = ch; });
-      numbers[row + "," + col] = number;
-      return { id: "set" + i, clue: "word " + i, answer, row, col, dir, number };
-    });
-    xw.state.puzzle = { placements, rows: 6, cols: 7, grid, clueCells: {}, numbers };
-    window.RaumeStudy.flashcards.crosswords.renderCrosswords(document.getElementById("fcPanelCrosswords"));
-    const r = 0, c = 3;
-    const last = document.querySelector('#fcPanelCrosswords .fc-xw-cell-input[data-r="' + r + '"][data-c="' + c + '"]');
-    last.focus();
-    last.dispatchEvent(new window.KeyboardEvent("keydown", { key: "n", bubbles: true, cancelable: true }));
-    const waiting = last.value === "n";
+    xwSetGrid();
+    const last = () => document.querySelector('#fcPanelCrosswords .fc-xw-cell-input[data-r="0"][data-c="3"]');
+    const typeN = () => {
+      last().focus();
+      last().dispatchEvent(new window.KeyboardEvent("keydown", { key: "n", bubbles: true, cancelable: true }));
+      return last().value === "n";
+    };
+    const right = () => last().value === "ん" && !last().closest(".fc-xw-cell").classList.contains("fc-xw-cell-wrong");
+    const waiting = typeN();
     document.getElementById("fcXwCheck").click();
-    const right = last.value === "ん" && !last.closest(".fc-xw-cell").classList.contains("fc-xw-cell-wrong");
+    const checked = right();
+    xwSetGrid();
+    const again = typeN();
+    last().blur();
+    await flush();
+    const left = right();
     xwPick("script", "romaji");
-    return waiting && right;
+    return waiting && checked && again && left;
   })());
   check("a word search hides every answer in a square of letters, filled only with the answers' own letters, in all directions", (() => {
     const pool = xw.tableWordPool([xwOtherTable.id]).filter(w => w.romaji && w.romaji.length >= 3).map(w => ({ id: w.id, clue: w.clue, answer: w.romaji }));
