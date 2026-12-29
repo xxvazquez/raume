@@ -132,11 +132,11 @@ function indexedDBFor(dev) {
   return { open };
 }
 
-async function openWindow(dev, acc, uid, atLaunch) {
+async function openWindow(dev, acc, uid, atLaunch, origin = ORIGIN) {
   let auth = null, self = null;
   const client = () => ({ from: t => acc.from(t), auth: { getSession: () => new Promise(() => {}), onAuthStateChange(fn) { auth = fn; }, signOut() {} } });
   const dom = new JSDOM(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), {
-    url: ORIGIN + "index.html", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: new VirtualConsole(),
+    url: origin + "index.html", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: new VirtualConsole(),
     resources: { interceptors: [requestInterceptor(req => {
       const f = path.join(ROOT, decodeURIComponent(new URL(req.url).pathname));
       if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return new Response("", { status: 404 });
@@ -1099,6 +1099,21 @@ const byId = (list, id) => list.find(x => x.id === id);
     U.flush();
     check("signed out, nothing is counted", JSON.stringify(local()) === kept);
     wu.close();
+
+    const counted = await Promise.all(["http://127.0.0.1:4173/", "http://localhost:4173/"].map(async origin => {
+      const acc = makeAccount(), dev = makeDevice();
+      acc.db.flashcard_settings = [{ user_id: "u" }];
+      const w = await openWindow(dev, acc, "u", true, origin), use = w.RaumeStudy.flashcards.useCounts;
+      w.signIn("u");
+      await wait(50);
+      w.document.querySelector("#optionsBtn").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+      use.flush();
+      await use.send();
+      const there = (acc.db.stat_records || []).some(r => r.kind === "use"), here = dev.text.has("raume-use");
+      w.close();
+      return there || here;
+    }));
+    check("on this Mac's own server nothing is counted, on the device or in the account", counted.join() === "false,false");
   }
 
   console.log(failures ? "\n" + failures + " failed." : "\nAll sync checks passed.");
