@@ -6158,6 +6158,22 @@ async function main() {
       && btns.map(b => b.textContent).join("|") === "Keep going" && btns[0].classList.contains("fc-btn-primary")
       && document.querySelectorAll(".fc-session-done [style]").length === 0;
   })());
+  check("with no cards left the wrap-up offers Play a game, until a game is finished today: one ended early, a removed game's marker or a reset's isn't one", (() => {
+    const F = window.RaumeStudy.flashcards, pr = F.puzzleRuns, realAll = pr.all, sess = F.dashboard.getSession(), seen = sess.seen;
+    const at = new Date().toISOString();
+    const offers = runs => {
+      pr.all = () => runs;
+      F.render();
+      return [...document.querySelectorAll(".fc-session-done .fc-cta-row .fc-btn")].map(b => b.textContent).join("|");
+    };
+    sess.seen = Object.fromEntries(Object.keys(F.store.getCache().cards).map(id => [id, true]));
+    try {
+      return offers([]) === "Play a game"
+        && [{ mode: "removed", removes: "gone" }, { mode: "match", reset: true }, { mode: "match", n: 4, ended: true }]
+          .every((r, i) => offers([Object.assign({ id: "p" + i, at, n: 0, ms: 0 }, r)]) === "Play a game")
+        && offers([{ id: "p9", at, mode: "match", n: 4, ms: 9000 }]) === "";
+    } finally { pr.all = realAll; sess.seen = seen; F.render(); }
+  })());
   document.getElementById("fcBackToDashboard").click();
   check("Done leaves the session for the dashboard", !document.querySelector(".fc-session-done") && !!document.querySelector("#fcPanelDashboard .fc-home"));
   await flush(); // the dashboard's async insight + weekly-activity loads
