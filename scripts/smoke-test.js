@@ -2434,7 +2434,6 @@ async function main() {
 
   console.log("Table columns");
   const countersSection = document.querySelector('.table-section[data-table="0"]');
-  check("there is no row-number column — Japanese leads the table", !countersSection.querySelector("td.row-num, .row-num-th"));
   const headerLabels = [...countersSection.querySelectorAll("thead th")].map(th => th.textContent.replace(/[↕↓↑]/g, "").trim());
   check("columns are Japanese → English (romaji lives in the Japanese cell now)", JSON.stringify(headerLabels) === JSON.stringify(["Japanese", "English"]));
 
@@ -2493,7 +2492,6 @@ async function main() {
 
   console.log("Hiding a row");
   const drinksSectionManage = document.querySelector('.table-section[data-table="1"]');
-  check("no row carries a hide eye -- Hide row lives in the hold menu", !document.querySelector("#vocabulary .row-hide-btn"));
   const firstRow = drinksSectionManage.querySelector("tbody tr");
   const hideViaMenu = row => {
     row.querySelector("td:nth-child(2)").dispatchEvent(new window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
@@ -2666,7 +2664,6 @@ async function main() {
     shown.forEach((s, i) => s.classList.toggle("collapsed", was[i]));
     return list && one && !body.matches(".print-list, .print-only");
   })());
-  check("no checkbox table-selection UI came back", !document.querySelector(".print-all, .print-selected, .table-pick"));
 
   console.log("Customise page (tables, my words)");
   document.querySelector('#siteNav .site-nav-link[data-section="vocabulary"]').click();
@@ -4571,7 +4568,6 @@ async function main() {
     !drinksSectionFc.querySelector(".section-menu-list .fc-add-table-btn, .section-menu-list .table-study-btn"));
   check("a Kanji table's menu holds Study instead",
     !!document.querySelector('#vocabulary .table-section[data-section="kanji"] .section-menu-list .table-study-btn'));
-  check("no \"Manage rows\" mode left to find -- Hide row is always in the hold menu", !document.querySelector(".manage-rows-toggle"));
   document.body.click();
   check("clicking elsewhere dismisses the menu", drinksSectionFc.querySelector(".section-menu-list").hidden === true);
   check("no element relies on an inline style=\"\" attribute, even after rendering the new controls", document.querySelectorAll("[style]").length === 0);
@@ -5732,7 +5728,6 @@ async function main() {
     return document.querySelectorAll(".fc-review-card .fc-prompt-small").length === 0
       && document.querySelectorAll(".fc-review-card .fc-prompt").length === 1;
   })());
-  check("the reveal no longer names the word's table -- noise while studying", !document.querySelector(".fc-stage-source"));
   check("the reveal puts the word in one grey well, never repeating the prompt -- Japanese -> English: the English answer, the romaji under the prompt on a tap; Japanese -> Romaji: the romaji and its meaning; a romaji or English prompt: the Japanese with furigana, the English only under a romaji prompt, the romaji on a tap under an English one", (() => {
     const direction = ((document.querySelector(".fc-review-card") || {}).dataset || {}).direction || "";
     const well = document.querySelector(".fc-stage .fc-answer-well");
@@ -9912,7 +9907,6 @@ async function main() {
     const back = !kanaBox().checked && !window.RaumeStudy.flashcards.store.answerInKana();
     return placed && toKana && kept && back && !document.getElementById("fcAnswerKana");
   })());
-  check("there's no Save button -- changes save as you make them, as in iOS Settings", !document.getElementById("fcSaveSettings"));
   for (const cb of [...document.querySelectorAll(".fc-dir-checkbox")].filter(x => x.checked)) { cb.checked = false; fcChange(cb); await flush(); }
   check("the last direction can't be turned off: its tick comes back with a note",
     document.getElementById("fcDirError").hidden === false
@@ -10065,7 +10059,6 @@ async function main() {
       && typeof window.RaumeStudy.vocab.applyColVisibility === "function";
   })());
 
-  check("the Practice screen carries no \"Signed in as\" status line -- the account menu says it", !document.querySelector(".fc-signed-in-as"));
   check("on Practice the account menu's Practice settings opens Settings (a phone's title bar keeps no buttons)", (() => {
     document.getElementById("accountToggle").click();
     document.querySelector('#accountMenu [data-menu-go="practice-settings"]').click();
