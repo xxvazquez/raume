@@ -99,6 +99,39 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   function onAuthChange(fn) { authListeners.push(fn); }
   function notifyAuthChange() { authListeners.forEach(function (fn) { fn(authState); }); }
 
+  // What the account keeps here under plain keys, shared with guest mode.
+  // Signing out clears each group the account is known to hold. One that it
+  // may not have in full stays exactly where it is and goes up at the next
+  // sign-in, and so does what only this device has: Journal drafts, a paused
+  // game, the import's list of differences.
+  function deviceGroups() {
+    return {
+      prefs: SYNCED_PREFS.concat([PREFS_META_KEY]), tables: ["raume-table-custom"], edits: ["raume-word-edits"],
+      stats: ["raume-kanji-known", "raume-puzzle-runs", "raume-quiz-answers"], words: ["raume-custom-vocab-cache-v1"],
+      days: ["raume-review-days"]
+    };
+  }
+  function syncedGroups() {
+    var out = ["days"], user = currentUser();
+    if (!notePrefChanges().dirty) out.push("prefs");
+    if (!myCvOutbox().length) out.push("words");
+    // Only once the account has been read: until then a guest's names, edits
+    // and games from before this sign-in may not have gone up.
+    if (!statSeen || statUser !== user.id) return out;
+    if (!tcDirty()) out.push("tables");
+    if (!weDirty()) out.push("edits");
+    if (!statsAhead(statSeen, statRows(localStats())).length) out.push("stats");
+    return out;
+  }
+  // Then raume starts afresh, so nothing of the account's stays in memory
+  // either -- once the notes have left the device too (notes.js).
+  function clearDevice(held) {
+    var groups = deviceGroups(), notes = window.RaumeStudy.notes;
+    held.forEach(function (g) { groups[g].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); });
+    withTimeout(Promise.resolve(notes && notes.whenCleared()), "clearing the notes", 3000)
+      .catch(function () {}).then(function () { window.location.reload(); });
+  }
+
   function initAuth() {
     var client = getClient();
     if (!client) { authState.ready = true; notifyAuthChange(); return; }
@@ -111,22 +144,30 @@ window.RaumeStudy.flashcards.dataOps = (function () {
     });
     client.auth.onAuthStateChange(function (event, session) {
       var prevUserId = authState.session ? authState.session.user.id : null;
+      var signedOut = !!prevUserId && !session, held = signedOut ? syncedGroups() : [];
       authState.session = session;
       store.setSession(session);
       if (event === "PASSWORD_RECOVERY") authState.passwordRecovery = true;
       var newUserId = session ? session.user.id : null;
-      if (newUserId !== prevUserId) { resetCacheForUser(newUserId); resetKanaCacheForUser(newUserId); }
+      if (newUserId !== prevUserId) { resetCacheForUser(newUserId, signedOut && held.indexOf("stats") === -1); resetKanaCacheForUser(newUserId); }
       // Signed back in after a lost login: whatever queued meanwhile goes now.
       var recovered = authState.sessionLost && !!session;
       if (session || newUserId !== prevUserId) authState.sessionLost = false;
       notifyAuthChange();
       if (recovered) setTimeout(syncNow, 0);
+      if (signedOut) clearDevice(held);
     });
   }
   function currentUser() { return authState.session ? authState.session.user : null; }
   function signUp(email, password) { return getClient().auth.signUp({ email: email, password: password }); }
   function signIn(email, password) { return getClient().auth.signInWithPassword({ email: email, password: password }); }
-  function signOut() { authState.passwordRecovery = false; return getClient().auth.signOut(); }
+  // Offline the account can't be told, and supabase-js then keeps the login:
+  // sign out of this device alone.
+  function signOut() {
+    authState.passwordRecovery = false;
+    var auth = getClient().auth;
+    return Promise.resolve(auth.signOut()).then(function (res) { return res && res.error ? auth.signOut({ scope: "local" }) : res; });
+  }
   // The redirect target is wherever the user is standing right now (this is a
   // hash-routed static site, not a server with its own reset-password path) --
   // Supabase appends its own recovery token to it as a URL fragment, which
@@ -1518,6 +1559,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   }
   var wePushChain = Promise.resolve(), wePushWaiting = false;
   function saveWordEditsRemoteQueued() {
+    if (!weDirty()) setWeDirty(true);
     if (wePushWaiting) return wePushChain;
     wePushWaiting = true;
     wePushChain = wePushChain.then(async function () {
@@ -1526,7 +1568,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       try {
         if (!getClient() || !currentUser()) throw new Error("not signed in");
         await withTimeout(saveFsrsSettingsRemote({ word_edits: we ? we.getAll() : {} }), "word edit sync");
-        setWeDirty(false);
+        if (!wePushWaiting) setWeDirty(false); // else changed again meanwhile
       } catch (e) {
         console.warn("Flashcards: could not sync a word edit, will retry", e);
         setWeDirty(true);

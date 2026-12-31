@@ -13,7 +13,7 @@ const ORIGIN = "http://raume.test/";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let failures = 0;
-function check(label, ok) { if (ok) console.log("  ok  " + label); else { failures++; console.error("  FAIL " + label); } }
+function check(label, ok, got) { if (ok) console.log("  ok  " + label); else { failures++; console.error("  FAIL " + label + (got ? ": " + got : "")); } }
 
 // The account: the tables' keys, unique rules and the Journal's own clock.
 const UNIQUE = {
@@ -987,6 +987,55 @@ const byId = (list, id) => list.find(x => x.id === id);
     check("yet once a device reads the marker the game is gone there, and a new device never shows it",
       ids(wB2) === "kept" && ids(wC) === "kept" && runsOf(wC).all().some(r => r.removes === "gone"));
     check("the kept game is untouched", JSON.stringify(runsOf(wC).all().find(r => r.id === "kept")) === JSON.stringify(game("kept", 250000)));
+  }
+
+  console.log("Signing out");
+  {
+    const accS = makeAccount(), devS = makeDevice(), U = [{ user_id: "u", prefs: {}, table_custom: {}, word_edits: {} }];
+    accS.db.flashcard_settings = U;
+    const has = k => devS.text.has(k), again = async () => { devS.windows.length = 0; const w = await openWindow(devS, accS, "u"); await w.RaumeStudy.flashcards.dataOps.fetchAllFromServer(); await wait(100); return w; };
+    const change = (w, n) => {
+      const R = w.RaumeStudy, F = R.flashcards;
+      F.puzzleRuns.record({ mode: "match", n: 6, ms: 9000 + n }); F.quiz.record("v0010", "jp-en", true);
+      R.knownKanji.applyRemote({ ["v000" + n]: { on: true, t: n } }); R.tableCustom.setName(String(n), "Name " + n);
+      R.wordEdits.save("v001" + n, { jp: [{ text: "ことば" }], romaji: "kotoba", english: "changed " + n });
+      w.localStorage.setItem("raume-links", JSON.stringify([{ url: "https://example.com/" + n }]));
+    };
+    const MINE = ["raume-puzzle-runs", "raume-quiz-answers", "raume-table-custom", "raume-word-edits", "raume-links", "raume-prefs-meta", "raume-custom-vocab-cache-v1"];
+
+    let s = await again();
+    change(s, 1); s.localStorage.setItem("raume-journal-drafts", '{"x":"draft"}'); s.localStorage.setItem("raume-custom-vocab-cache-v1", '{"tables":[],"rows":[]}');
+    await s.RaumeStudy.flashcards.dataOps.fetchAllFromServer(); await wait(100);
+    const stats = () => accS.db.stat_records.filter(r => r.kind === "run" || r.kind === "quiz").length;
+    check("before signing out, everything is in the account", stats() === 2 && U[0].table_custom["1"].name === "Name 1" && U[0].word_edits.v0011.english === "changed 1" && /example.com\/1/.test(U[0].prefs["raume-links"].v));
+    s.signOutNow(); await wait(60);
+    check("signed out, it has left the device", !MINE.some(has), MINE.filter(has).join());
+    check("...but not what only the device has: a Journal draft", has("raume-journal-drafts"));
+    s.close();
+
+    s = await again();
+    const E = s.RaumeStudy;
+    check("signed in again, it all comes back", E.flashcards.puzzleRuns.all().length === 1 && E.flashcards.quiz.all().length === 1 && E.tableCustom.nameOf("1") === "Name 1" && E.wordEdits.isEdited("v0011") && /example.com\/1/.test(s.localStorage.getItem("raume-links")));
+    accS.mode = "down";
+    change(s, 2); await wait(60);
+    s.signOutNow(); await wait(60);
+    check("signed out offline, what hasn't synced waits on the device", ["raume-puzzle-runs", "raume-quiz-answers", "raume-table-custom", "raume-word-edits", "raume-links"].every(has));
+    s.close();
+    accS.mode = "ok";
+    s = await again();
+    await s.RaumeStudy.flashcards.dataOps.syncNow(); await s.RaumeStudy.flashcards.dataOps.fetchAllFromServer(); await wait(100);
+    check("...and goes up at the next sign-in, beside what was there", stats() === 4 && U[0].table_custom["1"].name === "Name 1" && U[0].table_custom["2"].name === "Name 2"
+      && U[0].word_edits.v0011.english === "changed 1" && U[0].word_edits.v0012.english === "changed 2" && /example.com\/2/.test(U[0].prefs["raume-links"].v));
+    s.signOutNow(); await wait(60);
+    check("...then leaves the device too", !MINE.some(has), MINE.filter(has).join());
+    s.close();
+
+    // supabase-js offline: the account can't be told, so the login stays.
+    const asked = [], off = await openWindow(makeDevice(), makeAccount(), "u"), ops = off.RaumeStudy.flashcards.dataOps, auth = ops.getClient().auth;
+    auth.signOut = async o => { asked.push(o && o.scope || "all"); return { error: o ? null : new Error("network") }; };
+    await ops.signOut();
+    check("offline, Sign Out still signs this device out", asked.join() === "all,local", asked.join());
+    off.close();
   }
 
   console.log("Use counts");

@@ -11,8 +11,8 @@ compliant. Each legal point is marked:
 How raume is run, which decides most of what follows:
 
 - I built it for my own use, free and noncommercial.
-- Two accounts exist, mine and that of one person close to me. New sign-ups are
-  off on the server.
+- There is one account, mine, and there won't be another. New sign-ups are off
+  on the server.
 - The site and the repository are public, so anyone can open it as a guest.
 
 ## A. Executive summary
@@ -26,7 +26,7 @@ No consent banner, terms of use or impact assessment looks necessary.
 | 1 | Licence notices missing for code bundled or ported: `fsrs-rs`, `srs-kit`, `phoenix`, `iceberg-js`, Feather | High | Fixed |
 | 2 | The voice behind the recordings wasn't credited in the app | High | Fixed |
 | 3 | The Journal stayed readable on a device after signing out | Medium | Fixed |
-| 4 | Marks, games, word edits and preferences left after signing out pass to the next account on that browser | Medium | Open, needs my decision |
+| 4 | Marks, games, word edits and preferences stayed in the browser after signing out; offline, Sign Out did nothing | Medium | Fixed |
 | 5 | The privacy note left out the browser's online voices and that sign-ups are closed | Medium | Fixed |
 | 6 | No contact shown for privacy questions | Low | Open, needs my decision |
 | 7 | JLPT, JMdict and furigana credits imprecise | Low | Fixed |
@@ -56,11 +56,8 @@ in and on the deployed site (`js/flashcards/use-counts.js`).
 
 **Does it apply?**
 
-- **The two accounts: probably not, for me.** Art 2(2)(c) leaves out purely
-  personal or household activity, and recital 18 mentions online activity. Two
-  people who know each other, closed sign-ups and private rows fit that. The
-  Court reads it narrowly (*Lindqvist* C-101/01, *Ryneš* C-212/13), and a public
-  site with a donation link is the argument against. **Uncertain.** Supabase
+- **My own account: no, as I read it.** Art 2(2)(c) leaves out purely
+  personal activity, and keeping my own study data and diary is that. Supabase
   stays bound either way.
 - **Public visitors: the exemption probably doesn't reach them,** but the only
   data is GitHub's IP log, which I can't see. GitHub keeps it for its own
@@ -79,12 +76,12 @@ If it did apply, this is where raume stands:
 | 15, 20 Access, portability | Back up & restore writes every account table as JSON, less the use counts |
 | 16 Rectification | Everything I write can be edited. The email changes only in the dashboard |
 | 17 Erasure | No button in the app. Deleting the user in the Supabase dashboard removes the rows of all 11 tables: each `user_id` is `on delete cascade` in `supabase/schema.sql`. Raume puts no files in Supabase Storage. Backup files I saved are mine to delete |
-| 18, 21 Restriction, objection | By asking me; enough for two accounts |
+| 18, 21 Restriction, objection | The only account is mine |
 | 25, 32 By design, security | Owner-only rows, closed sign-ups, strict content policy. See F |
 | 28 Processor | Supabase's data processing addendum is part of its terms; no separate signature |
-| 30 Records | Regular accounts would probably need a simple record. Section B serves |
-| 33 Breach | If a breach happened: change passwords, tell the other person, and UODO within 72 hours if the GDPR applies and there is a risk |
-| 35 Impact assessment | Not needed as I read it: two people, no large scale, no profiling with effects, no monitoring of the public |
+| 30 Records | Not needed for my own data. Section B would serve |
+| 33 Breach | If a breach happened: change my password and the project's keys |
+| 35 Impact assessment | Not needed as I read it: one person, no large scale, no profiling with effects, no monitoring of the public |
 | 37 Data protection officer | Not required |
 | 44–49 Transfers | The database is in the EU: its address belongs to Amazon's Ireland region (`eu-west-1`). Supabase contracts from Singapore, with US support and mostly US subprocessors, so access from outside the EEA is possible; its addendum relies on standard contractual clauses |
 
@@ -166,7 +163,7 @@ is written for that. Comparing it with a new release once a year would answer it
 | # | Severity | Evidence | Impact | Correction |
 | - | -------- | -------- | ------ | ---------- |
 | 3 | Medium | `js/journal.js` kept `raume-journal-v1:<account>` after signing out, while notes and cards were removed | Anyone using that browser later could read the diary from its storage | **Fixed**: signing out removes it, except days still waiting to sync. Tested in `scripts/sync-test.js` |
-| 4 | Medium | `raume-kanji-known`, `raume-puzzle-runs`, `raume-quiz-answers`, `raume-word-edits`, `raume-table-custom`, the synced preferences and `raume-journal-drafts` belong to the browser, not an account. `pushStats(localStats())` in `js/flashcards/data-ops.js` sends them to whoever signs in next | If both accounts are ever used in one browser, one person's stats and preferences mix into the other's | **Open.** Tie them to the account and clear them on signing out. It changes how stats and guest data move, so it needs my yes. Until then: one browser, one account |
+| 4 | Medium | After signing out, `raume-kanji-known`, `raume-puzzle-runs`, `raume-quiz-answers`, `raume-word-edits`, `raume-table-custom`, the synced preferences and my words stayed in the browser. Offline, supabase-js kept the login, so Sign Out did nothing | Anyone using that browser later could see them | **Fixed** (`js/flashcards/data-ops.js`, `clearDevice`): signing out clears what the account is known to hold and reloads, offline too. What hasn't synced stays in the browser, readable there, until I sign in again, as do Journal drafts and a paused game |
 | 5 | Medium | `js/shared.js` could pick Google's voice in Chrome, which works online | A word of mine would leave the device while the note said it stays | **Fixed**: a voice on the device always comes first, and the note mentions the rest |
 | 8 | Low | `connect-src https://*.supabase.co` in `index.html`; no `permissions` in `generate-audio.yml` | Wider than needed if something else went wrong | **Fixed**: this project only; read-only |
 | 9 | Low | All my GitHub Pages sites share one address, `xxvazquez.github.io`, so one browser storage | A flaw in another of them could read raume's sign-in | **Open.** No outside scripts were found on the live ones. Keep it so, or give raume its own domain (which starts its storage afresh) |
@@ -174,9 +171,33 @@ is written for that. Comparing it with a new release once a year would answer it
 | 11 | Low | The sign-in stays in `localStorage`, the usual way for a static site | Readable by any script that got in | Accepted: the content policy is the guard |
 | 12 | Low | Workflow actions and the voice engine image are pinned to tags, not exact versions | A hijacked tag would run in the build | **Optional**: pin the commits |
 
-**Is it safe for a private diary?** Reasonably, for two trusted people. The diary
-isn't end-to-end encrypted: Supabase, and I as the project's owner, can
-technically read both accounts' text. The other person should know that.
+### Who can read what is stored
+
+- **As the project's owner I can read every row, without restriction.** The
+  dashboard and SQL editor connect as `postgres`, which
+  [bypasses row-level security](https://supabase.com/docs/guides/database/postgres/roles);
+  the secret key does too. The policies only limit people using the app.
+- **Nothing is end-to-end encrypted**, so Supabase could technically read it.
+- **I found nothing that logs such reads.** `supabase/schema.sql` sets up none;
+  [pgAudit](https://supabase.com/docs/guides/database/extensions/pgaudit) has to
+  be switched on, and
+  [platform audit logs](https://supabase.com/docs/guides/security/platform-audit-logs)
+  are for Team and Enterprise plans. The dashboard itself wasn't checked.
+- **The privacy note is accurate for one account, mine.** It doesn't say that
+  the owner can read stored text. It would have to if anyone else had an account.
+
+### A contact for privacy questions
+
+**Open: my decision.** If the e-services act applies, art. 5 asks for a name,
+an email and an address; a person not acting for gain or professionally is
+outside it (art. 2(6)). Whether the Ko-fi link changes that is **uncertain**:
+no source I found settles it. Without publishing where I live, I can:
+
+1. Use an email address made for raume (my suggestion).
+2. Turn on GitHub issues, which are public.
+3. Remove the Ko-fi link, which takes away the main argument for the act.
+
+An email may not be enough if a lawyer finds that the act applies.
 
 ## G. Remediation plan
 
@@ -184,33 +205,35 @@ technically read both accounts' text. The other person should know that.
 | ----- | ---- |
 | Critical | None |
 | High | Findings 1 and 2, fixed |
-| Medium | 3 and 5, fixed. **4: decide whether to separate the two accounts on one browser** |
+| Medium | 3, 4 and 5, fixed |
 | Low | 7 and 8, fixed. **6: choose a contact** (an email made for it, or GitHub issues, now off). 9, 10, 12: optional. Yearly JMdict comparison |
 
 ## H. Release readiness
 
-**For how it's used now, two private accounts and a public guest mode, I found
+**For how it's used now, one private account and a public guest mode, I found
 nothing that should take it offline.** That is a judgement on the evidence here,
 not a certificate.
 
 - **Satisfactory:** access control, closed sign-ups, no tracking, licence
   structure, third-party notices.
-- **Still to do:** finding 4 before both accounts share a browser; a contact line.
+- **Still to do:** a contact, if I want one.
 - **Opening sign-ups would change the answer.** It would need a full privacy
   notice, deletion from inside the app, a retention period, a fresh look at terms
-  of use, and finding 4 fixed first.
+  of use, and full separation of accounts sharing one browser.
 
 **For a Polish / EU lawyer, by weight:**
 
 1. Does the donation link bring raume under the e-services act, and so require my
    name, address and email on the site?
 2. Am I a joint controller for GitHub's visitor logs?
-3. Does the household exemption cover the two accounts?
 
 **Not verified:**
 
-- Isolation between two signed-in accounts was read from the policies in
-  `supabase/schema.sql`, not tried live. The live tables are assumed to match it.
+- Signing in and out was tested with the real sign-in library in Chromium, on a
+  local mock server with test data, and in `scripts/sync-test.js` on an in-memory
+  account. Not on my real account, and not in Safari.
+- Isolation between two accounts was read from the policies, never tried live.
+  The live tables are assumed to match `supabase/schema.sql`.
 - Dashboard-only facts: plan, password rules, redirect addresses, who else has
   access to the project.
 - Waller's site was down; an archived copy of his terms was read.

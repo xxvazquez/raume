@@ -625,10 +625,11 @@ window.RaumeStudy.flashcards.store = (function () {
     writeJson(prefix + userId, null);
     return parked && parked.userId === userId ? parked : null;
   }
-  function resetCacheForUser(userId) {
+  // `alsoPark`: the account may not have all of this cache's journey yet.
+  function resetCacheForUser(userId, alsoPark) {
     var current = (cacheLoadedKey === CACHE_KEY && cache) || validateCache(migrate(readJson(CACHE_KEY))) || inMemoryCaches[CACHE_KEY];
     if (userId && current && current.userId === userId) return;
-    if (current && current.userId && hasUnsynced(current)) park(PARKED_PREFIX, current, validateCache);
+    if (current && current.userId && (alsoPark || hasUnsynced(current))) park(PARKED_PREFIX, current, validateCache);
     var next = unpark(PARKED_PREFIX, userId, validateCache) || emptyCache(userId);
     inMemoryCaches[CACHE_KEY] = next;
     writeJson(CACHE_KEY, next);

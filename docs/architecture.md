@@ -815,6 +815,10 @@ backup is ready" sheet whose Save… tap opens it.
 
 ### localStorage keys
 
+Signing out clears the account's keys here and reloads (`clearDevice` in
+data-ops.js, by group). A group the account may not hold in full stays and goes
+up at the next sign-in; Journal drafts and a paused game always stay.
+
 All prefixed `raume-`:
 
 - `raume-theme`, `raume-show-polite`

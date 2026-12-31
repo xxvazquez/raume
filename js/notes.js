@@ -2903,11 +2903,11 @@ window.RaumeStudy.notes = (function () {
 
   // Signing in, out or across accounts: the list belongs to whoever is
   // signed in now, and the device copy of someone who signed out goes.
-  var lastUid = null;
+  var lastUid = null, clearing = Promise.resolve();
   if (dataOps && dataOps.onAuthChange) {
     dataOps.onAuthChange(function (state) {
       var uid = state.session ? state.session.user.id : null;
-      if (lastUid && lastUid !== uid) { deviceClear(lastUid); pendingNotes = 0; }
+      if (lastUid && lastUid !== uid) { clearing = deviceClear(lastUid); pendingNotes = 0; }
       if (uid !== lastUid) { notes = null; listFor = null; offline = false; flash = null; }
       // A change left from last time goes up now, not when I next open Library.
       if (uid && uid !== lastUid) sendPending();
@@ -2924,6 +2924,7 @@ window.RaumeStudy.notes = (function () {
     render: render,
     pending: function () { return user() ? pendingNotes : 0; },
     sync: function () { return sendPending(); },
+    whenCleared: function () { return clearing; },
     // The Journal underlines its questions' words the same way: each
     // element of `els`, one index for them all.
     linkWordsIn: function (els) {

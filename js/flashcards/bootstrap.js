@@ -777,7 +777,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // Edits to built-in words: pushed while signed in, retried if a push fails.
   if (window.RaumeStudy.wordEdits) {
     window.RaumeStudy.wordEdits.setRemotePush(function () {
-      if (authState.session) dataOps.saveWordEditsRemoteQueued();
+      if (authState.session || window.RaumeStudy.customVocab.loginStored()) dataOps.saveWordEditsRemoteQueued();
     });
   }
   if (window.RaumeStudy.flashcards.puzzleRuns) {

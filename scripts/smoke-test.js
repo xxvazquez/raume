@@ -142,7 +142,8 @@ async function main() {
   });
   const virtualConsole = new VirtualConsole();
   virtualConsole.forwardTo(console, { jsdomErrors: "none" });
-  virtualConsole.on("jsdomError", e => pageProblems.push((e.type || "error") + ": " + (e.cause && e.cause.stack ? e.cause.stack.split("\n").slice(0, 3).join(" | ") : e.message)));
+  let reloads = 0; // jsdom can't reload a page, and says so instead
+  virtualConsole.on("jsdomError", e => e.type === "not-implemented" && /navigation to another Document/.test(e.message) ? reloads++ : pageProblems.push((e.type || "error") + ": " + (e.cause && e.cause.stack ? e.cause.stack.split("\n").slice(0, 3).join(" | ") : e.message)));
   const dom = new JSDOM(fs.readFileSync(path.resolve("index.html")), {
     url: ORIGIN + "index.html",
     contentType: "text/html",
@@ -10308,6 +10309,7 @@ async function main() {
 
   }
   console.log("Page health");
+  if (want("flashcards")) check("the test's one sign-out reloads raume, and nothing else does", reloads === 1, String(reloads));
   check("no uncaught page errors, missing resources or off-site requests" + (pageProblems.length ? ":\n      " + pageProblems.join("\n      ") : ""), pageProblems.length === 0);
   console.log(failures === 0 ? "\nSmoke test passed." : "\n" + failures + " smoke test check(s) failed (seed " + SEED + ").");
   quit(failures === 0 ? 0 : 1);
