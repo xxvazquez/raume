@@ -1432,8 +1432,9 @@ and Help.
   `--note-ink`, `--faint` thinned towards the card, as are a meaning's brackets,
   `.en-paren`) right after the English on its line, an inline-block that drops
   whole under the English only when it doesn't fit — a note on its own line
-  made those rows taller than their neighbours. Never in brackets in the
-  answer. Flashcards puts it under an English prompt (`.fc-prompt-note`)
+  made those rows taller than their neighbours. Never in brackets, in a
+  game, a list or a card alike (only a PDF worksheet, all one ink, keeps them:
+  `shared.englishHtml` takes the note). Flashcards puts it under an English prompt (`.fc-prompt-note`)
   or answer (`.fc-stage-note`) in 15px muted.
   The popover (`.role-pop`, `openPop()` in `js/vocab/interactions.js`) is a
   small white rounded surface with the menu shadow and an arrow at its
@@ -1514,7 +1515,8 @@ and Help.
     **Create table** and Edit word's **Save** are the screen's one action,
     toolbar size at the end of its back row, as a table's **Study**. A title's
     explanation (My words, the import format) is an `.info-panel` behind an
-    `.info-btn` beside it.
+    `.info-btn` beside it: example words in four fixed columns, a grey line
+    under each (`.cv-format-cols`), plain text, never boxed.
 - **A written note** (`.rw-*`, `js/note-editor.js`): the title and date
   on the grey ground, the note on one white sheet (`--radius-card`, 18px
   in), read and written alike -- read, a note in parts (`h2`) becomes one
@@ -2120,7 +2122,7 @@ four tables tall with half the next peeking, so the popover never covers
 half the screen. No pills over the content: an earlier row of four setting pills
 plus a row of actions read as a settings screen stacked on the game.
 **The crossword's play screen** (`.fc-xw-play`, P14). Under the toolbar,
-the games' progress line, here 3px and unbroken, filling in the accent
+the games' progress line, here unbroken, filling in the accent
 lavender as words fill. Then the **clue line**, straight over the grid on the
 ground (no card): the number and arrow in the tint ("6 →"), the clue in ink
 on one line, ‹ › at its end stepping to the previous / next clue (44pt
@@ -2319,8 +2321,8 @@ I had wrong. Show answer marks what I placed and pops the rest in at
 their places, in teal. The bank below is
 Match's white tiles sized to their words (44px tall, `--radius-tile`, the
 Japanese at 17px (`--game-answer`: the pieces are the answer) with 10px
-furigana, particles lavender; every piece's word centred in the tile on one
-line across the bank, a reading in the room above it), a used piece dimmed in
+furigana, particles lavender; every piece centres its word and reading
+together, as Match's tiles do), a used piece dimmed in
 place; placed pieces keep full strength once the round locks, so a wrong
 order stays readable. The answer rises in under the bank: the line already
 reads as the sentence in Build, Particles and Verb form, so only its

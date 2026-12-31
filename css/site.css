@@ -2913,7 +2913,7 @@ body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #voca
 .page-customize > * { max-width: var(--column-w); }
 .cz-intro h1 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-page-title); font-weight: 600; margin: 0 0 8px; color: var(--ink); }
 .cz-intro { margin-bottom: 8px; }
-.info-panel p:not(.cv-hint) { margin: 0 0 12px; color: var(--muted); font-size: var(--fs-small); line-height: 1.55; }
+.info-panel p { margin: 0 0 12px; padding: 0 2px; color: var(--muted); font-size: var(--fs-small); line-height: 1.55; }
 /* An ⓘ beside a title: its explanation shows under it, collapsed by
    default (My words, Import a list, the reference's own). */
 .info-btn {
@@ -2925,7 +2925,7 @@ body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #voca
 @media (hover: hover) { .info-btn:hover { color: var(--ink); } }
 @media (hover: none) { .info-btn:active { color: var(--ink); } }
 .info-btn[aria-expanded="true"] { color: var(--accent-strong); }
-.info-panel { margin: 0 0 16px; padding: 0 2px; }
+.info-panel { margin: 0 0 16px; }
 .info-panel[hidden] { display: none; }
 .info-panel > :last-child { margin-bottom: 0; }
 /* The back row with Edit / Done at its trailing edge, as iOS's navigation
@@ -2977,6 +2977,17 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   border-radius: var(--radius-list);
   background: var(--paper); padding: var(--card-pad); margin-bottom: 12px;
 }
+/* A line's format: a label with its example (My words), and Import's
+   example words in four fixed columns, a grey line under each. */
+.set-row.cv-format-row, .set-row.cv-format-cols { cursor: default; }
+.page-customize .cv-format-row code { padding: 0; background: none; font: 400 var(--fs-row-sub)/var(--lh-row-sub) var(--font-ui); color: var(--muted); }
+.set-row.cv-format-cols {
+  display: grid; grid-template-columns: minmax(106px, 8fr) 6fr 7fr 32px; align-items: start; gap: 2px 10px;
+  min-height: 0; padding-block: 8px; font-size: var(--fs-row-sub); line-height: var(--lh-row-sub);
+}
+.cv-format-cols small { grid-column: 1 / -1; font-size: var(--fs-micro); color: var(--muted); }
+.cv-format-cols b { font-weight: 400; white-space: nowrap; } /* a word never splits */
+.set-row.cv-format-heads { font-size: var(--fs-micro); color: var(--muted); }
 .cv-hint { margin: 0; color: var(--faint); font-size: var(--fs-micro); line-height: 1.6; }
 .cv-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .cv-field > span { font-size: var(--fs-micro); color: var(--muted); }
@@ -6574,8 +6585,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    line I build under it -- a ground-grey well that holds the placed
    pieces and wraps like text -- and the bank of pieces below, white
    capsules sized to their words, furigana over the kanji, particles
-   in their blue. Every piece's word sits on one line across the bank,
-   centred in its tile, a reading in the room above it. The line keeps the whole sentence's height from the deal
+   in their blue. Every piece centres its word and reading together,
+   as Match's tiles do. The line keeps the whole sentence's height from the deal
    (an unseen copy shares its grid cell), so the bank never moves. On the
    last piece each one takes a ✓ in teal or a ✕ in apricot, a wrong line
    shakes, and the pieces slide into the right order where they stand
@@ -6600,8 +6611,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    bankHtml). */
 .fc-sb-bank-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .fc-sb-tile {
-  appearance: none; border: 0; margin: 0; min-height: 44px; padding: 1px 12px 11px; border-radius: var(--radius-tile);
-  display: inline-flex; align-items: flex-end; justify-content: center;
+  appearance: none; border: 0; margin: 0; min-height: 44px; padding: 0 12px; border-radius: var(--radius-tile);
+  display: inline-flex; align-items: center; justify-content: center;
   background: var(--paper); color: var(--ink); box-shadow: var(--control-lift);
   font: 400 var(--game-answer)/1.2 var(--font-jp); cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity var(--dur-quick) var(--ease-standard), transform var(--dur-press) var(--ease-standard);
@@ -6753,7 +6764,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 }
 /* Word chain's white card: a small grey line ("Starts with") over the
    content. */
-.fc-ss-card { gap: 6px; padding: 14px 16px 16px; }
+.fc-ss-card { gap: 6px; }
 .fc-ss-count { margin: 0; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 /* What an answer adds beyond the card -- an exception's note, the written
    form, the romaji and ▶ -- sits under the choices, over Next (2026-12-02):
@@ -7557,7 +7568,7 @@ button.fc-done-tile:active { opacity: .7; }
    should land on, and on a phone it was competing with the direction label
    instead. */
 @media (max-width: 560px) {
-  .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done { padding: 15px 15px 20px; }
+  .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done { padding: var(--card-pad); }
   .fc-review-card .fc-prompt { margin-bottom: 22px; }
   .fc-review-card .fc-prompt-kana { margin-bottom: 22px; }
 }
@@ -8684,7 +8695,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 .fc-xw-play.fc-xw-tall.fc-xw-puzzle-arroword .fc-xw-notes { grid-column: 1 / -1; grid-row: 1; }
 /* The progress line under a puzzle's bar runs its full width: filled
    words in the accent lavender. */
-.fc-xw-prog { max-width: none; height: 3px; margin: 8px 0 12px; }
+.fc-xw-prog { max-width: none; margin: 8px 0 12px; }
 .fc-xw-seg-on { background: var(--accent); }
 /* Notes: a "Notes" list header over a plain white card, three lines tall
    to start and growing with what I write (crosswords.js) -- never a big

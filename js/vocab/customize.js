@@ -257,8 +257,8 @@ window.RaumeStudy.customize = (function () {
     return chromeHtml("My words", {
       info: infoButtonHtml("vocab", cvInfoVocabOpen, "About my words"),
       infoPanel: infoPanelHtml("vocab", cvInfoVocabOpen,
-        "<p>My own words, in any table, or tables of my own. Japanese is written with each kanji’s reading in parentheses right after it — <code>帰(かえ)る</code>, <code>お茶(ちゃ)</code>; kana need none." +
-        (signedIn ? " Saved to my account and synced." : " Saved on this device; signing in on Practice syncs them and lets me make tables of my own.") + "</p>")
+        "<p>Words in any table, or in tables of my own." + (signedIn ? "" : " Signing in on Practice syncs them and lets me make tables.") + "</p>" +
+        '<div class="help-card set-card">' + formatRow("A reading after each kanji", "お茶(ちゃ)") + formatRow("A word read as a whole", "今日[きょう]") + "</div>")
     }) +
       '<div class="help-card set-card">' +
       pushRow("add", null, "Add a word") + pushRow("import", null, "Import a list") +
@@ -298,11 +298,30 @@ window.RaumeStudy.customize = (function () {
       '<div class="cv-add-actions"><button type="button" class="fc-btn fc-btn-primary fc-btn-block cv-add-btn">Add word</button>' +
       '<span role="status" aria-live="polite">' + flashHtml("add") + "</span></div></div>";
   }
+  // A label and its example, as the list's rows.
+  function formatRow(label, example) {
+    return '<div class="set-row cv-format-row"><span>' + label + '</span><code lang="ja">' + example + "</code></div>";
+  }
+  // The line format, shown rather than told: a word a row under the four
+  // columns, what the row shows in grey below it.
+  function importFormatHtml() {
+    var examples = [
+      ["食(た)べ物(もの)", "tabemono", "food", "N5", "A reading after each kanji; the level is optional"],
+      ["今日[きょう]", "kyou", "today", "", "A word read as a whole takes [ ]"],
+      ["帰(かえ)る / 帰(かえ)ります", "kaeru / kaerimasu", "to return, to go home", "", "A verb can bring its polite form"]
+    ];
+    return '<h3 class="help-head">One word per line, commas between</h3>' +
+      '<div class="help-card set-card"><div class="set-row cv-format-cols cv-format-heads"><span>Japanese</span><span>Romaji</span><span>English</span><span>Level</span></div>' +
+      examples.map(function (e) {
+        return '<div class="set-row cv-format-cols"><span lang="ja">' + e[0].split(" / ").map(function (w) { return "<b>" + w + "</b>"; }).join(" / ") + "</span><span>" + e[1] + "</span><span>" + e[2] + "</span><span>" + e[3] + "</span><small>" + e[4] + "</small></div>";
+      }).join("") +
+      '<div class="set-row cv-format-cols"><small>From a spreadsheet, a 4th column can hold the lessons: 2, 4</small></div></div>';
+  }
   function importHtml() {
     return chromeHtml("Import a list", {
       info: infoButtonHtml("import", cvInfoImportOpen, "Import format"),
       infoPanel: infoPanelHtml("import", cvInfoImportOpen,
-        '<p class="cv-hint">One word per line, three columns: <code>japanese(furigana),romaji,english</code>, and a JLPT level if I want to set it: <code>food,N5</code>. Without one, raume finds the level itself, from its own tables and the JLPT word lists. Every kanji with its own reading: <code>食(た)べ物(もの)</code>. A word read only as a whole takes its reading in [ ]: <code>今日[きょう]</code>. The English may contain commas. A verb can bring its polite form: <code>帰(かえ)る / 帰(かえ)ります,kaeru / kaerimasu,to go home</code>. A first line of <code>japanese,romaji,english</code> is a header. Rows that don’t parse are skipped and listed, to fix and import again; words written, translated, romanised or levelled differently from raume’s own rows go in, and are listed below until each is fixed or kept.</p>')
+        importFormatHtml())
     }) +
       '<div class="cv-card">' + targetButton("import", "Into table") +
       '<textarea class="cv-import-text" rows="5" spellcheck="false" placeholder="茄(な)子(す),nasu,aubergine&#10;食(た)べ物(もの),tabemono,food,N5&#10;今日[きょう],kyou,today">' + esc(cvImportLeftover || "") + "</textarea>" +
