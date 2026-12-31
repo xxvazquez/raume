@@ -2451,7 +2451,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1316","jlpt":5,"type":"word","jp":[{"kanji":"会社員","reading":"かいしゃいん"}],"romaji":"kaishain","english":"company employee, office worker"},
     {"id":"v1319","jlpt":4,"type":"word","jp":[{"kanji":"警察官","reading":"けいさつかん"}],"romaji":"keisatsukan","english":"police officer, policeman"},
     {"id":"v1320","jlpt":3,"type":"word","jp":[{"kanji":"主婦","reading":"しゅふ"}],"romaji":"shufu","english":"homemaker, housewife"},
-    {"id":"v1321","type":"word","jp":[{"kanji":"事務員","reading":"じむいん"}],"romaji":"jimuin","english":"office clerk"},
+    {"id":"v1321","type":"word","jp":[{"kanji":"事務員","reading":"じむいん"}],"romaji":"jimuin","english":"office clerk","accept":["clerk","office worker","office staff"]},
     {"id":"v1322","jlpt":4,"type":"word","jp":[{"kanji":"公務員","reading":"こうむいん"}],"romaji":"kōmuin","english":"civil servant","accept":["public servant","government employee"]},
     {"id":"v1323","type":"word","jp":[{"text":"プログラマー"}],"romaji":"puroguramā","english":"programmer"},
     {"id":"v1324","type":"word","jp":[{"text":"デザイナー"}],"romaji":"dezainā","english":"designer"},
