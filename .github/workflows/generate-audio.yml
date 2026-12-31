@@ -27,6 +27,9 @@ on:
         description: "VOICEVOX style id for full mode -- run preview first and read its PREVIEW_SPEAKERS.txt to pick one"
         default: "2"
 
+permissions:
+  contents: read
+
 jobs:
   generate:
     runs-on: ubuntu-latest
