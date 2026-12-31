@@ -5729,6 +5729,10 @@ async function main() {
   // to the form's implicit submission (which some browsers won't fire here).
   document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   check("pressing Enter in the answer field checks and reveals the four rating buttons", document.querySelectorAll(".fc-rating-btn").length === 4);
+  check("Return still held down doesn't rate the card it has just checked", (() => {
+    document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, repeat: true }));
+    return document.querySelectorAll(".fc-rating-btn").length === 4 && document.getElementById("fcAnswerInput") === answerInput;
+  })());
   check("checking updates the card in place -- same <input> node, focus kept (a phone keyboard stays up)", () =>
     document.getElementById("fcAnswerInput") === answerInput
     && document.activeElement === answerInput

@@ -877,6 +877,8 @@ window.RaumeStudy.flashcards.kana = (function () {
     if (focused && focused.id !== "fcKanaInput" && focused.id !== "fcKanaBack" && !focused.classList.contains("fc-rating-btn")
         && !focused.classList.contains("fc-ls-choice") && !focused.classList.contains("fc-ls-play")
         && focused.matches && focused.matches("button, a[href], input, select, textarea, [contenteditable], [role=button], [role=menuitem]")) return;
+    // A held key repeats: it must not check a card and rate it in one press.
+    if (event.repeat && (event.key === "Enter" || (session.checked && /^[1-4]$/.test(event.key)))) { event.preventDefault(); return; }
     var isSubmitKey = event.key === "Enter" || event.key === " ";
 
     var back = document.getElementById("fcKanaBack");

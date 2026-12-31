@@ -4524,6 +4524,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       board = board.querySelector(".fc-mt-pause") || board;
       var items = [].filter.call(board.querySelectorAll("button"), seen);
       if (!items.length) return;
+      // Held, Enter or Space must not pick an answer and go on in one press.
+      if (e.repeat && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return; }
       var go = [].filter.call(board.querySelectorAll(".fc-ls-next, .fc-btn-primary"), seen)[0];
       // Numbers: the digits type, Backspace deletes, and Space (or : or .)
       // goes on to the day or the minutes, as 月 / 時 does -- / is the app's
