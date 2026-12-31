@@ -1119,7 +1119,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     return '<span class="fc-word-line-jp' + (first(entry.jpPlain).length > 8 ? " fc-word-line-long" : "") + '" lang="ja">' + jp + "</span>" +
       '<span class="fc-word-line-en">' +
       (entry.romajiDisplay ? '<span class="fc-word-line-ro">' + sh.escapeHtml(first(entry.romajiDisplay)) + " · </span>" : "") +
-      sh.englishHtml(entry.englishFull || entry.englishDisplay) + "</span>" +
+      sh.englishHtml(entry.englishFull || entry.englishDisplay, entry.englishNote) + "</span>" +
       '<span class="fc-word-line-n">' + count + "×</span>";
   }
   return {

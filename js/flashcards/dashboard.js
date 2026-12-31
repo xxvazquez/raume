@@ -2193,7 +2193,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var sameSoundHtml = sameSound.length
       ? '<div class="fc-stage-meaning fc-stage-homophones"><span class="fc-answer-label">Same sound</span>' +
         sameSound.map(function (h) {
-          return '<span class="fc-homophone"><span lang="ja">' + h.jpInlineHtml + "</span> " + esc(h.englishFull) + "</span>";
+          return '<span class="fc-homophone"><span lang="ja">' + h.jpInlineHtml + "</span> " + window.RaumeStudy.shared.englishHtml(h.englishFull, h.englishNote) + "</span>";
         }).join("") + "</div>"
       : "";
     var verdictKind = session.correct ? "ok" : session.timedOut ? "time" : cmp.near ? "almost" : "bad";

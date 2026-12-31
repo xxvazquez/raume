@@ -5986,6 +5986,8 @@ async function main() {
     const inline = allCssRules.some(r => r.selectorText === ".meaning-note" && r.style.display === "inline-block");
     return !!note && inline && note.textContent === "before a noun" && cell.firstChild.textContent.trim() === "which"
       && e.englishNote === "before a noun" && e.englishFull === "which (before a noun)"
+      && window.RaumeStudy.shared.englishHtml(e.englishFull, e.englishNote) === 'which <span class="en-paren">before a noun</span>'
+      && window.RaumeStudy.shared.englishHtml("one pair (of shoes)", "") === 'one pair <span class="en-paren">(of shoes)</span>'
       && vi.promptFor(e, "en-ro").note === "before a noun"
       && vi.checkAnswer(e, "jp-en", "which") && !vi.checkAnswer(e, "jp-en", "before a noun");
   })());
@@ -8361,7 +8363,11 @@ async function main() {
   check("Word search shows plain letters and a clue-only list A–Z under the grid, a found count where Check was, and word-sized ⋯ actions", (() => {
     const p = xw.state.puzzle;
     const items = [...document.querySelectorAll("#fcPanelCrosswords .fc-ws-list li")];
-    const clues = items.map(li => li.querySelector(".fc-ws-clue").textContent.replace(/\([^)]*\)/g, "").trim());
+    const clues = items.map(li => {
+      const clue = li.querySelector(".fc-ws-clue").cloneNode(true);
+      clue.querySelectorAll(".en-paren").forEach(x => x.remove());
+      return clue.textContent.trim();
+    });
     if (clues.join("|") !== clues.slice().sort((a, b) => a.localeCompare(b)).join("|")) return false;
     return !!document.querySelector("#fcPanelCrosswords .fc-ws-grid") && !document.querySelector("#fcPanelCrosswords .fc-xw-cell-input")
       && !document.getElementById("fcXwCheck") && wsCount() === "0 / " + p.placements.length
@@ -8728,12 +8734,17 @@ async function main() {
     cell.click();
     return shown && roCovered(document.querySelector("#fcPanelGames .fc-ls-word"));
   })());
+  // A word's clue as a game shows it: its note grey, without brackets.
+  const clueShown = w => {
+    const note = window.RaumeStudy.flashcards.vocabIndex.getVocabIndex()[w.id].englishNote;
+    return note ? w.clue.replace(" (" + note + ")", " " + note) : w.clue;
+  };
   check("answer feel: a drawn ✕ on the wrong pick, a ✓ and a ring on the right one, the first segment of the progress line apricot", (() => {
     const q = lsQ()[0];
     const right = lsChoices()[q.choices.indexOf(q.word)];
     const wrong = document.querySelector("#fcPanelGames .fc-mt-wrong");
     return right.classList.contains("fc-fb") && right.classList.contains("fc-fb-ring") && !!right.querySelector(".fc-fb-mark")
-      && wrong.classList.contains("fc-fb") && !!wrong.querySelector(".fc-fb-mark") && right.querySelector(".fc-ls-choice-en").textContent === q.word.clue
+      && wrong.classList.contains("fc-fb") && !!wrong.querySelector(".fc-fb-mark") && right.querySelector(".fc-ls-choice-en").textContent === clueShown(q.word)
       && !document.getElementById("fcStreak") && document.querySelectorAll("#fcGameProg .fc-mt-seg").length === lsQ().length
       && document.querySelector("#fcGameProg .fc-mt-seg").classList.contains("fc-done-seg-missed");
   })());
@@ -8793,7 +8804,7 @@ async function main() {
     const n = lsQ().length;
     missed[0].querySelector(".fc-ls-say").click();
     return done.querySelector(".fc-mt-done-time").textContent === (n - 1) + " / " + n
-      && missed[0].textContent.includes(lsQ()[0].word.clue) && spoken[spoken.length - 1] === lsQ()[0].word.speak;
+      && missed[0].textContent.includes(clueShown(lsQ()[0].word)) && spoken[spoken.length - 1] === lsQ()[0].word.speak;
   })());
   document.getElementById("fcXwReset").click();
   check("Restart asks the same questions again from the first", lsCount() === "1 / " + lsQ().length && lsChoices().length === 4 && !document.querySelector("#fcPanelGames .fc-mt-done"));

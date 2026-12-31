@@ -34,6 +34,12 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var esc = window.RaumeStudy.shared.escapeHtml;
   // A meaning as raume shows it everywhere: optional words in brackets grey.
   var enHtml = window.RaumeStudy.shared.englishHtml;
+  // A word's clue, its note ("in names") in grey without the brackets the
+  // plain clue carries it in.
+  function clueHtml(w) {
+    var entry = vocabIndex()[w.id];
+    return enHtml(w.clue, entry && entry.englishNote);
+  }
 
   var KANA_ONLY = /^[ぁ-ゖァ-ー]+$/;
   var MIN_LEN = 2, MAX_LEN = 10;
@@ -418,7 +424,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         grid[k] = word.answer[i];
         (dirsAt[k] = dirsAt[k] || {})[dir] = true;
       }
-      if (arroword) clueCells[key(row - dr, col - dc)] = { dir: dir, clue: word.clue };
+      if (arroword) clueCells[key(row - dr, col - dc)] = { id: word.id, dir: dir, clue: word.clue };
       placements.push({ id: word.id, clue: word.clue, answer: word.answer, row: row, col: col, dir: dir });
     }
 
@@ -678,7 +684,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         // a field for the word I'm hunting for (kana or romaji, typed before
         // I look); once found, the Japanese takes the field's place, a
         // checkmark after it.
-        return '<li data-i="' + i + '"><span class="fc-ws-clue">' + enHtml(pl.clue) + "</span>" +
+        return '<li data-i="' + i + '"><span class="fc-ws-clue">' + clueHtml(pl) + "</span>" +
           (write ? '<input type="text" class="fc-ws-note" data-i="' + i + '" value="' + esc(notes[i] || "") + '"' +
             ' aria-label="My guess for ' + esc(pl.clue) + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done">' : "") +
           '<span class="fc-ws-answer"' + (/^[a-z]/.test(pl.answer) ? "" : ' lang="ja"') + " hidden>" + jpShownHtml(pl.id, pl.answer) + "</span>" +
@@ -1308,7 +1314,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var rows = miss.concat(words.filter(function (w) { return !missedIds[w.id]; })).map(function (w) {
       var m = !!missedIds[w.id];
       return '<li class="fc-mt-rv' + (m ? " fc-mt-rv-miss" : "") + '"><span class="fc-mt-rv-mark" role="img" aria-label="' + (m ? "Missed" : "Right") + '">' +
-        (m ? REVIEW_MISS : REVIEW_RIGHT) + '</span><span class="fc-ls-missed-word">' + spokenWordHtml(w) + '</span><span class="fc-ls-missed-en">' + enHtml(w.clue) + "</span></li>";
+        (m ? REVIEW_MISS : REVIEW_RIGHT) + '</span><span class="fc-ls-missed-word">' + spokenWordHtml(w) + '</span><span class="fc-ls-missed-en">' + clueHtml(w) + "</span></li>";
     });
     return '<h3 class="help-head fc-wc-chain-head">' + esc(title) + '</h3><ul class="fc-ls-missed fc-mt-review">' + rows.join("") + "</ul>";
   }
@@ -1371,7 +1377,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function tileHtml(side, i, text, id) {
       var jp = side === "l" && !romajiMode;
       return '<button type="button" class="fc-mt-tile' + (jp ? " fc-mt-jp" : side === "l" ? " fc-mt-ro" : " fc-mt-en") + '" data-side="' + side + '" data-i="' + i + '" aria-pressed="false"' +
-        (jp ? ' lang="ja"' : "") + ">" + (jp ? jpShownHtml(id, text) : side === "r" ? enHtml(text) : esc(text)) + "</button>";
+        (jp ? ' lang="ja"' : "") + ">" + (jp ? jpShownHtml(id, text) : side === "r" ? clueHtml(p.rounds[round][i]) : esc(text)) + "</button>";
     }
     function renderRound() {
       var words = p.rounds[round];
@@ -1634,7 +1640,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         '<div class="fc-ls-side"><p class="fc-ls-hint">' + (played ? "Tap to hear it again" : "Tap to listen") + "</p>" +
         '<p class="fc-ls-word" aria-live="polite" hidden></p></div></div>' +
         '<div class="fc-ls-choices">' + q.choices.map(function (c, i) {
-          return '<button type="button" class="fc-mt-tile fc-ls-choice fc-ls-heard" data-i="' + i + '"><span class="fc-ls-choice-en">' + enHtml(c.clue) + "</span></button>";
+          return '<button type="button" class="fc-mt-tile fc-ls-choice fc-ls-heard" data-i="' + i + '"><span class="fc-ls-choice-en">' + clueHtml(c) + "</span></button>";
         }).join("") + "</div>" +
         '<div class="fc-ls-next-row"><button type="button" class="fc-btn fc-btn-primary fc-btn-block fc-ls-next" hidden>Next</button></div>';
     }
@@ -1693,7 +1699,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         doneActionsHtml("fcLsAgain") + "</div>" +
         missedListHtml("Words to listen to again", missed.map(function (w, i) {
           return '<li><button type="button" class="fc-ls-say" data-m="' + i + '" aria-label="Play">' + SPEAKER_ICON + "</button>" +
-            '<span class="fc-ls-missed-word">' + spokenWordHtml(w) + '</span><span class="fc-ls-missed-en">' + enHtml(w.clue) + "</span></li>";
+            '<span class="fc-ls-missed-word">' + spokenWordHtml(w) + '</span><span class="fc-ls-missed-en">' + clueHtml(w) + "</span></li>";
         }));
       bindDoneActions("fcLsAgain");
     }
@@ -3776,7 +3782,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         } else if (p.clueCells[k]) {
           var cc = p.clueCells[k];
           cells.push('<div class="fc-xw-cell fc-xw-cell-clue fc-xw-clue-' + cc.dir + '" data-start="' + cc.start + '" data-dir="' + cc.dir + '" role="button" tabindex="0">' +
-            arrowIcon(cc.dir) + clueTextHtml(cc.clue) + "</div>");
+            arrowIcon(cc.dir) + clueTextHtml(cc) + "</div>");
         } else {
           cells.push('<div class="fc-xw-cell fc-xw-cell-blank" aria-hidden="true"></div>');
         }
@@ -3801,10 +3807,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     for (var i = 1; i < parts.length && (out + ", " + parts[i]).length <= SQUARE_CLUE; i++) out += ", " + parts[i];
     return out;
   }
-  function clueTextHtml(clue) {
-    var short = squareClue(clue);
-    if (short === clue) return '<span class="fc-xw-cluetext">' + enHtml(clue) + "</span>";
-    return '<span class="fc-xw-cluetext fc-xw-cluetext-full">' + enHtml(clue) + "</span>" +
+  function clueTextHtml(cell) {
+    var short = squareClue(cell.clue);
+    if (short === cell.clue) return '<span class="fc-xw-cluetext">' + clueHtml(cell) + "</span>";
+    return '<span class="fc-xw-cluetext fc-xw-cluetext-full">' + clueHtml(cell) + "</span>" +
       '<span class="fc-xw-cluetext fc-xw-cluetext-short">' + esc(short) + "</span>";
   }
 
@@ -3840,7 +3846,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       return '<ol class="fc-xw-cluerows fc-xw-cl-' + (g ? "down" : "across") + '">' + items.map(function (pl, i) {
         return "<li" + (arroword ? "" : ' value="' + pl.number + '"') + ' data-start="' + pl.row + "," + pl.col + '" data-dir="' + pl.dir + '" role="button" tabindex="0">' +
           '<span class="fc-xw-cl-arrow" aria-hidden="true">' + (i ? "" : dirArrow(pl.dir)) + "</span>" +
-          (arroword ? "" : "<b>" + pl.number + "</b>") + '<span class="fc-xw-cl-text">' + enHtml(pl.clue) + '</span><i class="fc-xw-cl-dot" aria-hidden="true"></i><span class="fc-ws-tick fc-xw-cl-tick">' + TICK_ICON + "</span></li>";
+          (arroword ? "" : "<b>" + pl.number + "</b>") + '<span class="fc-xw-cl-text">' + clueHtml(pl) + '</span><i class="fc-xw-cl-dot" aria-hidden="true"></i><span class="fc-ws-tick fc-xw-cl-tick">' + TICK_ICON + "</span></li>";
       }).join("") + "</ol>";
     }).join("") + "</div>";
   }
@@ -3886,11 +3892,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // shows the first until a square is picked.
     var clueOrder = [].concat.apply([], cluesInOrder(p, arroword)), curPl = clueOrder[0] || null;
     var lineText = currentEl && currentEl.querySelector(".fc-xw-cur-main");
-    function showLine(label, text) {
-      if (lineText) lineText.innerHTML = '<span class="fc-xw-current-label">' + esc(label) + "</span>" + '<span class="fc-xw-current-clue">' + esc(text) + "</span>";
+    function showLine(label, text, html) {
+      if (lineText) lineText.innerHTML = '<span class="fc-xw-current-label">' + esc(label) + "</span>" + '<span class="fc-xw-current-clue">' + (html || esc(text)) + "</span>";
     }
     function lineLabel(pl) { return (arroword ? "" : pl.number + " ") + dirArrow(pl.dir); }
-    if (curPl) showLine(lineLabel(curPl), curPl.clue);
+    if (curPl) showLine(lineLabel(curPl), curPl.clue, clueHtml(curPl));
     var pend = null; // { input, buf }: romaji typed into a kana square, not yet a kana
     function inputAt(r, c) {
       return gridEl.querySelector('.fc-xw-cell-input[data-r="' + r + '"][data-c="' + c + '"]');
@@ -3966,7 +3972,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         });
       }
       curPl = pl;
-      showLine(lineLabel(pl), pl.clue);
+      showLine(lineLabel(pl), pl.clue, clueHtml(pl));
     }
     function focusAt(key, d) {
       var parts = key.split(","), el = inputAt(parts[0], parts[1]);

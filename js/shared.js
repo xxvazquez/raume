@@ -87,8 +87,13 @@ window.RaumeStudy.shared = (function () {
   }
   // A meaning's brackets hold words I never have to type ("(cooked) rice",
   // "one pair (of shoes)"): they read in grey, like the grey note beside it.
-  function englishHtml(s) {
-    return escapeHtml(String(s || "")).replace(/\(([^()]*)\)/g, '<span class="en-paren">($1)</span>');
+  // Plain text closes a meaning with its note in brackets ("museum (in
+  // names)"); given that note, it's drawn as the tables draw it, grey alone.
+  function englishHtml(s, note) {
+    var text = String(s || ""), end = note ? " (" + note + ")" : "";
+    var noted = !!end && text.slice(-end.length) === end;
+    return escapeHtml(noted ? text.slice(0, -end.length) : text).replace(/\(([^()]*)\)/g, '<span class="en-paren">($1)</span>') +
+      (noted ? ' <span class="en-paren">' + escapeHtml(note) + "</span>" : "");
   }
   // Pasted Japanese as a keyboard types it. A Mac's file names and some PDFs
   // split が into か and its mark, and old spreadsheets hold half-width ﾊﾟﾝ:
