@@ -264,12 +264,13 @@ the ink's violet-slate, never a blue-grey, in Increase Contrast too. Each
 colour has one value: a token that means the same thing points at the other
 (the table), and nothing outside the tokens carries a hue of its own. Paper is
 the exception, plain neutral greys for print and Save as PDF.
-Gradients are out. Shadows are kept to three jobs: the soft float shadow under
-glass menus and sheets (`--glass-shadow`), the very soft lift under white
-controls on the ground (`--control-lift`, with a 0.5px hairline) and the switch
-thumb — content cards lift off the ground by fill alone (white on grey; in dark
+Gradients are out. Shadows are kept to two jobs: the soft float shadow under
+glass menus and sheets (`--glass-shadow`) and a thumb that slides (a switch, a
+segment). **Buttons, fields, tiles and cards are all flat**: they lift off the ground by fill alone (white on grey; in dark
 the ground is *darker* than the card). All CSS custom properties in
-`css/site.css`.
+`css/site.css`. A state can give a control an edge through `--control-lift`
+(Options and Filter on, Increase Contrast), and a white piece on a white card
+(How to play's chips) takes the hairline `--white-edge`.
 
 | Hex (light) | Variable | Used for |
 |---|---|---|
@@ -728,7 +729,7 @@ and Help.
   **Platform hygiene** (checked against Apple's guidance): text fields keep
   their designed size (13–15px, never larger than the text around them) on
   every screen, and come in two looks only, each one shared rule — on the
-  grey ground or a glass sheet, solid white on `--control-lift` (every
+  grey ground or a glass sheet, solid white and flat (every
   search, the table sheet's search, a field sheet's fields); on a white card,
   sheet or menu, a borderless `--field-fill` fill (a form's fields, the icon
   search, and compact inside a row: a table's Name, a word's edit, the
@@ -754,8 +755,7 @@ and Help.
   The table-index dropdown uses the same tile (22px, `.tindex-icon`, tinted from
   the link's `data-tile`), with the entry count trailing the row as a secondary
   value and its category labels in the same 13px grey header voice.
-  The search field is a 36px solid white rounded button with a 0.5px hairline and a
-  very soft lift (`--control-lift`), styled exactly like the Tables and Options
+  The search field is a 36px solid white rounded button, flat, styled exactly like the Tables and Options
   buttons beside it — never grey, never translucent glass (glass read grey
   over the grey ground). Every search shares it: the reference bar's, Notes'
   and a note's own. Segmented controls: UIKit's grey track (`--seg-track`)
@@ -1014,11 +1014,11 @@ and Help.
     screen), and *white* for every other action (one rule in `css/site.css`:
     `.fc-btn`, `.done-btn`, `.fc-titlebar-btn`, `.tpick-cancel` and the rest
     of its list): Stats, How to play, Print, Hint, Check, Show answer, Edit,
-    Add, a sheet's Cancel, Done and Send. White on the ground or glass with
-    `--control-lift`, the word in the tint at 500 `--fs-small`, 10px corners,
+    Add, a sheet's Cancel, Done and Send. White and flat on the ground
+    or glass, the word in the tint at 500 `--fs-small`, 10px corners,
     36px (40px in the primary's row, `--word-h`), 44pt to a finger. On a
-    white card it takes the fields' fill with no lift: the card sets
-    `--word-fill` / `--word-lift`, since white on white barely shows. Never a
+    white card it takes the fields' fill: the card sets
+    `--word-fill`, since white on white barely shows. Never a
     bare word in the tint -- it didn't read as a button. What stays a word is
     a link: ‹ back (its chevron says so), Forgot password?, Show all inside a
     sentence. A screen's one action, primary or a Dashboard
@@ -1282,7 +1282,7 @@ and Help.
   tooltip can't explain it there. Appearance is in the account menu, and
   Customise at the foot of the Options sheet, beside the tables it edits. **On a phone (≤640px) the masthead is App
   Store style**: no wordmark row, the large screen title is the top of every
-  screen, and one 34px round white account button (`--control-lift`, the sync
+  screen, and one 34px round white account button (flat, the sync
   dot on its corner) sits at the title row's trailing edge (the masthead is
   pinned over it; titles leave 48px for it). It belongs to a section's top
   level: every pushed screen (a back row -- a table, Help, Customise,
@@ -1923,7 +1923,7 @@ yet a Puzzles or Games card is one grey line and opens nothing.
   charts (a tinted card faded into the grey). A header row: the table
   pop-up leading — Customise's `.cv-table-btn` (the table's tile or a list
   glyph, its name, "3 tables" or
-  "2 JLPT levels", ⌃⌄), white on `--control-lift` because it
+  "2 JLPT levels", ⌃⌄), flat white because it
   sits on the ground (it shares `.bar-capsule`'s rule, as Filter),
   opening the table sheet, multi-select (All tables, JLPT level, Recent,
   each category; a ✓ per row, Done) — and **Stats** trailing. With one
@@ -2052,7 +2052,7 @@ yet a Puzzles or Games card is one grey line and opens nothing.
   sentence stacks, its meaning under it.
 
 Secondary buttons everywhere (`.fc-btn`)
-are white rounded buttons with accent text on `--control-lift` — never a grey tint. **Kana**'s group pickers and **Settings**' / **Help**'s
+are white rounded buttons with accent text, flat — never a grey tint. **Kana**'s group pickers and **Settings**' / **Help**'s
 sections are the same white cards; a picker's rows are checkmark rows with inset
 hairlines (the `legend` is floated into flow so a browser doesn't paint the
 card's background from the legend's midline). The sync chip is a tinted rounded rectangle
@@ -2214,7 +2214,7 @@ After each round, once a best on the same words exists, a small split
 rounded rectangle sits before the clock ("−1.4s" on `--right-soft`,
 "+0.9s" on `--wrong-soft`); the progress line under the toolbar
 (Motion › Answer feel) groups its pair segments by round. The board is two columns of solid
-white tiles on the ground (`--control-lift`, `--radius-tile`), at least 56px
+white tiles on the ground (flat, `--radius-tile`), at least 56px
 tall and up to 84px on a tall phone (9.5svh) so the board fills the screen
 rather than leaving its lower half empty, every word centred: the Japanese
 the lead at 20px medium (romaji 16px medium in its place), the English at
@@ -2265,7 +2265,7 @@ game.").
 **Word chain** keeps Listening's toolbar ("3 / 10", ⏸), with *Skip this
 link* first in ⋯. Typed, never tapped:
 the chain so far is a sideways-scrolling row of white chips
-(`--control-lift`, 14px corners) — the written form at 17px, kanji with
+(flat, 14px corners) — the written form at 17px, kanji with
 their furigana, the kana it links on in `--section-strong`, semibold, on a
 `--section-soft` wash with 3px corners (in the furigana when that's where it
 is; 1px apart when two sit side by side) so the link reads at a glance — the newest sliding in from the right. Under it a white card:

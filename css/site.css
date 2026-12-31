@@ -915,7 +915,7 @@ body {
    the grey ground (2026-09-24) -- matching the Tables | Options control.
    Every search, the table sheet's search and a field sheet's fields share it. */
 .search-box, .tpick-search-field, .field-sheet-body .cv-field :is(input, select) {
-  border: 0; /* the edge is the shadow's hairline -- a real border drew it twice */
+  border: 0;
   border-radius: var(--radius-field);
   background: var(--paper);
   box-shadow: var(--control-lift);
@@ -3167,7 +3167,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .br-full { padding: 12px 16px; font: 400 var(--fs-row)/1.45 var(--font-ui); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .br-facts li { padding-top: 10px; padding-bottom: 10px; }
 .br-shot-full { margin-top: var(--list-gap); text-align: center; }
-.br-shot-full img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: var(--radius-button-lg); box-shadow: var(--control-lift); }
+.br-shot-full img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: var(--radius-button-lg); box-shadow: var(--white-edge); }
 @media (hover: hover) {
   .br-item-open:hover { background: var(--row-hover); }
 }
@@ -4289,7 +4289,7 @@ body.hide-english .ctr-en { visibility: hidden; }
   padding: 2px 3px; border-radius: inherit;
 }
 /* 何時 / 何分 is the dial's cap: a white tile over the hands' pivot. */
-.clk-hub .clk-btn { background: var(--paper); box-shadow: var(--control-lift); }
+.clk-hub .clk-btn { background: var(--paper); box-shadow: var(--white-edge); }
 .clk-btn.shape-on { background: color-mix(in srgb, var(--section) 14%, var(--group-ground)); }
 .clk-hub .clk-btn.shape-on { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
 .clk-rd { font-size: var(--fs-furigana); line-height: 1.2; text-align: center; color: var(--furigana); white-space: nowrap; }
@@ -4522,7 +4522,7 @@ body.hide-english .ksd-sub, body.hide-english .ksd-lab { visibility: hidden; }
    neighbours. */
 .clk-btn .shape-ans {
   position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 120px;
-  margin: 0; padding: 3px 7px; box-shadow: var(--control-lift);
+  margin: 0; padding: 3px 7px; box-shadow: var(--white-edge);
 }
 body:not(.is-searching):not(.selftest-mode) .table-section.view-shape[data-view="clock"] .vocab tbody td.clk-cell:has(.shape-on) { z-index: 3; }
 /* Show romaji would open every callout at once over the dial; a tap still does. */
@@ -4731,7 +4731,7 @@ td.day-r1 .day-jp { font-size: var(--fs-jp-lg); }
    a rule, 午後's a shade deeper. */
 td.day-now .day-btn {
   flex-direction: row; flex-wrap: nowrap; white-space: nowrap; justify-content: center; align-items: baseline; column-gap: 5px; min-height: 44px; width: auto;
-  padding: 6px 12px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift);
+  padding: 6px 12px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--white-edge);
 }
 td.day-am .day-btn, td.day-pm .day-btn {
   flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 5px; min-height: 36px; padding: 5px 2px 0;
@@ -6548,7 +6548,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .htp-four-sm .htp-chip { padding: 3px 4px; font-size: var(--fs-furigana); }
 .htp-chip {
   display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; border-radius: var(--radius-button-sm);
-  background: var(--paper); box-shadow: var(--control-lift); color: var(--ink); font-size: var(--fs-caption); line-height: 1.35; white-space: nowrap;
+  background: var(--paper); box-shadow: var(--white-edge); color: var(--ink); font-size: var(--fs-caption); line-height: 1.35; white-space: nowrap;
 }
 .htp-on { box-shadow: 0 0 0 2px var(--section); }
 .htp-ok { background: var(--right-soft); color: var(--right-strong); box-shadow: none; }
@@ -6568,10 +6568,10 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .htp-clue { padding: 2px 4px; border-radius: var(--radius-icon); background: var(--paper); color: var(--muted); font-size: var(--fs-furigana); }
 .htp-field {
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 3px 0 10px; border-radius: var(--radius-chip);
-  background: var(--paper); box-shadow: var(--control-lift); font-size: var(--fs-caption); color: var(--ink);
+  background: var(--paper); box-shadow: var(--white-edge); font-size: var(--fs-caption); color: var(--ink);
 }
 .htp-field-ph { color: var(--faint); }
-.htp-field-ok { box-shadow: var(--control-lift), 0 0 0 2px var(--right); }
+.htp-field-ok { box-shadow: var(--white-edge), 0 0 0 2px var(--right); }
 .htp-go { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--section); color: #fff; font-size: var(--fs-caption); }
 .htp-play { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--tint) 16%, var(--paper)); color: var(--tint); }
 .htp-slot { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: var(--radius-chip); border: 1.5px dashed var(--faint); }
@@ -6660,7 +6660,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    never changes a piece's width or the line's wrap. */
 .fc-sb-placed .fc-fb-mark {
   top: -7px; right: -7px; width: 14px; height: 14px; padding: 2px; border-radius: 50%;
-  background: var(--paper); box-shadow: var(--control-lift);
+  background: var(--paper); box-shadow: var(--white-edge);
 }
 .fc-sb-o1 { order: 1; } .fc-sb-o2 { order: 2; } .fc-sb-o3 { order: 3; } .fc-sb-o4 { order: 4; } .fc-sb-o5 { order: 5; }
 .fc-sb-o6 { order: 6; } .fc-sb-o7 { order: 7; } .fc-sb-o8 { order: 8; } .fc-sb-o9 { order: 9; } .fc-sb-o10 { order: 10; }
@@ -8259,11 +8259,12 @@ button.fc-word-line:active { background: var(--row-press); }
   }
 }
 
-/* Controls that sit on the grey ground (the search field, the Tables |
-   Options control, a segmented control's track): solid white, a 0.5px
-   hairline and a very soft lift -- crisp, not grey. */
-:root { --control-lift: 0 0 0 .5px rgba(24, 24, 40, .12), 0 1px 3px rgba(24, 24, 40, .07); }
-:root[data-theme="dark"] { --control-lift: 0 0 0 .5px rgba(255, 255, 255, .1), 0 1px 3px rgba(0, 0, 0, .4); }
+/* A control on the grey ground (a button, a field, a tile) is flat, as the
+   cards are: its white fill alone sets it apart. --control-lift is the edge
+   a state gives it (Options and Filter on, Increase Contrast).
+   --white-edge outlines a white piece on a white card, where a fill can't. */
+:root { --control-lift: 0 0 #0000; --white-edge: 0 0 0 .5px rgba(24, 24, 40, .2); }
+:root[data-theme="dark"] { --white-edge: 0 0 0 .5px rgba(255, 255, 255, .22); }
 
 /* --- Desktop / tablet frame: no sheet ---------------------------------
    Past phone width the page used to be a bordered white sheet floating on
