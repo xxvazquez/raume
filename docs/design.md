@@ -1841,7 +1841,8 @@ raume's progress bar (`--bar-h`, `--bar-radius`) on `--progress-track`, cut
 into a segment a question (a pair in Match, its rounds set apart by an 8px
 gap), each filling `--right` teal when right first time or `--wrong`
 apricot when missed (the wrap-up bar's `.fc-done-seg-*`). Colour only, as
-the row bars are; the finish card lists each ✓ / ✕. Past 30 segments the
+the row bars are; the finish card lists each ✓ / ✕. A Sentences miss comes back at the
+end, so it adds a segment, and one to the count. Past 30 segments the
 gaps close into one bar. No streak meter, no second header.
 
 Every control takes the same focus ring: a 2px `--section` outline at a 2px

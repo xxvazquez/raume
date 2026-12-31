@@ -1064,6 +1064,15 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         box.setAttribute("aria-valuemax", total);
         box.setAttribute("aria-valuenow", 0);
       },
+      // A question that comes back at the end: one more segment to fill.
+      add: function () {
+        var box = el(), last = box && box.lastElementChild;
+        if (!last) return;
+        last.insertAdjacentHTML("beforeend", '<i class="fc-mt-seg"></i>');
+        var n = box.querySelectorAll(".fc-mt-seg").length;
+        box.classList.toggle("fc-mt-prog-dense", n > 30);
+        box.setAttribute("aria-valuemax", n);
+      },
       mark: function (right) {
         var box = el(), seg = box && box.querySelectorAll(".fc-mt-seg")[at];
         marks.push(!!right);
@@ -2167,7 +2176,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var particles = state.exercise === "particles", verbform = state.exercise === "verbform", meaning = state.exercise === "meaning", exercise = state.exercise;
     // Particles: `filled` holds each blank's choice (null while empty).
     var filled;
-    function count() { setCount(countEl, Math.min(at + 1, total), total); }
+    // A miss adds its second go to the count, as it does to the line.
+    function count() { setCount(countEl, at + 1, at + queue.length); }
     function q() { return queue[0]; }
     function tileHtml(cur, i, cls) {
       return '<button type="button" class="fc-sb-tile' + (cls || "") + '" data-t="' + i + '" lang="ja">' +
@@ -2257,7 +2267,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var right = cur.word.blanks.every(function (i, b) { return particleOk(cur.word.jp[i], filled[b]); });
       drawBlanks(true);
       if (right) {
-        if (!retried[cur.word.id]) prog.mark(true);
+        prog.mark(true);
         if (!retried[cur.word.id]) score++;
         showWhole(true);
         return;
@@ -2325,7 +2335,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       answerFeel(rightBtn, btn);
       boardEl.querySelector(".fc-sp-line").innerHTML = verbLineHtml(cur, cur.grid.choices[cur.grid.answer]);
       if (right) {
-        if (!retried[cur.word.id]) prog.mark(true);
+        prog.mark(true);
         if (!retried[cur.word.id]) score++;
         showWhole(true);
         return;
@@ -2357,7 +2367,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (btn && !right) btn.classList.add("fc-mt-wrong");
       answerFeel(rightBtn, btn);
       if (right) {
-        if (!retried[cur.word.id]) prog.mark(true);
+        prog.mark(true);
         if (!retried[cur.word.id]) score++;
         showWhole(true);
         return;
@@ -2517,7 +2527,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var right = cur.word.answers.indexOf(built) !== -1;
       var line = boardEl.querySelector(".fc-sb-line");
       if (right) {
-        if (!retried[cur.word.id]) prog.mark(true);
+        prog.mark(true);
         line.classList.add("fc-sb-right");
         settle(placed);
         if (!retried[cur.word.id]) score++;
@@ -2531,8 +2541,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // A miss, built or asked for: the sentence comes back once at the end.
     function miss() {
       var cur = q();
+      prog.mark(false);
       if (!retried[cur.word.id]) {
-        prog.mark(false);
+        prog.add();
         missed.push(cur.word);
         retried[cur.word.id] = true;
         queue.push(cur);
@@ -2611,7 +2622,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         queue = saved.queue.map(function (i) { return p.questions[i]; });
         at = saved.at; score = saved.score;
         missed = saved.missed.map(function (i) { return p.questions[i].word; });
-        saved.retried.forEach(function (i) { retried[p.questions[i].word.id] = true; });
+        saved.retried.forEach(function (i) { retried[p.questions[i].word.id] = true; prog.add(); });
         prog.replay(saved.marks);
       }
       render();

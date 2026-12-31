@@ -9005,6 +9005,11 @@ async function main() {
     document.querySelector("#fcPanelGames .fc-ls-next").click();
     return ok && sbQ() !== sbFirst.word.clue;
   })());
+  const sbSegs = () => [document.querySelectorAll("#fcGameProg .fc-mt-seg").length, document.querySelectorAll('#fcGameProg [class*="fc-done-seg"]').length];
+  check("a miss's second go is one more in the count and on the line, so the line only fills on the last answer", (() => {
+    const n = xw.state.puzzle.questions.length;
+    return document.getElementById("fcLsCount").textContent === "2 / " + (n + 1) && sbSegs().join() === (n + 1) + ",1";
+  })());
   check("the right order washes the line sage; under it only the romaji (the line is the sentence), with Next", (() => {
     const w = sbCur().word;
     w.tiles.forEach((t, i) => sbTap(i));
@@ -9015,13 +9020,14 @@ async function main() {
     document.querySelector("#fcPanelGames .fc-ls-next").click();
     return ok;
   })());
-  let sbRevealOk = null;
+  let sbRevealOk = null, sbLeft = null;
   for (let k = 0; k < 80 && !document.querySelector("#fcPanelGames .fc-mt-done"); k++) {
     const w = sbCur().word;
     // The missed sentence's second go: one piece, then Show answer.
     if (w.id === sbFirst.word.id && sbRevealOk === null) {
       const first = sbCur().order[0];
       sbTap(first);
+      sbLeft = sbSegs();
       document.querySelector("#fcPanelGames .fc-sb-reveal").click();
       const given = document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-given").length;
       sbRevealOk = sbSettled() === w.answer && given === w.tiles.length - 1
@@ -9029,6 +9035,7 @@ async function main() {
     } else w.tiles.forEach((t, i) => sbTap(i));
     document.querySelector("#fcPanelGames .fc-ls-next").click();
   }
+  check("the line still has a segment to fill at the missed sentence's second go", !!sbLeft && sbLeft[1] === sbLeft[0] - 1);
   check("Show answer on Build: the pieces I placed are marked, the rest arrive in the line, all in the right order", sbRevealOk === true);
   check("the end scores first-time sentences, lists the one to build again, and logs a sentences game", (() => {
     const done = document.querySelector("#fcPanelGames .fc-mt-done");
