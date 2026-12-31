@@ -741,8 +741,10 @@ and the same licence. The `raume` name, wordmark and logo are reserved: see
 
 Third-party parts keep their own licences:
 
-- **`ts-fsrs`, `supabase-js`**: MIT (`vendor/*.LICENSE.txt`).
-- **Lucide-derived icons**: ISC (`vendor/*.LICENSE.txt`).
+- **`ts-fsrs`, `supabase-js`** and the code bundled in them: MIT and BSD
+  (`vendor/*.LICENSE.txt`).
+- **Fit to my reviews**: ported from `fsrs-rs`, BSD (`vendor/*.LICENSE.txt`).
+- **Lucide-derived icons**: ISC and MIT (`vendor/*.LICENSE.txt`).
 - **Inter**: SIL Open Font License (`fonts/*.LICENSE.txt`).
 - **Kanji and kana stroke order** (`data/kanji-strokes.js`,
   `data/kana-strokes.js`): adapted from [KanjiVG](http://kanjivg.tagaini.net),
@@ -759,8 +761,9 @@ Third-party parts keep their own licences:
   stays under CC BY-SA.
 - **JLPT levels and word lists** (`data/jlpt-words.js`): from Jonathan Waller's
   [JLPT Resources](http://www.tanos.co.uk/jlpt/),
-  [CC BY](https://creativecommons.org/licenses/by/4.0/), via
+  CC BY, via
   [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks),
   MIT (`data/jlpt-words.LICENSE.txt`).
 - **Pronunciation audio** (`audio/*.mp3`): generated with
-  [VOICEVOX](https://voicevox.hiroshiba.jp/), voice VOICEVOX:四国めたん.
+  [VOICEVOX](https://voicevox.hiroshiba.jp/), voice VOICEVOX:四国めたん;
+  reusing a clip needs that credit and follows the terms in [`NOTICE`](NOTICE).

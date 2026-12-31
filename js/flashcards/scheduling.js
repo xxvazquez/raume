@@ -49,6 +49,8 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // -----------------------------------------------------------------------
   // Fit to my reviews: the first stage of the official FSRS-6 optimizer
   // (fsrs-rs parameter_initialization.rs, "pretrain"), ported line for line.
+  // Copyright (c) 2023, Open Spaced Repetition; BSD-3-Clause, in
+  // vendor/fsrs-rs.LICENSE.txt.
   // It fits only how long a new card lasts after its first answer -- w[0..3]
   // -- from each card's first review a day or more later; the other 17
   // weights need the full optimizer and stay the defaults. With little

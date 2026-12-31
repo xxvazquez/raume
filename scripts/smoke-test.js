@@ -3476,7 +3476,8 @@ async function main() {
       && document.querySelector(".help-about > p:last-of-type").classList.contains("help-version") && !!document.querySelector(".help-about .brand-lockup"));
   check("About raume holds Support raume (Ko-fi, a new tab) and the licences", (() => {
     const a = document.querySelector('.help-about a[href="https://ko-fi.com/raume"]');
-    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 7;
+    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 8
+      && /VOICEVOX:四国しこくめたん/.test(document.querySelector(".help-about").textContent);
   })());
   check("Help keeps the tab it was opened from lit, under the same \"‹ Vocabulary\" back",
     document.querySelector("#helpPage > .utility-back").textContent === "Vocabulary"

@@ -20,5 +20,5 @@ left out.
 
 As adaptations, data/kanji-strokes.js and data/kana-strokes.js are
 distributed under the same Creative Commons Attribution-Share Alike 3.0
-licence. They are the only files in this repository under that licence; everything else is covered by LICENSE
-and NOTICE.
+licence. They are the only files in this repository under that licence; everything else is covered by LICENSE.md,
+LICENSE-CONTENT.md and NOTICE.

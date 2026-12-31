@@ -39,5 +39,8 @@ The copyright line is in [`NOTICE`](NOTICE).
 - `data/jlpt-words.js`: the JLPT word lists, from Jonathan Waller's JLPT
   Resources under CC BY (see `data/jlpt-words.LICENSE.txt`). The JLPT levels in
   `data/vocabulary.js` are based on the same lists.
-- The pronunciation audio in `audio/`, made with VOICEVOX (see `NOTICE`).
+- The dictionary glosses quoted in `docs/japanese-audit.json`, from JMdict
+  under CC BY-SA 4.0 (see `NOTICE`).
+- The pronunciation audio in `audio/`, made with VOICEVOX and under its
+  terms and the voice library's (see `NOTICE`).
 - The raume name, wordmark and logo, which are reserved (see `NOTICE`).
