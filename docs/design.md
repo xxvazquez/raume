@@ -1127,7 +1127,8 @@ and Help.
     grey wash blended into the ground, and a section wash clashed with a row's
     tile (sage read khaki); every tappable list row, vocab rows included, and menu
     item shares the pair, the menus their `-overlay` twins) runs edge
-    to edge and rounds with the card, and hides the hairlines it touches;
+    to edge and rounds with the card, hides the hairlines it touches and deepens
+    the row's icon tile, which would sink into it;
     44px rows, hairlines inset 16px from the leading edge.
   - **Touch has no hover.** Every `:hover` rule sits behind
     `@media (hover: hover)` (a mouse or an iPad trackpad): iOS Safari leaves a

@@ -1642,6 +1642,10 @@ body.table-screen #vocabulary .table-section.screen-open[data-state-filter="tric
   }
 }
 :root[data-theme="dark"] { --tile-k: 80%; --tile-fill: 30%; --tile-glyph: 45%; --tile-deep: #fff; }
+/* A row lit under a pointer or finger deepens its icon tile: at rest the
+   pale tile sinks into the lavender fill. */
+@media (hover: hover) { :is(button, a, label):hover > * { --tile-fill: 52%; --tile-glyph: 34%; } }
+:is(button, a, label):active > * { --tile-fill: 52%; --tile-glyph: 34%; }
 [data-tile="green"] { --tile: var(--tile-green); }   [data-tile="orange"] { --tile: var(--tile-orange); }
 [data-tile="blue"] { --tile: var(--tile-blue); }     [data-tile="indigo"] { --tile: var(--tile-indigo); }
 [data-tile="purple"] { --tile: var(--tile-purple); } [data-tile="teal"] { --tile: var(--tile-teal); }
