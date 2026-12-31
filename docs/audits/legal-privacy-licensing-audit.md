@@ -1,0 +1,243 @@
+# Legal, privacy and licensing audit
+
+Audited 2026-12-31, at `ac7d19e6` and the live site. A reading of the code, the
+terms and the law, not legal advice, and not a statement that raume is
+compliant. Each legal point is marked:
+
+- **Required**: a law or licence asks for it.
+- **Good practice**: sensible, not demanded.
+- **Uncertain**: open to interpretation; section H lists these for a lawyer.
+
+How raume is run, which decides most of what follows:
+
+- I built it for my own use, free and noncommercial.
+- Two accounts exist, mine and that of one person close to me. New sign-ups are
+  off on the server.
+- The site and the repository are public, so anyone can open it as a guest.
+
+## A. Executive summary
+
+**Nothing critical was found.** Account data is closed to anyone not signed in,
+sign-ups are refused by the server, and there are no analytics, ads or cookies.
+No consent banner, terms of use or impact assessment looks necessary.
+
+| # | Finding | Severity | State |
+| - | ------- | -------- | ----- |
+| 1 | Licence notices missing for code bundled or ported: `fsrs-rs`, `srs-kit`, `phoenix`, `iceberg-js`, Feather | High | Fixed |
+| 2 | The voice behind the recordings wasn't credited in the app | High | Fixed |
+| 3 | The Journal stayed readable on a device after signing out | Medium | Fixed |
+| 4 | Marks, games, word edits and preferences left after signing out pass to the next account on that browser | Medium | Open, needs my decision |
+| 5 | The privacy note left out the browser's online voices and that sign-ups are closed | Medium | Fixed |
+| 6 | No contact shown for privacy questions | Low | Open, needs my decision |
+| 7 | JLPT, JMdict and furigana credits imprecise | Low | Fixed |
+| 8 | The page could connect to any Supabase project; a workflow had no permission limit | Low | Fixed |
+
+## B. Processing inventory
+
+| Data | Purpose | Where | Who receives it | Legal basis, if the GDPR applies | Kept | Control |
+| ---- | ------- | ----- | --------------- | -------------------------------- | ---- | ------- |
+| Email, password hash, sign-in records | Signing in | Supabase Auth | Supabase | Contract / providing the account, Art 6(1)(b) | Until I delete the account | Reset password; deletion in the Supabase dashboard |
+| Cards, reviews, kana, streak | Scheduling study | `flashcards`, `review_logs`, `kana_*`, `flashcard_settings` | Supabase | Art 6(1)(b) | Same | Backup file; reviews are never deleted one by one |
+| Games, quiz, words known | Stats | `stat_records` | Supabase | Art 6(1)(b) | Same | Backup file; reset per game |
+| Use counts: screens, controls, active time, hours, device type | Seeing how I use raume | `stat_records`, kind `use` | Supabase | Legitimate interest, Art 6(1)(f) | Same | Shown in Stats; **not in the backup file** |
+| Journal, class notes, books, pictures | Writing and reading | `journal_entries`, `notes` | Supabase | Art 6(1)(b); may hold sensitive content | Until deleted | Edit, delete, backup file |
+| My words, tables, links, preferences | Personalising | `custom_*`, `flashcard_settings` | Supabase | Art 6(1)(b) | Until deleted | Edit, delete, backup file |
+| Problem reports, screenshot, device, build | Fixing bugs | `bug_reports` | Supabase | Legitimate interest | Until deleted | Delete in My Reports |
+| A guest's progress, Journal, reports | Using raume without an account | `localStorage`, IndexedDB | Nobody | None needed by me: I never receive it | Until the site's data is cleared | Backup file; clear the site's data |
+| Visitors' IP addresses | Security, by GitHub | GitHub's logs | GitHub | GitHub's own; see C | Not stated by GitHub | GitHub |
+| A word with no recording, spoken aloud | Pronunciation | The browser's voice | Possibly the browser's maker | A feature I ask for with a tap | Unknown | Only recorded words avoid it |
+
+Checked in the code: a guest makes no request beyond the site's own files (except
+that voice); the service worker never caches Supabase traffic (`sw.js`, the
+`fetch` handler returns on another origin); use counts are gathered only signed
+in and on the deployed site (`js/flashcards/use-counts.js`).
+
+## C. GDPR assessment
+
+**Does it apply?**
+
+- **The two accounts: probably not, for me.** Art 2(2)(c) leaves out purely
+  personal or household activity, and recital 18 mentions online activity. Two
+  people who know each other, closed sign-ups and private rows fit that. The
+  Court reads it narrowly (*Lindqvist* C-101/01, *Ryneš* C-212/13), and a public
+  site with a donation link is the argument against. **Uncertain.** Supabase
+  stays bound either way.
+- **Public visitors: the exemption probably doesn't reach them,** but the only
+  data is GitHub's IP log, which I can't see. GitHub keeps it for its own
+  security, which points to GitHub as controller; *Wirtschaftsakademie*
+  (C-210/16) and *Fashion ID* (C-40/17) leave room for a joint role.
+  **Uncertain**, so the site says that it happens.
+
+If it did apply, this is where raume stands:
+
+| Article | Finding |
+| ------- | ------- |
+| 5 Principles | Minimal data. Free text is only what I write. Use counts are the one optional set. No retention limit: accounts last until deleted |
+| 6, 7 Legal basis | Consent isn't the right basis for any of it, so there's nothing to withdraw |
+| 9 Special categories | No field asks for any. A diary can hold some, so it's treated as sensitive in F |
+| 12–13 Information | Help › About › Privacy, readable before signing in. It lacks a contact, retention and the right to complain to UODO |
+| 15, 20 Access, portability | Back up & restore writes every account table as JSON, less the use counts |
+| 16 Rectification | Everything I write can be edited. The email changes only in the dashboard |
+| 17 Erasure | No button in the app. Deleting the user in the Supabase dashboard removes the rows of all 11 tables: each `user_id` is `on delete cascade` in `supabase/schema.sql`. Raume puts no files in Supabase Storage. Backup files I saved are mine to delete |
+| 18, 21 Restriction, objection | By asking me; enough for two accounts |
+| 25, 32 By design, security | Owner-only rows, closed sign-ups, strict content policy. See F |
+| 28 Processor | Supabase's data processing addendum is part of its terms; no separate signature |
+| 30 Records | Regular accounts would probably need a simple record. Section B serves |
+| 33 Breach | If a breach happened: change passwords, tell the other person, and UODO within 72 hours if the GDPR applies and there is a risk |
+| 35 Impact assessment | Not needed as I read it: two people, no large scale, no profiling with effects, no monitoring of the public |
+| 37 Data protection officer | Not required |
+| 44–49 Transfers | The database is in the EU: its address belongs to Amazon's Ireland region (`eu-west-1`). Supabase contracts from Singapore, with US support and mostly US subprocessors, so access from outside the EEA is possible; its addendum relies on standard contractual clauses |
+
+**Supabase, as published:** no automatic backups on the Free plan, API and
+database logs for a day, sign-in audit logs for 24 hours, and a pause after a
+week of low activity. Which plan the project is on is only visible in the
+dashboard.
+
+## D. Documents
+
+| Document | Needed? | State |
+| -------- | ------- | ----- |
+| Privacy notice | **Good practice**; **Required** only if I count as a controller | A short note in Help › About, now accurate. Add a contact, and one line on deletion |
+| Cookie or storage banner | **Not required.** Art. 399(3) of the Polish Electronic Communications Law lifts both consent and information for storage needed by a service the user asked for. Progress, settings, sign-in and offline files are that. No tracking is stored | None, rightly |
+| Terms of use (*regulamin*) | **Probably not.** The e-services act of 18 July 2002 covers those acting for gain or professionally, even on the side (art. 2(6)). A free personal site plausibly falls outside; the donation link makes it **Uncertain** | None |
+| Provider's name and address (art. 5 of that act, art. 5 of Directive 2000/31) | Same test as above, **Uncertain** | My name is in `NOTICE`; no address or email |
+| Software licence | **Good practice** | `LICENSE.md`, the official text |
+| Content licence | **Good practice** | `LICENSE-CONTENT.md` |
+| Third-party notices | **Required** by those licences | Complete with this audit's fixes |
+| Impact assessment, accessibility statement, trader information | **Not required** | None |
+
+Consumer law needs a trader; the European Accessibility Act needs a consumer
+service, and exempts microenterprises. The Digital Omnibus proposal
+(2025/0360(COD)) would change some storage rules but isn't law.
+
+## E. Licensing matrix
+
+| Component | Licence | Asks for | State |
+| --------- | ------- | -------- | ----- |
+| raume's code | PolyForm Noncommercial 1.0.0 | Terms and the Required Notice travel with it | OK. Source-available, not "open source" |
+| raume's content | CC BY-NC-SA 4.0 | Credit, noncommercial, share alike | OK |
+| Name, wordmark, logo | Reserved | | OK. Not a registered trade mark claim |
+| `vendor/ts-fsrs.js` 6.0.1, with srs-kit 1.0.1 | MIT, BSD-3-Clause | Both notices | **Fixed**: srs-kit's was missing |
+| `vendor/supabase.js` 2.120.0, with phoenix and iceberg-js | MIT | All three notices | **Fixed**: two were missing |
+| Fit to my reviews, ported from fsrs-rs | BSD-3-Clause | Notice in the source | **Fixed**: none was there |
+| Icons, from Lucide and Feather | ISC, MIT | Both notices | **Fixed**: Feather's was missing |
+| Inter | SIL OFL 1.1 | Licence shipped | OK, file unmodified |
+| Stroke order, KanjiVG | CC BY-SA 3.0 | Credit, changes, share alike | OK, its own files |
+| `data/kanji-readings.js`, JMdict via JmdictFurigana | CC BY-SA 4.0 | Credit in the app with a link; a routine for updating | Credit OK, link now goes to the licence. Update routine: open, below |
+| `data/word-readings.js` | My own, checked against JmdictFurigana | Credit, to be safe | **Fixed**: named in `NOTICE` |
+| `data/pitch-accents.js`, Kanjium | CC BY-SA 4.0 | Credit, share alike | OK |
+| JLPT lists, Jonathan Waller | CC BY, no version stated | Credit | **Fixed**: 4.0 had been assumed |
+| JLPT editions: open-anki-jlpt-decks, yomitan-jlpt-vocab | MIT; CC BY-SA 4.0 | Notice; credit | **Fixed**: the second one's licence is now named. Only a word's level number was taken from it |
+| Recordings, VOICEVOX:四国めたん | VOICEVOX's and the voice library's terms | Credit where users can find it; terms passed on; no harmful, political or religious use | **Fixed**: now in Help › About, terms in `NOTICE` |
+| Tatoeba | CC BY 2.0 FR | Author named if text is reused | OK: 17 records of ids, usernames and licence, no text |
+| OJAD, Wiktionary | Study use; CC BY-SA 4.0 | | OK: used to confirm facts |
+| Books and class material | Their publishers' | | Not in the repository. Kept only in private accounts |
+
+**Do they fit together?** Yes. Each share-alike dataset keeps its own file and
+licence beside mine, which Creative Commons treats as a collection. MIT, ISC, BSD
+and OFL allow noncommercial projects. A word's JLPT level is a single number
+inside my own table; treating it as a fact with credit is my reading, not a
+settled point. Database rights: the CC 4.0 licences cover them, the 3.0 and
+unversioned ones less clearly.
+
+**JMdict's updating clause.** EDRDG asks sites that use its files to have a way of
+updating them. `data/kanji-readings.js` is a small fixed extract, and no exception
+is written for that. Comparing it with a new release once a year would answer it.
+
+## F. Security and privacy findings
+
+### What holds
+
+- **Row access:** every table has row-level security with one owner-only policy.
+  Asked live without signing in, all 11 returned zero rows.
+- **Sign-ups:** the live server reports them disabled, with email the only
+  method.
+- **Secrets:** none in the files or the history. The one key there is the public
+  one, meant to be seen.
+- **Content policy:** scripts only from the site, no inline code or styles.
+- **Notes:** pasted and uploaded HTML goes through an allowlist, or into a frame
+  where no script can run.
+- **Dependencies:** `npm audit` finds nothing. The browser loads no outside
+  script.
+- **Deploys:** the Pages workflow has the least permissions it needs.
+
+### Findings
+
+| # | Severity | Evidence | Impact | Correction |
+| - | -------- | -------- | ------ | ---------- |
+| 3 | Medium | `js/journal.js` kept `raume-journal-v1:<account>` after signing out, while notes and cards were removed | Anyone using that browser later could read the diary from its storage | **Fixed**: signing out removes it, except days still waiting to sync. Tested in `scripts/sync-test.js` |
+| 4 | Medium | `raume-kanji-known`, `raume-puzzle-runs`, `raume-quiz-answers`, `raume-word-edits`, `raume-table-custom`, the synced preferences and `raume-journal-drafts` belong to the browser, not an account. `pushStats(localStats())` in `js/flashcards/data-ops.js` sends them to whoever signs in next | If both accounts are ever used in one browser, one person's stats and preferences mix into the other's | **Open.** Tie them to the account and clear them on signing out. It changes how stats and guest data move, so it needs my yes. Until then: one browser, one account |
+| 5 | Medium | `js/shared.js` could pick Google's voice in Chrome, which works online | A word of mine would leave the device while the note said it stays | **Fixed**: a voice on the device always comes first, and the note mentions the rest |
+| 8 | Low | `connect-src https://*.supabase.co` in `index.html`; no `permissions` in `generate-audio.yml` | Wider than needed if something else went wrong | **Fixed**: this project only; read-only |
+| 9 | Low | All my GitHub Pages sites share one address, `xxvazquez.github.io`, so one browser storage | A flaw in another of them could read raume's sign-in | **Open.** No outside scripts were found on the live ones. Keep it so, or give raume its own domain (which starts its storage afresh) |
+| 10 | Low | Uploaded HTML notes may load pictures and styles from the web (`notes-frame.html`) | Opening one can tell that server my IP address | **Open.** Only files I upload myself |
+| 11 | Low | The sign-in stays in `localStorage`, the usual way for a static site | Readable by any script that got in | Accepted: the content policy is the guard |
+| 12 | Low | Workflow actions and the voice engine image are pinned to tags, not exact versions | A hijacked tag would run in the build | **Optional**: pin the commits |
+
+**Is it safe for a private diary?** Reasonably, for two trusted people. The diary
+isn't end-to-end encrypted: Supabase, and I as the project's owner, can
+technically read both accounts' text. The other person should know that.
+
+## G. Remediation plan
+
+| Level | Item |
+| ----- | ---- |
+| Critical | None |
+| High | Findings 1 and 2, fixed |
+| Medium | 3 and 5, fixed. **4: decide whether to separate the two accounts on one browser** |
+| Low | 7 and 8, fixed. **6: choose a contact** (an email made for it, or GitHub issues, now off). 9, 10, 12: optional. Yearly JMdict comparison |
+
+## H. Release readiness
+
+**For how it's used now, two private accounts and a public guest mode, I found
+nothing that should take it offline.** That is a judgement on the evidence here,
+not a certificate.
+
+- **Satisfactory:** access control, closed sign-ups, no tracking, licence
+  structure, third-party notices.
+- **Still to do:** finding 4 before both accounts share a browser; a contact line.
+- **Opening sign-ups would change the answer.** It would need a full privacy
+  notice, deletion from inside the app, a retention period, a fresh look at terms
+  of use, and finding 4 fixed first.
+
+**For a Polish / EU lawyer, by weight:**
+
+1. Does the donation link bring raume under the e-services act, and so require my
+   name, address and email on the site?
+2. Am I a joint controller for GitHub's visitor logs?
+3. Does the household exemption cover the two accounts?
+
+**Not verified:**
+
+- Isolation between two signed-in accounts was read from the policies in
+  `supabase/schema.sql`, not tried live. The live tables are assumed to match it.
+- Dashboard-only facts: plan, password rules, redirect addresses, who else has
+  access to the project.
+- Waller's site was down; an archived copy of his terms was read.
+- The recordings' voice comes from the script and the commit that made them; the
+  files don't say.
+
+## Sources
+
+- **Law:** [GDPR](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679) ·
+  [Polish Electronic Communications Law, art. 399](https://eli.gov.pl/api/acts/DU/2024/1221/text.html/dzial%3DVII/rozdzial%3D5/art%3D399) ·
+  [e-services act](https://eli.gov.pl/api/acts/DU/2024/1513/text.html), [2026 amendment](https://eli.gov.pl/eli/DU/2026/1296) ·
+  [Directive 2000/31](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32000L0031) ·
+  [Accessibility Act](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) ·
+  [UODO's impact assessment list](https://eli.gov.pl/api/acts/MP/2019/666/text/I/M20190666.pdf)
+- **Cases:** [Lindqvist](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62001CJ0101) ·
+  [Ryneš](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62013CJ0212) ·
+  [Wirtschaftsakademie](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62016CJ0210) ·
+  [Fashion ID](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62017CJ0040)
+- **Guidance:** [EDPB 07/2020](https://www.edpb.europa.eu/system/files/documents/2023-10/EDPB_guidelines_202007_controllerprocessor_final_en.pdf) ·
+  [EDPB 2/2023](https://www.edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf) ·
+  [WP194](https://ec.europa.eu/justice/article-29/documentation/opinion-recommendation/files/2012/wp194_en.pdf)
+- **Providers:** [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) ·
+  [Supabase addendum](https://supabase.com/legal/customer-resources/data-processing-addendum),
+  [subprocessors](https://supabase.com/legal/subprocessor-list/December-30-2026.pdf),
+  [plans](https://supabase.com/pricing), [deleting users](https://supabase.com/docs/guides/auth/managing-user-data)
+- **Licences:** [EDRDG](https://www.edrdg.org/edrdg/licence.html) · [KanjiVG](https://kanjivg.tagaini.net) ·
+  [Kanjium](https://github.com/mifunetoshiro/kanjium) · [VOICEVOX](https://voicevox.hiroshiba.jp/term/) ·
+  [voice library](https://zunko.jp/con_ongen_kiyaku.html) · [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) ·
+  [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs/blob/main/LICENSE) ·
+  [PolyForm](https://polyformproject.org/licenses/noncommercial/1.0.0)

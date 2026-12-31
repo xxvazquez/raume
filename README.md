@@ -727,6 +727,7 @@ full `npm test` pass (`.github/workflows/pages.yml`); a failure stops it.
 | [`docs/sentence-checks.md`](docs/sentence-checks.md) | How each sentence is checked, reviewed, sourced |
 | [`docs/japanese-audit.md`](docs/japanese-audit.md)   | How raume's Japanese is audited, and its limits |
 | [`docs/supabase-setup.md`](docs/supabase-setup.md)   | Setting up the optional account backend         |
+| [`docs/audits/`](docs/audits/legal-privacy-licensing-audit.md) | Privacy, licences and security, audited |
 
 ---
 
