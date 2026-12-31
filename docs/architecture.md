@@ -870,6 +870,9 @@ All prefixed `raume-`:
   newest first, at most four; browser-local)
 - `raume-import-flags` — the imported words Customise › Import lists as not
   matching raume's tables (row ids; browser-local, dropped as each is fixed)
+- `raume-custom-vocab-moved-v1` — the guest words each account has taken in
+  (`{ <user id>: [row ids] }`; browser-local), so one deleted later isn't sent
+  again from the guest copy
 - `raume-use` — the use counts not yet confirmed by the account (`{ device,
   users: { <user id>: { <day>: row } } }`; browser-local, see Use counts)
 - `raume-journal-v1:<user id | guest>` — the Journal's days on this device (see

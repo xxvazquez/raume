@@ -142,6 +142,17 @@ window.RaumeStudy.customVocab = (function () {
     try { return sanitize(JSON.parse(window.localStorage.getItem(GUEST_KEY) || "null")); }
     catch (e) { return blank(); }
   }
+  // The guest words each account has already taken in (id lists by user id):
+  // one the account lacks after that was deleted, here or on another device,
+  // so it isn't sent again. The guest's own copy stays as it is.
+  var MOVED_KEY = "raume-custom-vocab-moved-v1";
+  function movedGuests() {
+    try { return JSON.parse(window.localStorage.getItem(MOVED_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function userId() {
+    var fc = window.RaumeStudy.flashcards, ops = fc && fc.dataOps, u = ops && ops.currentUser && ops.currentUser();
+    return u ? u.id : null;
+  }
   function persist() {
     window.RaumeStudy.shared.keep(key(), JSON.stringify(load()));
   }
@@ -871,7 +882,10 @@ window.RaumeStudy.customVocab = (function () {
     owedRows.forEach(function (r) { owedById[r.id] = r; });
     remoteData.rows = remoteData.rows.map(function (r) { return owedById[r.id] || r; });
     owedRows.forEach(function (r) { if (!haveRow[r.id]) { haveRow[r.id] = true; extraRows.push(r); } });
-    readGuest().rows.forEach(function (r) { if (!haveRow[r.id] && !gone[r.id]) { haveRow[r.id] = true; guestRows.push(r); } });
+    var guests = readGuest().rows, uid = userId(), moved = movedGuests(), taken = (uid && moved[uid]) || [];
+    guests.forEach(function (r) {
+      if (!haveRow[r.id] && !gone[r.id] && taken.indexOf(r.id) === -1) { haveRow[r.id] = true; guestRows.push(r); }
+    });
     var extraTables = mine.tables.filter(function (t) { return owed[t.id] && !haveTable[t.id]; });
     var next = { tables: remoteData.tables.concat(extraTables), rows: remoteData.rows.concat(extraRows, guestRows) };
     // Nothing new, as on most launches: what's on the page stays untouched.
@@ -883,7 +897,12 @@ window.RaumeStudy.customVocab = (function () {
       refreshApp();
     }
     // Guest words move into the account here; owed ones are already queued.
-    if (remote && guestRows.length) { try { remote.addRows(guestRows); } catch (e) {} }
+    if (remote && guestRows.length) { try { remote.addRows(guestRows); } catch (e) { return; } }
+    var now = taken.concat(guests.map(function (r) { return r.id; }).filter(function (id) { return taken.indexOf(id) === -1; }));
+    if (remote && uid && now.length > taken.length) {
+      moved[uid] = now;
+      window.RaumeStudy.shared.keep(MOVED_KEY, JSON.stringify(moved));
+    }
   }
 
   // ---- reads for the UI --------------------------------------------

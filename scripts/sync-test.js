@@ -855,6 +855,27 @@ const byId = (list, id) => list.find(x => x.id === id);
     w6.close();
   }
 
+  console.log("Guest words after sign-in");
+  {
+    const accG = makeAccount(), devG = makeDevice();
+    accG.deletes = true;
+    accG.db.flashcard_settings = [{ user_id: "u" }];
+    const guest = id => ({ id, tableId: "1", jp: [{ text: "ぬぬ" + id.slice(-1) }], romaji: "nunu", english: id, sort: 1 });
+    devG.text.set("raume-custom-vocab-guest-v1", JSON.stringify({ tables: [], rows: [guest("cv-a"), guest("cv-b"), guest("cv-c")] }));
+    const wG = await openWindow(devG, accG, "u"), opsG = wG.RaumeStudy.flashcards.dataOps, cvG = wG.RaumeStudy.customVocab;
+    const has = () => accG.db.custom_rows.map(r => r.id).sort().join() + " / " + cvG.customRows().map(r => r.id).sort().join();
+    await wait(200);
+    check("a guest's words move into the account", has() === "cv-a,cv-b,cv-c / cv-a,cv-b,cv-c");
+    cvG.deleteRow("cv-a");
+    await opsG.syncCvOutbox();
+    accG.db.custom_rows = accG.db.custom_rows.filter(r => r.id !== "cv-b"); // deleted on another device
+    await opsG.fetchAllFromServer();
+    await opsG.syncCvOutbox();
+    check("...and one deleted since, here or elsewhere, stays deleted", has() === "cv-c / cv-c", has());
+    check("...with the guest's own copy untouched", JSON.parse(devG.text.get("raume-custom-vocab-guest-v1")).rows.length === 3);
+    wG.close();
+  }
+
   console.log("An open table while its words change");
   {
     const LOGIN = "sb-raume-auth-token", acc7 = makeAccount(), dev7 = makeDevice(), T = "ct-mine";
