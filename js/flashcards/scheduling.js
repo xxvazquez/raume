@@ -994,7 +994,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     getScheduler: getScheduler, wordScheduler: wordScheduler, fitFirstStabilities: fitFirstStabilities, cleanFirstStabilities: cleanFirstStabilities, FIT_MIN_CARDS: FIT_MIN_CARDS, DEFAULT_W: DEFAULT_W, previewRatings: previewRatings, applyRating: applyRating,
     fsrsRowFields: fsrsRowFields,
     studyableCards: studyableCards, onePerWord: onePerWord,
-    hiddenWordKeys: hiddenWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, scopeLesson: scopeLesson, studyLessons: studyLessons, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards, countedCards: countedCards,
+    hiddenWordKeys: hiddenWordKeys, markedWordKeys: markedWordKeys, studyTables: studyTables, studyLevels: studyLevels, scopeLevel: scopeLevel, scopeLesson: scopeLesson, studyLessons: studyLessons, studyScope: studyScope, scopeTest: scopeTest, scopedCards: scopedCards, countedCards: countedCards,
     masteredVocab: masteredVocab, wordSkills: wordSkills, skillDirections: skillDirections, provenFromLogs: provenFromLogs, noteRecall: noteRecall, introducible: introducible, newInOrder: newInOrder,
     mirrorTwins: mirrorTwins, lineUpTwins: lineUpTwins,
     shuffle: shuffle, spaceByVocab: spaceByVocab,

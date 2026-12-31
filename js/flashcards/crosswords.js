@@ -193,25 +193,30 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Source 1: every word currently added and not dormant (paused itself, or
   // its whole table paused) -- read straight off the cards, same "active"
   // flag scheduling.js's activeCards() checks.
-  // Each word also gets a `weight` from its weakest active card, so games
-  // lean toward what I'm still learning: new / learning / relearning 3,
-  // review under three weeks' stability 2, mastered 1 -- plus 1 for a
+  // Each word also gets a `weight` from its weakest card in study (a card
+  // type switched off, never practised, says nothing), so games lean toward
+  // what I'm still learning: new / learning / relearning 3, review under
+  // three weeks' stability 2, mastered or marked Known 1 -- plus 1 for a
   // Tricky word. Mastered words still come up, about one pick in six.
   function cardWeight(card) {
     if (card.state !== 2) return 3;
     return (card.stability || 0) < window.RaumeStudy.flashcards.scheduling.MASTERED_DAYS ? 2 : 1;
   }
   function flashcardsWordPool() {
-    var index = vocabIndex();
-    var cards = store.getCache().cards;
-    var weights = {};
+    var index = vocabIndex(), sched = window.RaumeStudy.flashcards.scheduling;
+    var cards = store.getCache().cards, marked = sched.markedWordKeys(index);
+    var weights = {}, unstudied = {};
+    function weigh(into, card) { into[card.vocabId] = Math.max(into[card.vocabId] || 0, cardWeight(card)); }
+    sched.countedCards().forEach(function (card) { weigh(weights, card); });
+    // A word with every one of its card types off still plays.
     Object.keys(cards).forEach(function (key) {
-      var card = cards[key];
-      if (card.active) weights[card.vocabId] = Math.max(weights[card.vocabId] || 0, cardWeight(card));
+      if (cards[key].active && !weights[cards[key].vocabId]) weigh(unstudied, cards[key]);
     });
+    Object.assign(weights, unstudied);
+    Object.keys(weights).forEach(function (id) { if (index[id] && marked[index[id].wordKey]) weights[id] = 1; });
     var runs = window.RaumeStudy.flashcards.puzzleRuns;
     if (runs) runs.trickyWords(Infinity).forEach(function (t) { if (weights[t.id]) weights[t.id] += 1; });
-    var hidden = window.RaumeStudy.flashcards.scheduling.hiddenWordKeys(index);
+    var hidden = sched.hiddenWordKeys(index);
     var entries = Object.keys(weights)
       .map(function (id) { return index[id]; })
       .filter(function (entry) { return entry && !hidden[entry.wordKey]; });

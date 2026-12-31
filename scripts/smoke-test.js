@@ -7722,6 +7722,8 @@ async function main() {
     ids.forEach((id, i) => {
       cards[id + ":jp-en"] = { id: id + ":jp-en", vocabId: id, direction: "jp-en", active: true,
         state: i < 10 ? 0 : 2, stability: i < 10 ? 0 : 60 };
+      // Made with every word, but its type is off: it must not count.
+      cards[id + ":en-wr"] = { id: id + ":en-wr", vocabId: id, direction: "en-wr", active: true, state: 0, stability: 0 };
     });
     const pool = xw.flashcardsWordPool();
     const weightsOk = pool.length === 20 && pool.every(w => w.weight === (ids.indexOf(w.id) < 10 ? 3 : 1));
