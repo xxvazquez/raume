@@ -683,7 +683,9 @@ touching what is saved.
   `body` jsonb `{ v: 1, s }`, `updated_at` set by the `journal_touch`
   trigger; primary key `(user_id, day)`, owner-only RLS). Sync pulls rows
   newer than `pulled` (paged by day), replacing a day unless it's `dirty`
-  here. A dirty day is joined with the account's sentence by sentence
+  here. Signing out (or switching account) drops the days from the device but
+  for the dirty ones, which wait under their account's id. A dirty day is joined
+  with the account's sentence by sentence
   (`joinDay`): `base` holds a stamp of each sentence as the account last had
   it, so a change or delete on either side is told from what the other never
   saw, and a sentence changed on both stays twice. Each dirty day goes up only
@@ -1609,7 +1611,7 @@ tables. The sheet's *Words with* list is computed, not stored
 `data/kanji-strokes.js` (`RaumeStudy.data.kanjiStrokes`: per kanji, `p` the stroke
 paths in order on KanjiVG's 109x109 grid, `n` each stroke number's position). That
 file is adapted from KanjiVG, CC BY-SA 3.0 — with `data/kana-strokes.js` (same
-shape, `p` only; written cards), the only files not under LICENSE.md
+shape, `p` only; written cards), not under LICENSE.md
 (`data/kanji-strokes.LICENSE.txt`, NOTICE; credited with links on the Help page
 and in README, not on each sheet). Keep the Help credit for as long as the data is used;
 it isn't on the launch path: `index.html` only preloads it (a `<link rel="preload">`, so the
