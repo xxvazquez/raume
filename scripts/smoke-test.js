@@ -3044,6 +3044,9 @@ async function main() {
       .map(([, theirs]) => theirs);
     check("a class copy's ⓘ takes raume's usage note, particles, い / な and its note, a verb's group and note, and 背が高い its grey note and level",
       made.length === 4 && off.length === 0 && raume("v1484").enNote === "person" && (veg.rows.find(x => x.id === made[3].id) || {}).jlpt === 5, off.join());
+    cvNs.updateRow(made[3].id, cvNs.builtInAsParsed(raume("v1484")));
+    const tall = cvNs.customRows().find(r => r.id === made[3].id);
+    check("Use raume's keeps a word's particle (背が高い)", tall.jp.map(s => s.kanji || s.text).join("") === "背が高い", JSON.stringify(tall.jp));
     cvNs.deleteRows(made.map(r => r.id));
   }
   {

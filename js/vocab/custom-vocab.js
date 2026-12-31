@@ -66,6 +66,7 @@ window.RaumeStudy.customVocab = (function () {
     return (Array.isArray(segs) ? segs : []).map(function (s) {
       if (s && typeof s.kanji === "string" && typeof s.reading === "string") return { kanji: s.kanji, reading: s.reading };
       if (s && typeof s.text === "string") return { text: s.text };
+      if (s && typeof s.p === "string") return { text: s.p }; // a particle marked in raume's row: plain text in mine
       return null;
     }).filter(Boolean);
   }
