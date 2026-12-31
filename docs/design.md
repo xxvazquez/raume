@@ -1509,7 +1509,8 @@ and Help.
   - Forms (Add a word, Import a list, New table, Edit word) are one white
     `.cv-card` of label-over-field filled fields; the parsed-ruby preview and
     the import result sit on `--surface`, an error on `--wrong-soft`; the
-    buttons are the primary button (`.fc-btn-primary`) or plain (`.cv-file-btn`). New table's
+    buttons are the primary button (`.fc-btn-primary`) and the white one
+    (`.cv-file-btn`), both toolbar size (36px, 13px). New table's
     **Create table** and Edit word's **Save** are the screen's one action,
     toolbar size at the end of its back row, as a table's **Study**. A title's
     explanation (My words, the import format) is an `.info-panel` behind an

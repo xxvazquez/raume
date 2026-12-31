@@ -5925,7 +5925,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* A toolbar's primary action (a table's Study, a book's Listen, a form's
    Save) is the white buttons beside it in every measure: the two differ
    only in fill. */
-.fc-xw-actions .fc-btn-primary, .cz-nav .fc-btn-primary,
+.fc-xw-actions .fc-btn-primary, .cz-nav .fc-btn-primary, .cv-add-actions .fc-btn-primary,
 .fc-btn-primary.tscreen-study, .fc-btn-primary.bk-listen { min-height: 36px; padding: 0 14px; font-size: var(--fs-small); }
 /* The clue I'm on, straight over the grid on the ground, no card: its
    number and arrow in the tint, the clue in ink on one line, ‹ › at its
@@ -7154,7 +7154,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 }
 /* In one row with the primary, its height, type and inset: the two differ
    only in fill. */
-.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .cv-add-actions, .fc-sc-actions, .ios-confirm-acts {
+.fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .fc-sc-actions, .ios-confirm-acts {
   --word-h: 40px; --word-fs: var(--fs-body); --word-pad: 18px;
 }
 @media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-known, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled, [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
