@@ -610,8 +610,10 @@ wrap-up's word tiles -- the kanji, its reading over it, over its first meaning, 
 sheet), Example, and In my
 tables: one *Words with 新 · 17* disclosure row that unfolds the whole list as
 compact rows. A Kanji table's own ⋯ › **Study** is how its kanji join my flashcards.
-Under the title sits a small white 32px button (8px corners),
-**Write it** sits under Replay in the Writing card (the same button). It
+Under the title sits **Mark as known**, a white button; pressed, it reads
+"✓ Known" in the state teal (`--right-soft` wash, `--right-strong` ink), and the
+kanji's tile takes the same wash, teal character and meaning, and a small check
+badge in its corner. **Write it** sits under Replay in the Writing card (the same button). It
 turns the sheet into a pushed view — "‹ Back" (section tint) leading, "Write 三"
 centred, the ✕ trailing — over one card holding a square pad (up to 300px,
 `--group-ground`, 18px corners, KanjiVG's 109 grid with a faint dashed centre
@@ -626,9 +628,7 @@ faintly as a hint. The finish replaces the count: "3 / 3 strokes" 20px semibold,
 Every secondary `.fc-btn` takes the screen's section tint, like the filled primary
 beside it.
 
-**Mark as known**; pressed, it reads "✓ Known" in the state teal
-(`--right-soft` wash, `--right-strong` ink), and the kanji's tile takes the
-same wash, teal character and meaning, and a small check badge in its corner. The example
+The example
 word reads kanji by kanji, as on paper: each kanji its own 11px reading centred
 over it, 3px between two that meet (a word read only as a whole, 二人, keeps
 one). The words from my tables keep the tables' print-style furigana.

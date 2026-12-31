@@ -764,7 +764,7 @@ body {
   align-items: center;
   gap: 9px;
   padding: 5px 8px;
-  border-radius: var(--radius-icon);
+  border-radius: calc(var(--radius-menu) - 12px); /* concentric with the menu, 12px in */
   text-decoration: none;
   font-size: var(--fs-small);
   color: var(--ink);
@@ -787,7 +787,7 @@ body {
 @media (hover: hover) { .tindex-menu a:hover { background: var(--row-hover-overlay); } }
 @media (hover: none) {
   .tindex-menu a { min-height: 44px; }   /* a finger's row; a pointer keeps the compact 32 */
-  .tindex-menu a:active { background: var(--row-hover-overlay); }
+  .tindex-menu a:active { background: var(--row-press-overlay); }
 }
 /* The table I'm viewing now -- the neutral selection pill with its name
    in the section tone, instantly locatable in the directory. */
@@ -1033,6 +1033,9 @@ body { --switch-on: var(--tint); }
   border-radius: var(--radius-menu);
   box-shadow: var(--shadow-menu);
 }
+/* A bottom sheet's bar, one look on every sheet (the built ones' ::before,
+   further down). */
+.options-grab, .ks-grab, :is(.tpick-sheet, .fc-xw-sheet, .htp-group, .icon-picker)::before { width: 36px; height: 4px; margin: 0 auto; border-radius: var(--bar-radius); background: var(--line-strong); }
 .options-grab { display: none; }
 /* tabindex=-1: a tap on a row's label (not focusable) lands focus on the
    sheet, not on <main> outside it -- which read as leaving and closed it. */
@@ -1136,7 +1139,7 @@ body.is-searching .opt-customize { background-image: none; }
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   }
-  .options-grab { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 2px; }
+  .options-grab { display: block; margin-bottom: 2px; }
   .options-sheet-head { display: grid; min-height: 36px; }
 }
 .search-count { color: var(--faint); font-size: var(--fs-micro); }
@@ -1278,7 +1281,7 @@ body.selftest-mode .selftest-hint { display: block; }
   font: inherit; color: inherit; letter-spacing: inherit; text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.cat-fold:focus-visible { outline: 2px solid var(--section); outline-offset: -6px; border-radius: 10px; }
+.cat-fold:focus-visible { outline: 2px solid var(--section); outline-offset: -6px; border-radius: var(--radius-button); }
 /* Skip to content: the first stop for a keyboard (an iPad's), out of sight
    until focused -- then a button over the masthead. Its shadow comes only
    with focus: hidden above the screen, the soft shadow still reached down
@@ -1467,8 +1470,7 @@ main.app:focus { outline: none; }
   body.table-screen #vocabulary .table-section.screen-open.tsearch-none .vocab { display: none; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-find > .tscreen-filter { display: flex; }
   body.table-screen #vocabulary .table-section.screen-open .tscreen-study { display: inline-flex; }
-  /* Study is a toolbar action, the size of a game's Check. */
-  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { min-height: 36px; padding: 0 16px; margin-left: 4px; font-size: var(--fs-small); }
+  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { margin-left: 4px; }
   /* A toolbar's glyphs are its actions: in the tint, as Notes' ⋯. */
   body.table-screen #vocabulary .table-section.screen-open > .section-head .section-menu-btn { color: var(--tint); }
   body.table-screen #vocabulary .table-section.screen-open .section-toggle { cursor: default; padding: 0; }
@@ -1899,6 +1901,7 @@ a.notes-row { text-decoration: none; }
 .notes-row-out::after { -webkit-mask-image: var(--arrow-out); mask-image: var(--arrow-out); }
 @media (hover: hover) { .notes-row:hover { background: var(--row-hover); } }
 .notes-row:active { background: var(--row-press); }
+.notes-row:has(.notes-row-sub) { min-height: var(--row-h-sub); }
 .notes-row .set-tile svg { display: block; }
 .notes-row-tx { display: flex; flex-direction: column; min-width: 0; }
 .notes-row-title { font: 400 var(--fs-row)/var(--lh-row) var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
@@ -2321,7 +2324,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 }
 .rn-fold-title { flex: 1 1 auto; min-width: 0; }
 .rn-fold-n { flex: none; color: var(--muted); font-weight: 400; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
-.rn-fold-head:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
+.rn-fold-head:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button-sm); }
 .rn-fold + .rn-fold { margin-top: 0; }
 /* Editing a note (notes.js startEdit): the bar trades Edit / search
    / ⋯ (and ‹ Notes) for Cancel and a bold Done; every line of text shows a
@@ -2389,7 +2392,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rw .rw-tg-b { padding: 4px 0 0 24px; }
 .rw-read .rw-tg:not(.rw-open) > .rw-tg-b { display: none; }
 .rw-read .rw-tg.rw-open > .rw-tg-h::before, .rw-edit .rw-tg-h::before { transform: rotate(45deg); }
-.rw-read .rw-tg-h:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 6px; }
+.rw-read .rw-tg-h:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-chip); }
 .rw figure.rw-img { margin: 8px 0 12px; }
 .rw figure.rw-img img { display: block; width: 100%; height: auto; border-radius: var(--radius-field); background: var(--group-ground); }
 .rw-img-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-field); }
@@ -2533,7 +2536,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
   background: rgba(10, 10, 14, .94); padding: calc(56px + env(safe-area-inset-top)) 8px calc(16px + env(safe-area-inset-bottom));
 }
-.rw-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+.rw-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius-chip); }
 .rw-viewer:focus { outline: none; }
 
 /* Writing: the note's title becomes the first field. On a phone the tab
@@ -2609,8 +2612,8 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 }
 .rw-bar-btn svg { display: block; }
 .rw-bar-btn[aria-expanded="true"] { background: var(--tab-select); color: var(--tint); }
-@media (hover: hover) { .rw-bar-btn:hover { background: var(--accent-soft); } }
-@media (hover: none) { .rw-bar-btn:active { background: var(--accent-soft); } }
+@media (hover: hover) { .rw-bar-btn:hover { background: var(--row-hover); } }
+@media (hover: none) { .rw-bar-btn:active { background: var(--row-press); } }
 .rw-aa { font: 600 var(--fs-subhead)/1 var(--font-ui); letter-spacing: -.01em; }
 @media (max-width: 767px) {
   .rw-bar { position: fixed; top: auto; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: var(--tabbar-gap, 12px); margin: 0; }
@@ -2629,10 +2632,10 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   font: 400 var(--fs-subhead)/var(--lh-row) var(--font-ui); color: var(--ink);
 }
 .rw-block-item.rw-on { background: var(--accent-soft); }
-@media (hover: hover) { .rw-block-item:hover { background: var(--accent-soft); } }
-@media (hover: none) { .rw-block-item:active { background: var(--accent-soft); } }
+@media (hover: hover) { .rw-block-item:hover { background: var(--row-hover); } }
+.rw-block-item:active { background: var(--row-press); }
 .rw-block-ic {
-  flex: none; width: 30px; height: 30px; border-radius: var(--radius-icon-tile); background: var(--group-ground); color: var(--muted);
+  flex: none; width: var(--row-tile); height: var(--row-tile); border-radius: var(--radius-icon-tile); background: var(--group-ground); color: var(--muted);
   display: inline-flex; align-items: center; justify-content: center;
 }
 .rw-ic-t { font: 600 var(--fs-caption)/1 var(--font-ui); }
@@ -2641,7 +2644,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rw-seg { display: flex; padding: 2px; gap: 2px; border-radius: var(--radius-field); background: var(--group-ground); }
 .rw-fmt {
   flex: 1 1 0; min-width: 0; height: 40px; appearance: none; border: 0; background: none; border-radius: var(--radius-button-sm); cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; color: var(--ink); font: 400 16px/1 var(--font-ui);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink); font: 400 var(--fs-body)/1 var(--font-ui);
 }
 .rw-fmt b { font-weight: 600; }
 .rw-fmt[aria-pressed="true"] { background: var(--paper); color: var(--tint); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
@@ -2651,7 +2654,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rw-sw {
   flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
   background: color-mix(in srgb, var(--nc) 38%, var(--paper));
-  display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 var(--font-ui);
+  display: inline-flex; align-items: center; justify-content: center; font: 600 var(--fs-small)/1 var(--font-ui);
 }
 .rw-sw[data-bg][aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--tint); }
 .rw-sw-none { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); }
@@ -2693,7 +2696,7 @@ body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #voca
    and Open in Vocabulary, which shows its row lit for a moment (.row-found).
    A ruby is its own box, which a parent's underline doesn't reach, so the
    kanji under a reading draws the word's line itself. */
-.nw { cursor: pointer; border-radius: 4px; }
+.nw { cursor: pointer; border-radius: var(--radius-icon); }
 .nw, .nw ruby.rb rb {
   -webkit-text-decoration-line: underline; text-decoration-line: underline;
   -webkit-text-decoration-style: dotted; text-decoration-style: dotted;
@@ -2722,12 +2725,11 @@ body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #voca
 .bk-jp { margin: 0; font: 400 var(--fs-jp-lg)/2.15 var(--font-jp); color: var(--ink); }
 .bk-en { display: none; margin: 0 0 8px; font-size: var(--fs-english); line-height: 1.4; color: var(--muted); }
 .bk-s.bk-open .bk-en, .bk-english .bk-en { display: block; }
-/* Listen is a toolbar action, the size of a table's Study; as wide reading
-   Pause as Listen. */
+/* Listen is as wide reading Pause as Listen. */
 /* ⋯ beside it as on a table: 32px drawn, 44 to a finger. */
 .notes-tools .notes-menu:has(+ .bk-listen:not([hidden])) { margin-right: -4px; }
 .notes-tools .notes-menu:has(+ .bk-listen:not([hidden])) .section-menu-btn { width: 32px; height: 32px; }
-.notes-tools .bk-listen { gap: 6px; min-width: 92px; min-height: 36px; padding: 0 14px; margin-left: 2px; font-size: var(--fs-small); }
+.notes-tools .bk-listen { gap: 6px; min-width: 92px; margin-left: 2px; }
 /* The English title's line, the pages' controls at its end: pinned under the
    toolbar (tucked 1px under it, so no hairline of the page shows between),
    so they stay in one place whatever a page's length. */
@@ -2786,7 +2788,7 @@ body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #voca
   border: 0; border-top: 1px solid var(--row-line); background: none; font: inherit; font-size: var(--fs-english); line-height: var(--lh-row-sub); color: var(--ink);
   text-align: left; cursor: pointer;
 }
-.nw-open { border-radius: 0 0 12px 12px; }
+.nw-open { border-radius: 0 0 var(--radius-button-lg) var(--radius-button-lg); }
 .nw-open:active { background: var(--row-press-overlay); }
 .nw-table { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .nw-open .rn-chev { flex: none; color: var(--faint); }
@@ -2969,7 +2971,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
    one white card of labelled fields. */
 .page-customize code {
   font: 500 var(--fs-micro)/1.4 var(--font-ui);
-  background: var(--surface); border-radius: 4px; padding: 1px 5px; color: var(--ink);
+  background: var(--surface); border-radius: var(--radius-icon); padding: 1px 5px; color: var(--ink);
 }
 .cv-card {
   border-radius: var(--radius-list);
@@ -3039,7 +3041,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .tpick-sheet:focus { outline: none; }
 .tpick-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px 12px 8px; }
 .tpick-cancel { justify-self: start; }
-.tpick-title { margin: 0; font: 600 var(--fs-body)/1.2 var(--font-ui); color: var(--ink); }
+.tpick-title { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-ui); color: var(--ink); }
 /* Inside, the same as the reference search (.search-box): 13px in, the
    faint glyph 8px from the text, the text at its size. */
 .tpick-search-field {
@@ -3068,7 +3070,6 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
   font: 400 var(--fs-row)/var(--lh-row) var(--font-ui);
 }
 @media (hover: hover) { .tpick-row:where(button, label):hover { background: var(--row-hover); } }
-.tpick-row:active { background: var(--row-press-overlay); }
 .tpick-tile {
   flex: 0 0 auto; display: flex; width: 28px; height: 28px; padding: 5.5px; box-sizing: border-box;
   border-radius: var(--radius-icon-tile); color: color-mix(in srgb, var(--tile, var(--section)) var(--tile-glyph), var(--tile-deep));
@@ -3117,7 +3118,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .br-value { flex: 0 1 auto; min-width: 0; color: var(--muted); text-align: right; overflow-wrap: anywhere; }
 .br-chev { flex: none; display: flex; color: var(--faint); }
 .br-shot-row { padding: 8px 16px !important; }
-.br-thumb { width: 40px; height: 56px; object-fit: cover; border-radius: 6px; background: var(--surface); }
+.br-thumb { width: 40px; height: 56px; object-fit: cover; border-radius: var(--radius-chip); background: var(--surface); }
 .br-note { margin: 10px 16px 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
 .br-note:empty { display: none; }
 .br-msg { text-align: center; }
@@ -3139,7 +3140,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
   flex: 1 1 auto; min-width: 0; appearance: none; border: 0; background: transparent; cursor: pointer;
   display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 0; text-align: left; color: var(--ink);
 }
-.br-item-open:active { background: var(--row-press-overlay); }
 .br-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .br-item-body { font: 400 var(--fs-row)/1.35 var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .br-item-meta { color: var(--muted); font-size: var(--fs-row-sub); line-height: var(--lh-row-sub); overflow-wrap: anywhere; }
@@ -3148,7 +3148,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .br-full { padding: 12px 16px; font: 400 var(--fs-row)/1.45 var(--font-ui); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .br-facts li { padding-top: 10px; padding-bottom: 10px; }
 .br-shot-full { margin-top: var(--list-gap); text-align: center; }
-.br-shot-full img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 12px; box-shadow: var(--control-lift); }
+.br-shot-full img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: var(--radius-button-lg); box-shadow: var(--control-lift); }
 @media (hover: hover) {
   .br-item-open:hover { background: var(--row-hover); }
 }
@@ -3193,7 +3193,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
   color: var(--ink); font: 400 var(--fs-small)/var(--lh-row-sub) var(--font-ui);
 }
 @media (hover: hover) { .cv-owned-open:hover { background: var(--row-hover); } }
-@media (hover: none) { .cv-owned-open:active { background: var(--row-hover); } }
 .cv-owned-open .set-chev { grid-area: chev; }
 .cv-owned-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; min-width: 0; }
 /* Wrap between phrases, not inside one: my own sentences are often typed
@@ -3359,7 +3358,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 /* A number setting: a pop-up row (value + ⌃⌄), the select laid over it. */
 .set-pick { position: relative; cursor: pointer; }
 @media (hover: hover) { .set-pick:hover { background: var(--row-hover); } }
-@media (hover: none) { .set-pick:active { background: var(--row-hover); } }
 /* Focus on a list row (keyboard, or a click on a pop-up row's select) is
    the row lit in the section tone, as iOS highlights a focused cell --
    never a ring, which drew a square box inside the card's rounded
@@ -3400,7 +3398,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .set-push { appearance: none; border: 0; background: transparent; text-align: left; }
 .set-push > :first-child { flex: 1 1 auto; min-width: 0; }
 @media (hover: hover) { .set-push:hover { background: var(--row-hover); } }
-@media (hover: none) { .set-push:active { background: var(--row-hover); } }
 .list-chev, .set-chev { flex: none; color: var(--faint); }
 .list-foot, .set-foot { margin: 6px var(--row-pad) 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
 .set-foot[hidden] { display: none; }
@@ -3501,8 +3498,8 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .section-menu-list > * + * { border-top: 1px solid var(--row-line); }
 .section-menu-list .menu-item-ic { flex: 0 0 auto; display: flex; color: var(--muted); }
 .section-menu-list .menu-item-ic svg { display: block; }
-@media (hover: hover) { .section-menu-list .section-icon-btn:hover, .section-menu-list .print-menu-item:hover, .section-menu-list .print-scope:hover, .section-menu-list .fc-xw-menu-item:hover, .section-menu-list .notes-menu-item:hover, .section-menu-list .hide-table-btn:hover, .section-menu-list .pin-table-btn:hover, .section-menu-list .table-study-btn:hover { background: var(--accent-soft); color: var(--accent-strong); } }
-@media (hover: none) { .section-menu-list .section-icon-btn:active, .section-menu-list .print-menu-item:active, .section-menu-list .print-scope:active, .section-menu-list .fc-xw-menu-item:active, .section-menu-list .notes-menu-item:active, .section-menu-list .hide-table-btn:active, .section-menu-list .pin-table-btn:active, .section-menu-list .table-study-btn:active { background: var(--accent-soft); color: var(--accent-strong); } }
+@media (hover: hover) { .section-menu-list .section-icon-btn:hover, .section-menu-list .print-menu-item:hover, .section-menu-list .print-scope:hover, .section-menu-list .fc-xw-menu-item:hover, .section-menu-list .notes-menu-item:hover, .section-menu-list .hide-table-btn:hover, .section-menu-list .pin-table-btn:hover, .section-menu-list .table-study-btn:hover { background: var(--row-hover-overlay); color: var(--accent-strong); } }
+@media (hover: none) { .section-menu-list .section-icon-btn:active, .section-menu-list .print-menu-item:active, .section-menu-list .print-scope:active, .section-menu-list .fc-xw-menu-item:active, .section-menu-list .notes-menu-item:active, .section-menu-list .hide-table-btn:active, .section-menu-list .pin-table-btn:active, .section-menu-list .table-study-btn:active { background: var(--row-press-overlay); color: var(--accent-strong); } }
 @media (hover: hover) { .section-menu-list .section-icon-btn:hover .menu-item-ic, .section-menu-list .print-menu-item:hover .menu-item-ic, .section-menu-list .fc-xw-menu-item:hover .menu-item-ic, .section-menu-list .hide-table-btn:hover .menu-item-ic, .section-menu-list .pin-table-btn:hover .menu-item-ic, .section-menu-list .table-study-btn:hover .menu-item-ic { color: var(--accent-strong); } }
 @media (hover: none) { .section-menu-list .section-icon-btn:active .menu-item-ic, .section-menu-list .print-menu-item:active .menu-item-ic, .section-menu-list .fc-xw-menu-item:active .menu-item-ic, .section-menu-list .hide-table-btn:active .menu-item-ic, .section-menu-list .pin-table-btn:active .menu-item-ic, .section-menu-list .table-study-btn:active .menu-item-ic { color: var(--accent-strong); } }
 .section-menu-list .print-menu-item { display: none; }
@@ -3517,8 +3514,8 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
   padding: 12px 14px 12px 10px; border-radius: 0; color: var(--ink);
   font: 400 var(--fs-subhead)/var(--lh-row) var(--font-ui); cursor: pointer; white-space: nowrap;
 }
-@media (hover: hover) { .section-menu-list .filter-menu-item:not(:disabled):hover, .section-menu-list .notes-check-item:hover, .section-menu-list .notes-mark-item:hover { background: var(--accent-soft); color: var(--accent-strong); } }
-@media (hover: none) { .section-menu-list .filter-menu-item:not(:disabled):active, .section-menu-list .notes-check-item:active, .section-menu-list .notes-mark-item:active { background: var(--accent-soft); color: var(--accent-strong); } }
+@media (hover: hover) { .section-menu-list .filter-menu-item:not(:disabled):hover, .section-menu-list .notes-check-item:hover, .section-menu-list .notes-mark-item:hover { background: var(--row-hover-overlay); color: var(--accent-strong); } }
+@media (hover: none) { .section-menu-list .filter-menu-item:not(:disabled):active, .section-menu-list .notes-check-item:active, .section-menu-list .notes-mark-item:active { background: var(--row-press-overlay); color: var(--accent-strong); } }
 .section-menu-list .menu-item-check, .account-menu .menu-item-check { flex: 0 0 16px; display: flex; color: var(--tint); }
 /* A filter menu (a Vocabulary table's screen, the Notes list): each
    choice with its count, an empty one greyed. */
@@ -4909,7 +4906,7 @@ body.ja-voice-ready .kanji-sheet .ks-top .jp-speak-btn {
 .ks-reading-main { display: flex; flex-direction: column; min-width: 0; }
 .ks-reading-kind { font-size: var(--fs-small); line-height: var(--lh-row-sub); color: var(--muted); }
 .ks-reading-val { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.ks-reading-kana { font-size: 19px; line-height: 1.35; color: var(--ink); }
+.ks-reading-kana { font-size: var(--fs-jp-lg); line-height: 1.35; color: var(--ink); }
 .ks-reading-ro { color: var(--muted); }
 /* Tinted, at full strength: here the speaker is the row's one action (and
    the sign that the row plays), not a faint glyph in a dense table. */
@@ -5070,18 +5067,11 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .ks-words .ks-example-jp { font-size: var(--fs-card-heading); }
 .ks-words .ks-example + .ks-example { background-size: calc(100% - 16px) 1px; }
 .ks-words .ks-example:last-child { padding-bottom: 9px; }
-/* Mark as known: a small white 32pt control under the meaning, in reach the
-   moment the sheet opens; once pressed, the state teal with a check -- the
-   tile's own colour. */
-.kanji-sheet .ks-known {
-  appearance: none; border: 0; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 32px; margin: 8px 0 0; padding: 0 14px;
-  border-radius: var(--radius-button-sm); background: var(--paper); box-shadow: var(--control-lift);
-  color: var(--ink); font: 500 var(--fs-small)/1 var(--font-ui);
-}
+/* Mark as known: the white button under the meaning, in reach the moment
+   the sheet opens; once pressed, the state teal with a check -- the tile's
+   own colour. */
+.kanji-sheet .ks-known { gap: 6px; margin: 8px 0 0; }
 .kanji-sheet .ks-known[aria-pressed="true"] { background: var(--right-soft); box-shadow: none; color: var(--right-strong); }
-.kanji-sheet .ks-known:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 .ks-known-on, .ks-known[aria-pressed="true"] .ks-known-off { display: none; }
 .ks-known[aria-pressed="true"] .ks-known-on { display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 640px) {
@@ -5092,7 +5082,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
     padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
   }
   .ks-top { top: -10px; }
-  .ks-grab { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 12px; }
+  .ks-grab { display: block; margin-bottom: 12px; }
 }
 
 /* Edit a word (the hold menu's Edit, js/vocab/interactions.js): the kanji
@@ -5529,7 +5519,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
      frame (its screen fill is white on paper), none of the word tables'
      cell rules inside it. */
   .vocab.vocab-kanji tbody tr.kanji-tile td { border: 0 !important; border-radius: 0 !important; }
-  .vocab.vocab-kanji tbody tr.kanji-tile { border: .75pt solid #9e9e9e; border-radius: 10px; }
+  .vocab.vocab-kanji tbody tr.kanji-tile { border: .75pt solid #9e9e9e; border-radius: var(--radius-button); }
   /* A tile's cells share one centre: the word tables' side insets (the
      14px first-cell one above all) would push the character off its
      meaning. */
@@ -5624,7 +5614,7 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   .vocab.vocab-sentences tbody tr + tr { margin-top: -1px; } /* what a .5pt rule takes */
   .vocab.vocab-sentences tbody tr:first-child { border-top: .75pt solid #9e9e9e !important; border-radius: 10px 10px 0 0; }
   .vocab.vocab-sentences tbody tr:last-child { border-bottom: .75pt solid #9e9e9e !important; border-radius: 0 0 10px 10px; }
-  .vocab.vocab-sentences tbody tr:only-child { border-radius: 10px; }
+  .vocab.vocab-sentences tbody tr:only-child { border-radius: var(--radius-button); }
   /* A white glyph on an unprinted tile would vanish. */
   #vocabulary .section-head > .section-icon:not(.section-icon-empty) {
     width: 16px; height: 16px; padding: 0;
@@ -5781,7 +5771,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
    arrow pointing at its chip (--arrow-x is set by the script). */
 .role-pop {
   position: fixed; z-index: 70; max-width: min(280px, calc(100vw - 16px));
-  padding: 9px 13px; border-radius: 12px; background: var(--paper); color: var(--ink);
+  padding: 9px 13px; border-radius: var(--radius-button-lg); background: var(--paper); color: var(--ink);
   box-shadow: var(--shadow-menu); font-size: var(--fs-small); line-height: 1.45;
 }
 /* A kanji sheet's note: furigana at the app's 11px floor. */
@@ -5811,7 +5801,7 @@ button.adj-badge::before, .verb-badge::before, .particle-chip::before { content:
   padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px));
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
 }
-.wp-sheet .ks-grab { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 10px; }
+.wp-sheet .ks-grab { display: block; margin-bottom: 10px; }
 .wp-word {
   appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left;
   font: 400 var(--fs-jp-lg)/1.25 var(--font-jp); color: var(--ink);
@@ -5932,9 +5922,11 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-xw-footnote { margin: 0 16px 14px; color: var(--muted); font-size: var(--fs-micro); line-height: 1.4; }
 .fc-xw-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .fc-xw-actions-end { position: relative; margin-left: auto; display: flex; align-items: center; gap: 8px; }
-/* A toolbar's primary action (a Customise form's Create table or Save) is
-   the white buttons' height beside it. */
-.fc-xw-actions .fc-btn-primary, .cz-nav .fc-btn-primary { min-height: 36px; padding: 0 16px; }
+/* A toolbar's primary action (a table's Study, a book's Listen, a form's
+   Save) is the white buttons beside it in every measure: the two differ
+   only in fill. */
+.fc-xw-actions .fc-btn-primary, .cz-nav .fc-btn-primary,
+.fc-btn-primary.tscreen-study, .fc-btn-primary.bk-listen { min-height: 36px; padding: 0 14px; font-size: var(--fs-small); }
 /* The clue I'm on, straight over the grid on the ground, no card: its
    number and arrow in the tint, the clue in ink on one line, ‹ › at its
    end -- 19px, a phone's 17. The clue is itself a button (to its word);
@@ -5953,10 +5945,10 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   appearance: none; border: 0; background: none; padding: 0; color: var(--faint); cursor: pointer;
 }
 .fc-xw-cur-step:last-child { margin-right: -14px; }
-.fc-xw-cur-main:focus-visible, .fc-xw-cur-step:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: 8px; }
+.fc-xw-cur-main:focus-visible, .fc-xw-cur-step:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-button-sm); }
 @media (hover: hover) { .fc-xw-cur-step:hover, .fc-xw-cur-main:hover .fc-xw-current-clue { opacity: .7; } }
 @media (hover: none) { .fc-xw-cur-step:active, .fc-xw-cur-main:active .fc-xw-current-clue { opacity: .7; } }
-@media (max-width: 640px) { .fc-xw-current { font-size: 17px; } }
+@media (max-width: 640px) { .fc-xw-current { font-size: var(--game-answer); } }
 /* A grid taller than the space over the keyboard slides up, on a phone or a
    landscape iPad, so the clue stays pinned over it, on plain ground as a
    book's rows. */
@@ -6105,7 +6097,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   .fc-xw-play .fc-xw-gridwrap { padding: 0; background: none; border-radius: 0; display: flex; justify-content: center; align-items: flex-start; }
   .fc-xw-play .fc-xw-grid {
     flex: none; max-width: none; margin: 0; gap: 1px; padding: 1px;
-    background: var(--line-strong); border-radius: 8px; overflow: hidden;
+    background: var(--line-strong); border-radius: var(--radius-button-sm); overflow: hidden;
   }
   .fc-xw-play .fc-xw-row { gap: 1px; }
   .fc-xw-play .fc-xw-cell { flex: none; width: var(--xw-cell, 40px); height: var(--xw-cell, 40px); min-width: 0; margin: 0; border: 0; aspect-ratio: auto; }
@@ -6549,12 +6541,12 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .htp-grid-row { display: flex; gap: 2px; }
 .htp-sq {
   width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
-  border-radius: 4px; background: var(--paper); color: var(--ink); font-size: var(--fs-furigana);
+  border-radius: var(--radius-icon); background: var(--paper); color: var(--ink); font-size: var(--fs-furigana);
 }
 .htp-sq-black { background: color-mix(in srgb, var(--ink) 72%, transparent); }
 .htp-sq-on { background: var(--section-soft); }
 .htp-sq-ok { background: var(--right-soft); color: var(--right-strong); }
-.htp-clue { padding: 2px 4px; border-radius: 4px; background: var(--paper); color: var(--muted); font-size: var(--fs-furigana); }
+.htp-clue { padding: 2px 4px; border-radius: var(--radius-icon); background: var(--paper); color: var(--muted); font-size: var(--fs-furigana); }
 .htp-field {
   display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 3px 0 10px; border-radius: var(--radius-chip);
   background: var(--paper); box-shadow: var(--control-lift); font-size: var(--fs-caption); color: var(--ink);
@@ -6950,7 +6942,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: inherit;
   display: flex; flex-direction: column; align-items: inherit; gap: inherit; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.fc-ro-cell:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 6px; }
+.fc-ro-cell:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-chip); }
 .fc-ro-cell[aria-expanded="false"] .fc-ro-hid { visibility: hidden; }
 /* Covered with nothing else on that line, the word sits centred in the room
    (half the romaji's line down), level with what's beside it; the tap
@@ -7147,14 +7139,14 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
    list; a screen only places it. An action on a list's words is an action
    row in its own card, never a button inside a row. */
 .fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel,
-.ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload {
+.ks-known, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload {
   appearance: none; border: 0; cursor: pointer; white-space: nowrap; box-sizing: border-box;
   align-items: center; justify-content: center;
   min-height: var(--word-h, 36px); padding: 0 var(--word-pad, 14px); border-radius: var(--radius-button);
   background: var(--word-fill, var(--paper)); box-shadow: var(--word-lift, var(--control-lift));
   color: var(--tint); font: 500 var(--word-fs, var(--fs-small))/1 var(--font-ui);
 }
-.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
+.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-known, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload { display: inline-flex; }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel)[hidden] { display: none; }
 /* The white cards these stand on. */
 .fc-viz-card, .fc-review-card, .fc-session-done, .fc-ls-card, .fc-mt-done, .ks-card, .word-panel, .cv-card, .icon-picker, .br-shot-row, .undo-toast {
@@ -7165,10 +7157,10 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-gs-go, .fc-mt-done-actions, .kw-finish-actions, .fc-ls-next-row, .fc-empty, .cv-add-actions, .fc-sc-actions, .ios-confirm-acts {
   --word-h: 40px; --word-fs: var(--fs-body); --word-pad: 18px;
 }
-@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
-:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
+@media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-known, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled, [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-known, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
 :is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
-:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-replay, .ks-write):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-known, .ks-replay, .ks-write):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
 /* The primary action -- iOS's tinted button: the section's pastel wash,
    its word in the section's deep tint. No shadow: the fill alone sets it
    apart from the white buttons around it. */
@@ -7402,7 +7394,7 @@ mark.fc-diff-you {
 }
 mark.fc-diff-co {
   background: var(--right-soft); color: inherit;
-  border-radius: 4px; padding: 0 1px; font-weight: inherit; box-shadow: none;
+  border-radius: var(--radius-icon); padding: 0 1px; font-weight: inherit; box-shadow: none;
 }
 /* "That's the reading -- type the English meaning": the answer was right in
    the other language, so the field stays open for another go. */
@@ -8119,7 +8111,7 @@ button.fc-word-line:active { background: var(--row-press); }
    not a square box hugging the title text. A closed table's row sits
    inside its card's 16px padding; an open one's spans the card. */
 #vocabulary .section-toggle:focus-visible { outline: none; }
-#vocabulary .section-toggle:focus-visible::after { inset: 3px -13px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--section); }
+#vocabulary .section-toggle:focus-visible::after { inset: 3px -13px; border-radius: var(--radius-button-lg); box-shadow: inset 0 0 0 2px var(--section); }
 #vocabulary .table-section:not(.collapsed) .section-toggle:focus-visible::after { inset: 3px; }
 #vocabulary .section-head > .controls { position: relative; z-index: 1; }
 /* Every other small control gets the same invisible pad, grown only on the
@@ -8511,7 +8503,7 @@ button.fc-word-line:active { background: var(--row-press); }
 }
 .fc-gs-opt:focus-visible { background: var(--row-hover-overlay); outline: 0; }
 @media (hover: hover) { .fc-gs-opt:hover { background: var(--row-hover-overlay); outline: 0; } }
-@media (hover: none) { .fc-gs-opt:active { background: var(--row-hover-overlay); outline: 0; } }
+.fc-gs-opt:active { background: var(--row-press-overlay); }
 .fc-gs-opt[aria-checked="true"] .fc-gs-check { visibility: visible; }
 .fc-gs-why { margin-top: 8px; }
 .fc-gs-more, .fc-done-more { margin-top: var(--list-gap); }
@@ -8534,12 +8526,12 @@ button.fc-word-line:active { background: var(--row-press); }
 button.fc-xw-title { appearance: none; border: 0; background: none; padding: 0; gap: 2px; }
 @media (hover: hover) { button.fc-xw-title:hover { opacity: .7; } }
 @media (hover: none) { button.fc-xw-title:active { opacity: .7; } }
-button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
+button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button-sm); }
 .fc-xw-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-xw-title-chev { flex: none; color: var(--section-strong); }
 /* Not on touch, as a book's page count: iOS counts a tap as keyboard focus. */
 @media (hover: hover) {
-  .fc-xw-title:has(.fc-xw-pick-select:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: 8px; }
+  .fc-xw-title:has(.fc-xw-pick-select:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button-sm); }
 }
 .fc-xw-actions-end { flex: none; }
 .fc-xw-menu-list { min-width: 250px; }
@@ -8562,7 +8554,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
 }
 .fc-xw-sheet[hidden], .fc-xw-scrim[hidden] { display: none; }
 .fc-xw-sheet-head { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 6px; }
-.fc-xw-sheet-title { margin: 0; font: 600 var(--fs-body)/var(--lh-row) var(--font-ui); color: var(--ink); }
+.fc-xw-sheet-title { margin: 0; font: 600 var(--fs-card-heading)/1.3 var(--font-ui); color: var(--ink); }
 /* Words from: the title row and search stay put; only the list scrolls. */
 #fcXwSheet { display: flex; flex-direction: column; overflow: hidden; }
 #fcXwSheet[hidden] { display: none; }
@@ -8799,7 +8791,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
   body.table-screen #vocabulary .table-section.screen-open > .section-head > .tscreen-find {
     grid-area: 3 / 1 / 4 / 4; justify-self: stretch; max-width: none; margin: 6px 0 4px;
   }
-  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { margin-left: 2px; padding: 7px 14px; }
+  body.table-screen #vocabulary .table-section.screen-open .tscreen-study { margin-left: 2px; }
   /* The small title clears the back label and the trailing buttons. */
   body:has(.page:not([hidden]) :is(.fc-back, .notes-nav)) .compact-title { padding-inline: 116px; }
   /* A note's or book's toolbar fills the row: the glass stays, the name would
@@ -8834,7 +8826,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .account-menu-signout { color: var(--wrong-strong); }
 .account-menu-item:focus-visible { background: var(--row-hover-overlay); outline: 0; }
 @media (hover: hover) { .account-menu-item:hover { background: var(--row-hover-overlay); outline: 0; } }
-@media (hover: none) { .account-menu-item:active { background: var(--row-hover-overlay); outline: 0; } }
+.account-menu-item:active { background: var(--row-press-overlay); }
 .account-menu-sep { height: 0; margin: 4px 0; border-top: 1px solid var(--row-line); }
 /* Appearance: one row, its value in grey with a chevron that turns down as
    the ticked System / Light / Dark rows open under it (an iOS menu's
@@ -8884,8 +8876,8 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 .fc-st-bests .set-row { appearance: none; border: 0; background: transparent; text-align: left; }
 @media (hover: hover) { .fc-st-bests .set-row:hover { background: var(--row-hover); } }
 /* A finger has no hover: every tappable list row darkens while pressed. */
-.fc-gs-mode:active, .fc-gs-pick:active, .set-action:active, .opt-row:active,
-.help-out:active,
+.fc-gs-mode:active, .fc-gs-pick:active, .set-action:active, .set-push:active, .set-pick:active, .opt-row:active,
+.help-out:active, .cv-owned-open:active, .tpick-row:active, .br-item-open:active,
 .fc-xw-cluerows li:active, .fc-st-bests .set-row:active { background: var(--row-press); }
 .fc-st-bests .set-row::before { content: ""; position: absolute; top: 0; left: var(--row-pad); right: 0; border-top: 1px solid var(--row-line); }
 .fc-st-bests .set-row:first-child::before { display: none; }
@@ -8973,7 +8965,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
    link/image callout or a text selection. */
 .icon-tip {
   position: fixed; z-index: 200; max-width: min(240px, calc(100vw - 16px));
-  padding: 5px 10px; border-radius: 10px;
+  padding: 5px 10px; border-radius: var(--radius-button);
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
@@ -9013,7 +9005,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 @media (prefers-reduced-motion: reduce) { .sheet-settle { transition: none; } }
 @media (max-width: 640px) {
   .tpick-sheet:where(:not(:has(.tpick-done, form, textarea)))::before, .fc-xw-sheet::before, .htp-group::before, .icon-picker::before {
-    content: ""; display: block; flex: none; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto 8px;
+    content: ""; display: block; flex: none; margin-bottom: 8px;
   }
   .tpick-sheet::before, .icon-picker::before { margin: 8px auto 0; }
   .fc-xw-sheet::before, .htp-group::before { margin-top: -6px; }

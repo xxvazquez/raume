@@ -1744,7 +1744,7 @@ async function main() {
   })());
   check("a table title row's focus ring rings the whole row, rounded -- not a square box around the title text", (() => {
     const r = allCssRules.find(x => x.selectorText === "#vocabulary .section-toggle:focus-visible::after");
-    return !!r && r.style.borderRadius === "12px" && /var\(--section\)/.test(r.style.boxShadow)
+    return !!r && r.style.borderRadius === "var(--radius-button-lg)" && /var\(--section\)/.test(r.style.boxShadow)
       && allCssRules.some(x => x.selectorText === "#vocabulary .section-toggle:focus-visible" && x.style.outlineStyle === "none");
   })());
   check("the phone tab bar takes its own denser glass fill (--tabbar-bg), solid under Reduce Transparency", (() => {
