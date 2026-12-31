@@ -302,20 +302,23 @@ window.RaumeStudy.customize = (function () {
   function formatRow(label, example) {
     return '<div class="set-row cv-format-row"><span>' + label + '</span><code lang="ja">' + example + "</code></div>";
   }
-  // The line format, shown rather than told: a word a row under the four
+  // The line format, shown rather than told: a word a row under its four
   // columns, what the row shows in grey below it.
+  function formatCard(fourth, examples) {
+    return '<div class="help-card set-card"><div class="set-row cv-format-cols cv-format-heads"><span>Japanese</span><span>Romaji</span><span>English</span><span>' + fourth + "</span></div>" +
+      examples.map(function (e) {
+        var jp = e[0].split(" / ").map(function (w) { return "<b>" + w + "</b>"; }).join(" / ");
+        return '<div class="set-row cv-format-cols"><span lang="ja">' + jp + "</span><span>" + e[1] + "</span><span>" + e[2] + "</span><span>" + e[3] + "</span><small>" + e[4] + "</small></div>";
+      }).join("") + "</div>";
+  }
   function importFormatHtml() {
-    var examples = [
+    return '<h3 class="help-head">Typed: one word per line, commas between</h3>' + formatCard("Level", [
       ["食(た)べ物(もの)", "tabemono", "food", "N5", "A reading after each kanji; the level is optional"],
       ["今日[きょう]", "kyou", "today", "", "A word read as a whole takes [ ]"],
       ["帰(かえ)る / 帰(かえ)ります", "kaeru / kaerimasu", "to return, to go home", "", "A verb can bring its polite form"]
-    ];
-    return '<h3 class="help-head">One word per line, commas between</h3>' +
-      '<div class="help-card set-card"><div class="set-row cv-format-cols cv-format-heads"><span>Japanese</span><span>Romaji</span><span>English</span><span>Level</span></div>' +
-      examples.map(function (e) {
-        return '<div class="set-row cv-format-cols"><span lang="ja">' + e[0].split(" / ").map(function (w) { return "<b>" + w + "</b>"; }).join(" / ") + "</span><span>" + e[1] + "</span><span>" + e[2] + "</span><span>" + e[3] + "</span><small>" + e[4] + "</small></div>";
-      }).join("") +
-      '<div class="set-row cv-format-cols"><small>From a spreadsheet, a 4th column can hold the lessons: 2, 4</small></div></div>';
+    ]) + '<h3 class="help-head">Pasted from a spreadsheet</h3>' + formatCard("Lessons", [
+      ["水(みず)", "mizu", "water", "2, 4", "Only pasted cells can bring lessons"]
+    ]);
   }
   function importHtml() {
     return chromeHtml("Import a list", {
