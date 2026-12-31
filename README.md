@@ -209,7 +209,8 @@ Paste text or a `.csv` / `.txt` file, one word per line:
 - Columns pasted from a spreadsheet work too. A fourth there names the class
   lessons a word was taught in (`3`, `2, 4`), for the table's **Filter**.
 - A word the table already has is skipped, but still takes the list's lessons
-  and level.
+  and level. The same spelling with another meaning (そば: soba, beside) is a
+  word of its own.
 - A word that differs from raume's own row is added and listed, to edit, or to
   settle with **Use raume's** or **Keep mine**.
 

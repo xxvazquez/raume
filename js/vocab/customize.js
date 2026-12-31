@@ -1000,9 +1000,11 @@ window.RaumeStudy.customize = (function () {
       }
       // A word the table had already is listed too when it doesn't match.
       var keyOf = function (r) { return segmentsToText(r.jp) + "|" + r.romaji; };
-      var knownKeys = knownFlagged.map(function (r) { return segmentsToText(r.segments) + "|" + r.romaji; });
       cv().customRows().forEach(function (r) {
-        if (r.tableId === tableId && knownKeys.indexOf(keyOf(r)) !== -1 && cvDiffer.indexOf(r.id) === -1) cvDiffer.push(r.id);
+        if (r.tableId !== tableId || cvDiffer.indexOf(r.id) !== -1) return;
+        if (knownFlagged.some(function (k) {
+          return segmentsToText(k.segments) + "|" + k.romaji === keyOf(r) && shared.shareMeaning(k.english, r.english);
+        })) cvDiffer.push(r.id);
       });
       saveDiffer();
       cvFlash = { scope: "import", added: added, filed: filed, skipped: res.skipped };

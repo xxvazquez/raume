@@ -3229,13 +3229,21 @@ async function main() {
     check("a word the table already has isn't added twice -- mine, raume's own, or a line repeated in one paste", (() => {
       const builtIn = vegTable.rows.find(r => !r.__custom && r.type === "word" && r.jp.every(s => !s.kanji || s.kanji.length === 1));
       const jp = builtIn.jp.map(s => s.kanji ? s.kanji + "(" + s.reading + ")" : s.text).join("");
-      const res = cvNs.parseImport([jp + "," + builtIn.romaji + ",x", "せんせい,Sensei,teacher", "茄(な)子(す),nasu,eggplant", "茄(な)子(す),nasu,eggplant"].join("\n"));
+      const res = cvNs.parseImport([jp + "," + builtIn.romaji + "," + builtIn.english, "せんせい,Sensei,teacher", "茄(な)子(す),nasu,eggplant", "茄(な)子(す),nasu,eggplant"].join("\n"));
       const flags = cvNs.duplicatesIn(String(vegTable.id), res.rows);
       const n = vegTable.rows.length;
       const added = cvNs.addRows(String(vegTable.id), res.rows);
       const ok = flags.join() === "true,true,false,true" && added.length === 1 && vegTable.rows.length === n + 1;
       added.forEach(r => cvNs.deleteRow(r.id));
       return ok;
+    })());
+    check("a homograph with another meaning is its own word, and an import's lessons reach only the one it means", (() => {
+      const soba = cvNs.addRows(String(vegTable.id), cvNs.parseImport("そば\tsoba\tsoba\t1\nそば\tsoba\tbeside, near\t2").rows);
+      const again = cvNs.parseImport("そば\tsoba\tnear\t5").rows;
+      const filed = cvNs.duplicatesIn(String(vegTable.id), again)[0] && cvNs.addLessons(String(vegTable.id), again);
+      const lessons = soba.map(r => cvNs.customRows().find(x => x.id === r.id).lessons.join()).join(" | ");
+      cvNs.deleteRows(soba.map(r => r.id));
+      return soba.length === 2 && filed === 1 && lessons === "1 | 2,5";
     })());
     cvNs.deleteRow(sensei.id);
     cvNs.deleteRow(kana.id);

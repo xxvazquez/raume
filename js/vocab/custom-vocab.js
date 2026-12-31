@@ -645,18 +645,23 @@ window.RaumeStudy.customVocab = (function () {
     });
   }
 
+  // Written and read the same, two words are one only when they share a
+  // meaning (そば the noodles, そば beside).
+  function sameMeaning(a, b) {
+    return String(a || "").trim() === String(b || "").trim() || window.RaumeStudy.shared.shareMeaning(a, b);
+  }
   // One flag per parsed row: already in the table, or earlier in the list.
   function duplicatesIn(tableId, parsedList) {
     var seen = {};
     var data = window.RaumeStudy.data;
     ((data && data.vocabularyTables) || []).forEach(function (t) {
       if (String(t.id) !== String(tableId)) return;
-      (t.rows || []).forEach(function (r) { seen[rowKey(r)] = true; });
+      (t.rows || []).forEach(function (r) { var k = rowKey(r); (seen[k] = seen[k] || []).push(r.english); });
     });
     return (parsedList || []).map(function (p) {
       var k = p && wordKey(p.segments, p.romaji);
-      if (!k || seen[k]) return true;
-      seen[k] = true;
+      if (!k || (seen[k] || []).some(function (en) { return sameMeaning(en, p.english); })) return true;
+      (seen[k] = seen[k] || []).push(p.english);
       return false;
     });
   }
@@ -688,16 +693,18 @@ window.RaumeStudy.customVocab = (function () {
     (parsedList || []).forEach(function (p) {
       var ls = p && cleanLessons(p.lessons), level = p && cleanLevel(p.jlpt);
       if (!ls && !level) return;
-      var k = wordKey(p.segments, p.romaji), had = byKey[k] || {};
-      byKey[k] = { lessons: cleanLessons((had.lessons || []).concat(ls || [])), level: level || had.level };
+      var k = wordKey(p.segments, p.romaji);
+      (byKey[k] = byKey[k] || []).push({ english: p.english, lessons: ls || [], level: level });
     });
     var changed = load().rows.filter(function (r) {
-      var add = r.tableId === String(tableId) && byKey[wordKey(r.jp, r.romaji)];
-      if (!add) return false;
-      var next = cleanLessons((r.lessons || []).concat(add.lessons || []));
-      var same = (next || []).join() === (r.lessons || []).join() && (!add.level || add.level === r.jlpt);
+      var given = r.tableId === String(tableId) && byKey[wordKey(r.jp, r.romaji)];
+      given = (given || []).filter(function (g) { return sameMeaning(g.english, r.english); });
+      if (!given.length) return false;
+      var next = cleanLessons(given.reduce(function (all, g) { return all.concat(g.lessons); }, r.lessons || []));
+      var level = given.reduce(function (n, g) { return g.level || n; }, 0);
+      var same = (next || []).join() === (r.lessons || []).join() && (!level || level === r.jlpt);
       if (next) r.lessons = next;
-      if (add.level) r.jlpt = add.level;
+      if (level) r.jlpt = level;
       return !same;
     });
     if (!changed.length) return 0;

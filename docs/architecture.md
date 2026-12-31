@@ -174,7 +174,8 @@ flowchart LR
   verb's polite form and group — `{ jp, romaji, verbClass }` — and makes the
   row a `verb-pair` like a built-in verb. `custom_rows.lessons` (`smallint[]`,
   null for none) lists the class lessons a word was taught in — set from an
-  import's fourth, tab-separated column, merged into a word already there —
+  import's fourth, tab-separated column, merged into a word already there
+  (written and read the same, with a meaning in common: a homograph is its own word) —
   and drives a table screen's Lessons filter. `custom_rows.jlpt` (`smallint`,
   5–1, null for none) is a level of the word's own: typed as a line's last
   column (`N5`), picked on its edit screen, or found in the JLPT lists. `applyToDataset()` merges every custom table/row straight
