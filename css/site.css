@@ -8047,9 +8047,13 @@ button.fc-word-line {
 }
 .set-row.fc-word-line { padding-inline: var(--row-pad); cursor: default; }
 .fc-missed-list li + li { border-top: 1px solid var(--row-line); }
-.fc-word-line:focus-visible { background: var(--surface); }
-@media (hover: hover) { button.fc-word-line:hover { background: var(--surface); } }
-@media (hover: none) { button.fc-word-line:active { background: var(--surface); } }
+.fc-word-line:focus-visible { background: var(--row-hover); }
+@media (hover: hover) {
+  button.fc-word-line:hover { background: var(--row-hover); }
+  .fc-missed-list li:has(> button:hover), .fc-missed-list li:has(> button:hover) + li { border-top-color: transparent; }
+}
+button.fc-word-line:active { background: var(--row-press); }
+.fc-missed-list li:has(> button:active), .fc-missed-list li:has(> button:active) + li { border-top-color: transparent; }
 /* Every list's Japanese size, its furigana 10px as on today's words (above). */
 .fc-word-line-jp { min-width: 0; padding-right: 12px; font: 400 var(--fs-jp)/22px var(--font-jp); }
 #flashcardsPage .fc-word-line-jp:not(.fc-word-line-long) ruby.rb { padding-top: 0; }
