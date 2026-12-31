@@ -874,9 +874,9 @@ window.RaumeStudy.customVocab = (function () {
     remoteData.tables.forEach(function (t) { haveTable[t.id] = true; });
     var mine = isSignedIn() ? load() : { tables: [], rows: [] };
     var extraRows = [], guestRows = [];
-    // An owed row is this device's newer copy: an edit to a word the account
-    // already has replaces the account's older one, or the edit vanished
-    // from the table until its queued send landed.
+    // An owed row or table is this device's newer copy: an edit to one the
+    // account already has replaces the account's older one, or the edit
+    // vanished until its queued send landed.
     var owedRows = mine.rows.filter(function (r) { return owed[r.id]; });
     var owedById = {};
     owedRows.forEach(function (r) { owedById[r.id] = r; });
@@ -886,7 +886,10 @@ window.RaumeStudy.customVocab = (function () {
     guests.forEach(function (r) {
       if (!haveRow[r.id] && !gone[r.id] && taken.indexOf(r.id) === -1) { haveRow[r.id] = true; guestRows.push(r); }
     });
-    var extraTables = mine.tables.filter(function (t) { return owed[t.id] && !haveTable[t.id]; });
+    var owedTables = mine.tables.filter(function (t) { return owed[t.id]; });
+    owedTables.forEach(function (t) { owedById[t.id] = t; });
+    remoteData.tables = remoteData.tables.map(function (t) { return owedById[t.id] || t; });
+    var extraTables = owedTables.filter(function (t) { return !haveTable[t.id]; });
     var next = { tables: remoteData.tables.concat(extraTables), rows: remoteData.rows.concat(extraRows, guestRows) };
     // Nothing new, as on most launches: what's on the page stays untouched.
     if (undrawn || !isSignedIn() || !sameContent(mine, next)) {

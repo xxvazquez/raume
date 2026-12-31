@@ -849,6 +849,16 @@ const byId = (list, id) => list.find(x => x.id === id);
     await ops6.fetchAllFromServer();
     await ops6.syncCvOutbox();
     check("a word added before the account answers stays and reaches it", w6.RaumeStudy.customVocab.customRows().some(r => r.id === chair.id) && acc5.db.custom_rows.some(r => r.id === chair.id && r.user_id === "u"));
+    acc5.mode = "down";
+    w6.RaumeStudy.customVocab.setTableCategory("ct-mine", "At Home");
+    await wait(50);
+    acc5.mode = "ok";
+    const read = ops6.fetchAllFromServer(), shown = [];
+    w6.RaumeStudy.customVocab.onChange(() => shown.push(w6.RaumeStudy.customVocab.customTables()[0].category));
+    await read;
+    await ops6.syncCvOutbox();
+    check("a category changed offline never goes back to the old one", !shown.includes("People & Daily Life") && w6.RaumeStudy.customVocab.customTables()[0].category === "At Home"
+      && acc5.db.custom_tables[0].category === "At Home", shown.join());
     dev5.text.delete(LOGIN);
     w6.signOutNow();
     check("signing out takes my own tables off the page", !w6.document.querySelector('[data-table="ct-mine"]') && !w6.RaumeStudy.customVocab.customTables().length);
