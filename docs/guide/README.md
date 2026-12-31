@@ -215,9 +215,9 @@ flowchart TD
   A --> O[Good<br>right<br>a normal wait]
   A --> E[Easy<br>right at once<br>a long wait]
   classDef a fill:#ffffff,stroke:#63558a,color:#3d3f4d
-  classDef w fill:#f8dbc6,stroke:#e0956a,color:#3d3f4d
+  classDef w fill:#f5e6dc,stroke:#e0956a,color:#3d3f4d
   classDef h fill:#f0e9da,stroke:#d4a35b,color:#3d3f4d
-  classDef r fill:#dceced,stroke:#5e9ea0,color:#3d3f4d
+  classDef r fill:#ddedee,stroke:#5e9ea0,color:#3d3f4d
   classDef e fill:#e4def0,stroke:#9080b8,color:#3d3f4d
   class A a
   class G w

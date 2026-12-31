@@ -1829,7 +1829,8 @@ answer motion in every game (Match, Sentences, Word search, Word chain,
 Write it), and a right answer never changes the label's weight. Every game's
 right and wrong states are that one pair: `--right-soft` / `--right-strong`
 and `--wrong-soft` / `--wrong-strong`, always with ✓ / ✕ and a 1.5px inset edge
-in `--right` / `--wrong` (on the grey ground a pastel wash alone blends in;
+in `--right-edge` / `--wrong-edge`, the state colour thinned by nearly half so it never
+glows (on the grey ground a pastel wash alone blends in;
 the edge sets the tile apart); How to play's diagrams show them the same way. The other choices stay put,
 unchanged -- only states change, nothing hides or re-enters. The English
 under a word and the explanation line rise 4px into place;
@@ -2370,7 +2371,7 @@ a particle's romaji never shows inside a tile: tapping it is the tile's. Answere
 marks the choices and the blank fills teal with the right form, so the line
 reads as the finished sentence; under it only the romaji and ▶. Particles'
 and Verb form's card then takes the answer's state as an answered tile
-does: a 1.5px inset edge in `--right` / `--wrong` and a ✓ / ✕ in its
+does: a 1.5px inset edge in `--right-edge` / `--wrong-edge` and a ✓ / ✕ in its
 corner. **Meaning** sits in the same white card as every game's question,
 the sentence at 22px, left-aligned, as a teacher writes it on the board -- each utterance on its
 own line, a line breaking only between phrases. Its speaker (the row's
