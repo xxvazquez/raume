@@ -16,8 +16,8 @@ if ('serviceWorker' in navigator) {
 // comes back on screen it asks for a newer sw.js; the new worker takes over
 // on its own (skipWaiting + claim), and the page reloads into it -- but only
 // right after coming back and only at rest: never mid-review, mid-game or
-// mid-puzzle, in the note editor or a book, with a sheet open, a field focused or a
-// search typed (a reload would drop it). Otherwise it waits for the next
+// mid-puzzle, in the note editor or a book, with a sheet open, a field focused, a
+// search typed or a list waiting in Customise (a reload would drop it). Otherwise it waits for the next
 // return. Pull-to-refresh stays as the manual way. RaumeStudy.appUpdate
 // holds the at-rest check and the reload, so the smoke test can drive both.
 window.RaumeStudy = window.RaumeStudy || {};
@@ -34,6 +34,11 @@ window.RaumeStudy.appUpdate = {
     // A search kept on any page, the one on screen or one left behind it.
     var searches = b.querySelectorAll('input[type="search"]');
     for (var j = 0; j < searches.length; j++) if (searches[j].value.trim()) return false;
+    // A word or a list typed in Customise and not saved yet.
+    var typed = b.querySelectorAll('#customizePage:not([hidden]) :is(.cv-add-input, .cv-import-text, .cv-new-title, .cv-word-input)');
+    for (var k = 0; k < typed.length; k++) {
+      if (typed[k].classList.contains('cv-word-input') ? typed[k].value !== typed[k].defaultValue : typed[k].value.trim()) return false;
+    }
     var a = document.activeElement;
     if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
     return true;

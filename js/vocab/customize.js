@@ -904,6 +904,7 @@ window.RaumeStudy.customize = (function () {
       try {
         cv().addRow(tableId, p.row);
         cvFlash = { scope: "add", ok: true, text: "Added." };
+        input.value = "";
         pendingFocus = ".cv-add-input";
       } catch (err) {
         cvFlash = { scope: "add", ok: false, text: err.message || "Couldn’t add that word." };
@@ -1184,11 +1185,27 @@ window.RaumeStudy.customize = (function () {
       stack.pop();
     }
   }
+  // What I've typed and not saved outlives a redraw of the same screen (its
+  // ⓘ, a sync, an error). Clearing a field first lets it go.
+  var TYPED = [".cv-add-input", ".cv-import-text", ".cv-new-title", ".cv-word-input"];
+  var drawn = null;
+  function typedText(host) {
+    return TYPED.map(function (sel) {
+      var f = host.querySelector(sel);
+      return f && f.value !== f.defaultValue ? { sel: sel, value: f.value } : null;
+    }).filter(Boolean);
+  }
   function render(host) {
     host = host || hostEl;
     if (!host) return;
     hostEl = host;
-    host.innerHTML = screenHtml();
+    var typed = typedText(host), was = drawn, html = screenHtml();
+    drawn = top().v + "|" + (top().id || "");
+    host.innerHTML = html;
+    if (drawn === was) typed.forEach(function (t) {
+      var f = host.querySelector(t.sel);
+      if (f && !(t.sel === ".cv-import-text" && cvImportLeftover !== null)) f.value = t.value;
+    });
     host.dataset.screen = top().v;
     if (cv() && /^(words|add|import|wtable|word)$/.test(top().v)) fillLevels();
     cvFlash = null; cvImportLeftover = null; // one-shot -- consumed above

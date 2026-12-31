@@ -3149,6 +3149,18 @@ async function main() {
       czOpen();
       czGo("words");
       czGo("import");
+      {
+        const box = () => czq(".cv-import-text"), info = () => czq('.info-btn[data-info="import"]');
+        box().value = "ほげ,hoge";
+        info().click();
+        document.activeElement.blur();
+        const kept = box().value, held = !window.RaumeStudy.appUpdate.atRest();
+        info().click();
+        czq(".cv-import-btn").click();
+        check("a list typed in Import outlives the ⓘ and a failed import, and holds back an update's reload", kept === "ほげ,hoge" && held && box().value === kept, [kept, held, box().value].join(" | "));
+        box().value = "";
+        check("...and an emptied box stays empty", (() => { info().click(); info().click(); return box().value === ""; })());
+      }
       czq(".cv-import-text").value = "えび\tebi\tprawn, shrimp\nトイレ\ttoire\ttoilet, restroom\n金(きん)色(いろ)\tkin'iro\tgold";
       czq(".cv-import-btn").click();
       const added = cvNs.customRows().filter(r => before.indexOf(r.id) === -1);
