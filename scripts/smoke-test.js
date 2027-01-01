@@ -7717,7 +7717,7 @@ async function main() {
     });
   })());
 
-  check("Flashcards-sourced games lean toward words you're still learning: new words come up clearly more often, mastered ones still do", (() => {
+  check("Flashcards-sourced games lean toward words you're still learning: new words come up clearly more often than long-held ones", (() => {
     const cards = window.RaumeStudy.flashcards.store.getCache().cards;
     const saved = Object.assign({}, cards);
     Object.keys(cards).forEach(k => { delete cards[k]; });
@@ -7745,6 +7745,29 @@ async function main() {
     Object.assign(cards, saved);
     const tableUnweighted = xw.tableWordPool([biggest.id]).every(w => w.weight === undefined);
     return weightsOk && carried && fresh > mastered * 2 && mastered > 100 && tableUnweighted;
+  })());
+  check("known words come last in every puzzle and word game: none while the others can fill it, then only as many as are missing", (() => {
+    const st = xw.state, sched = window.RaumeStudy.flashcards.scheduling, real = sched.masteredVocab;
+    const was = { source: st.source, tables: st.tables, lessons: st.lessons, mode: st.mode, script: st.script, size: st.size, puzzle: st.puzzle, poolCount: st.poolCount, started: st.started, levels: st.levels };
+    const roomy = window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass !== "vocab-kanji" && t.tableClass !== "vocab-sentences")
+      .map(t => ({ id: t.id, words: xw.tableWordPool([t.id]).filter(w => /^[ぁ-ゖー]+$/.test(w.answer)) }))
+      .sort((a, b) => b.words.length - a.words.length)[0];
+    const learning = new Set(roomy.words.slice(0, 25).map(w => w.id));
+    sched.masteredVocab = () => Object.fromEntries(xw.tableWordPool([roomy.id]).filter(w => !learning.has(w.id)).map(w => [w.id, true]));
+    Object.assign(st, { source: "table", tables: [roomy.id], lessons: {}, script: "hiragana", levels: [], started: false });
+    const knownIn = (mode, size) => {
+      Object.assign(st, { mode, size }); xw.generate();
+      return [st.puzzle.placements.filter(w => !learning.has(w.id)).length, st.puzzle.placements.length];
+    };
+    const none = ["crossword", "arroword", "wordsearch", "match", "listening"].map(m => knownIn(m, 10));
+    const some = ["wordsearch", "match"].map(m => knownIn(m, 30));
+    st.mode = "wordchain"; xw.generate();
+    const start = learning.has(st.puzzle.start.id);
+    sched.masteredVocab = real;
+    Object.assign(st, was);
+    const ok = roomy.words.length >= 35 && start && none.every(r => r[0] === 0 && r[1] === 10) && some.every(r => r[1] === 30 && r[0] >= 5 && r[0] <= 8);
+    if (!ok) console.log("known last:", roomy.words.length, start, JSON.stringify(none), JSON.stringify(some));
+    return ok;
   })());
   check("each new puzzle is a fresh pick: the last puzzle's words sit out (whatever the style) while the pool has others, and setup's recounts don't count as played", (() => {
     const st = xw.state, was = { source: st.source, tables: st.tables, mode: st.mode, script: st.script, size: st.size, puzzle: st.puzzle, poolCount: st.poolCount, started: st.started, levels: st.levels };

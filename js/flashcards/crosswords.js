@@ -202,8 +202,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // Each word also gets a `weight` from its weakest card in study (a card
   // type switched off, never practised, says nothing), so games lean toward
   // what I'm still learning: new / learning / relearning 3, review under
-  // three weeks' stability 2, mastered or marked Known 1 -- plus 1 for a
-  // Tricky word. Mastered words still come up, about one pick in six.
+  // three weeks' stability 2, past that or marked Known 1 -- plus 1 for a
+  // Tricky word. Known words wait behind all of them (knownLast).
   function cardWeight(card) {
     if (card.state !== 2) return 3;
     return (card.stability || 0) < window.RaumeStudy.flashcards.scheduling.MASTERED_DAYS ? 2 : 1;
@@ -286,12 +286,21 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     var index = vocabIndex();
     return poolFromEntries((ids || []).map(function (id) { return index[id]; }).filter(Boolean));
   }
+  // Known words (scheduling.js masteredVocab, the one rule) go last, so a
+  // puzzle or game takes one only when the others can't fill it. Sorted as
+  // well as flagged: two words that clash keep the first, the one I'm learning.
+  function knownLast(pool) {
+    var known = window.RaumeStudy.flashcards.scheduling.masteredVocab(store.getCache().cards);
+    pool.forEach(function (w) { w.known = !!known[w.id]; });
+    return pool.filter(function (w) { return !w.known; }).concat(pool.filter(function (w) { return w.known; }));
+  }
   // JLPT level narrows either source to the levels ticked (the vocab
   // index's jlpt) -- one or several, N5 + N4 say; none ticked is All.
   // Stats' Tricky words is a fixed list and plays whole.
   function wordPool() {
     if (state.source === "tricky") return idsWordPool(state.trickyIds);
     var pool = state.source === "table" ? tableWordPool(state.tables, state.lessons) : flashcardsWordPool();
+    pool = knownLast(pool);
     if (!state.levels.length) return pool;
     var index = vocabIndex(), want = {};
     state.levels.forEach(function (v) { want[v] = true; });
@@ -312,11 +321,10 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   var shuffle = window.RaumeStudy.shared.shuffle;
   // The pool in a random order that favours heavier words (Efraimidis-
   // Spirakis keys, no repeats); unweighted words -- table and Tricky-words
-  // sources -- come out as a plain shuffle.
-  function weightedOrder(arr, weightOf) {
-    weightOf = weightOf || function (w) { return w.weight || 1; };
-    return arr.map(function (w) { return { w: w, k: Math.pow(Math.random(), 1 / weightOf(w)) }; })
-      .sort(function (a, b) { return b.k - a.k; })
+  // sources -- come out as a plain shuffle. Known words follow all the rest.
+  function weightedOrder(arr) {
+    return arr.map(function (w) { return { w: w, k: Math.pow(Math.random(), 1 / (w.weight || 1)) }; })
+      .sort(function (a, b) { return !!a.w.known - !!b.w.known || b.k - a.k; })
       .map(function (x) { return x.w; });
   }
   // Each new puzzle or game is a fresh pick: the words of the last two I
@@ -356,7 +364,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
   // swapped for the next one that can, so the grid reaches the size asked
   // for instead of stopping at whatever happened to share a letter. Several
   // attempts, each with a fresh shuffle, keep whichever placed the most
-  // (ties broken by the denser grid -- fewer empty squares). Cheap at this
+  // (ties broken by fewer known words, then by the denser grid). Cheap at this
   // scale -- a few hundred short words at most.
   function buildGrid(words, arroword, limit) {
     if (!words.length) return { placements: [], rows: 0, cols: 0, grid: {}, clueCells: {}, numbers: {} };
@@ -371,7 +379,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     for (var a = 0; a < ATTEMPTS && (every || a < 2 || Date.now() - started < BUDGET_MS); a++) {
       var attempt = buildGridOnce(words, arroword, limit);
       if (!best || attempt.placements.length > best.placements.length ||
-        (attempt.placements.length === best.placements.length && density(attempt) > density(best))) {
+        (attempt.placements.length === best.placements.length &&
+          (attempt.known < best.known || (attempt.known === best.known && density(attempt) > density(best))))) {
         best = attempt;
       }
     }
@@ -383,7 +392,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // Shuffled, with the longest of the first `limit` moved to the front as
     // the backbone -- the rest stay in random order, so a big pool doesn't
     // always yield the same handful of long words.
-    var list = weightedOrder(words);
+    var list = weightedOrder(words), known = 0;
     var head = list.slice(0, limit), longest = 0;
     head.forEach(function (w, i) { if (w.answer.length > head[longest].answer.length) longest = i; });
     list.unshift(list.splice(longest, 1)[0]);
@@ -418,6 +427,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     }
 
     function place(word, row, col, dir) {
+      if (word.known) known++;
       var dr = dir === "down" ? 1 : 0, dc = dir === "across" ? 1 : 0;
       for (var i = 0; i < word.answer.length; i++) {
         var k = key(row + dr * i, col + dc * i);
@@ -446,7 +456,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // one that crosses the most letters and grows the box the least,
     // leaning towards a slightly wide rectangle (it sits beside or above its
     // clues, on screen and on paper). Every word must cross the grid, so it
-    // stays one connected piece; stop when nothing left can.
+    // stays one connected piece; stop when nothing left can. A known word
+    // goes in only when no other in the sample fits.
     var byLetter = {};
     function indexCells(answer, row, col, dir) {
       for (var i = 0; i < answer.length; i++) {
@@ -484,7 +495,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var pick = null, pickIdx = -1;
       for (var wi = 0; wi < remaining.length && wi < SAMPLE; wi++) {
         var spot = bestSpot(remaining[wi]);
-        if (spot && (!pick || spot.score > pick.score)) { pick = spot; pickIdx = wi; }
+        if (!spot) continue;
+        var later = pick ? !!remaining[wi].known - !!remaining[pickIdx].known : 0;
+        if (!pick || later < 0 || (!later && spot.score > pick.score)) { pick = spot; pickIdx = wi; }
       }
       if (!pick) {
         // Nothing in the sample fits -- drop it and try the next batch.
@@ -528,7 +541,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     });
     placements.forEach(function (p) { p.number = numbers[p.row + "," + p.col]; });
 
-    return { placements: placements, grid: normGrid, clueCells: normClue, numbers: numbers, rows: maxR - minR + 1, cols: maxC - minC + 1 };
+    return { placements: placements, known: known, grid: normGrid, clueCells: normClue, numbers: numbers, rows: maxR - minR + 1, cols: maxC - minC + 1 };
   }
 
   // Every cell key ("r,c") a normalised placement occupies, in order.
@@ -2734,10 +2747,9 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     return (d.byHead[w.tail] || []).some(function (o) { return o.key !== w.key && !used[o.key]; });
   }
   function buildTypedChain(pool, limit) {
-    var d = chainDictionary(), none = {}, weights = {};
-    pool.forEach(function (w) { weights[w.id] = w.weight || 1; });
-    var starts = weightedOrder(pool.map(function (w) { return d.byId[w.id]; }).filter(function (w) { return w && canFollow(d, w, none); }),
-      function (w) { return weights[w.id]; });
+    var d = chainDictionary(), none = {};
+    var starts = weightedOrder(pool.filter(function (w) { return d.byId[w.id] && canFollow(d, d.byId[w.id], none); }))
+      .map(function (w) { return d.byId[w.id]; });
     if (!starts.length) return { start: null, placements: [] };
     var poolIds = {};
     pool.forEach(function (w) { poolIds[w.id] = true; });
@@ -3385,7 +3397,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       var answer = script === "romaji" ? (tapped && w.romajiShown ? w.romajiShown : w.romaji)
         : script === "native" ? writtenForm(w)
         : scriptedAnswer(w.answer, script);
-      return { id: w.id, clue: w.clue, answer: answer, tableId: w.tableId, weight: w.weight };
+      return { id: w.id, clue: w.clue, answer: answer, tableId: w.tableId, weight: w.weight, known: w.known };
     });
     var candidates = shown.filter(function (w) { if (seen[w.answer]) return false; seen[w.answer] = true; return true; });
     // A two-letter romaji word turns up by chance all over a word search's

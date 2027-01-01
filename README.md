@@ -529,6 +529,7 @@ Puzzles and games share one setup screen, and its choices are remembered:
 
 - A ticked class table lists its lessons under it; ticking some narrows the
   words to them.
+- Known words come last: only when the others can't fill the puzzle or game.
 - The words of the last two rounds sit out when there are enough others.
 - **How to play** shows each move as a small diagram.
 - *Reveal* ends a puzzle without counting it.
