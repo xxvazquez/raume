@@ -1764,7 +1764,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1373","jlpt":5,"type":"word","jp":[{"kanji":"傘","reading":"かさ"}],"romaji":"kasa","english":"umbrella"},
     {"id":"v1694","jlpt":2,"type":"word","jp":[{"text":"マスク"}],"romaji":"masuku","english":"face mask","accept":["mask"]},
     {"id":"v1695","type":"word","jp":[{"text":"スマホ"}],"romaji":"sumaho","english":"smartphone"},
-    {"id":"v2745","jlpt":3,"type":"word","jp":[{"kanji":"携帯","reading":"けいたい"}],"romaji":"keitai","english":"mobile phone","enNote":"short form"},
+    {"id":"v2745","jlpt":5,"type":"word","jp":[{"kanji":"携帯","reading":"けいたい"}],"romaji":"keitai","english":"mobile phone","enNote":"short form"},
     {"id":"v1375","jlpt":5,"type":"word","jp":[{"kanji":"辞書","reading":"じしょ"}],"romaji":"jisho","english":"dictionary"},
     {"id":"v1390","jlpt":5,"type":"word","jp":[{"kanji":"紙","reading":"かみ"}],"romaji":"kami","english":"paper"},
     {"id":"v1447","jlpt":4,"type":"word","jp":[{"text":"パソコン"}],"romaji":"pasokon","english":"computer, laptop"},
