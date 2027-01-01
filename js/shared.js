@@ -962,6 +962,15 @@ window.RaumeStudy.shared = (function () {
     document.addEventListener("keydown", hide);
   })();
 
+  // The focus ring (css/site.css --ring) is for getting about with Tab: it
+  // shows from that key until the next click or tap, never after one.
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") document.documentElement.setAttribute("data-keys", "");
+  }, true);
+  document.addEventListener("pointerdown", function () {
+    document.documentElement.removeAttribute("data-keys");
+  }, { passive: true, capture: true });
+
   // The study cards' Check button: an arrow at the trailing end of the
   // answer line, like Messages' send. Return still checks; this is the
   // visible way to. It never takes focus from the field (a phone's keyboard

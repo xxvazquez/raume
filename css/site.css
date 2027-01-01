@@ -929,10 +929,9 @@ body {
    at rest, tinted on focus along with the field's own border. */
 .search-icon, .tpick-search-glyph { flex: 0 0 auto; margin-right: 8px; color: var(--faint); }
 .search-box:focus-within .search-icon, .tpick-search-field:focus-within .tpick-search-glyph { color: var(--section); }
-/* Same focus ring as every other control (the global :focus-visible rule) --
-   was a box-shadow here, the one control that differed. */
+/* Same focus ring as every other control (the global :focus-visible rule). */
 .search-box:focus-within, .tpick-search-field:focus-within {
-  outline: 2px solid var(--section);
+  outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
 .search-box input {
@@ -1286,7 +1285,7 @@ body.selftest-mode .selftest-hint { display: block; }
   font: inherit; color: inherit; letter-spacing: inherit; text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.cat-fold:focus-visible { outline: 2px solid var(--section); outline-offset: -6px; border-radius: var(--radius-button); }
+.cat-fold:focus-visible { outline: 2px solid var(--ring); outline-offset: -6px; border-radius: var(--radius-button); }
 /* Skip to content: the first stop for a keyboard (an iPad's), out of sight
    until focused -- then a button over the masthead. Its shadow comes only
    with focus: hidden above the screen, the soft shadow still reached down
@@ -2158,7 +2157,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
   min-height: 64px; padding: 12px 16px; border: 0; background: color-mix(in srgb, var(--rn) var(--band-fill), var(--paper)); cursor: pointer; text-align: left;
   color: color-mix(in srgb, var(--rn) 45%, var(--ink));
 }
-.rn-sec-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-list); }
+.rn-sec-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: var(--radius-list); }
 .rn-sec-title { display: block; font: 600 var(--fs-section-title)/1.25 var(--font-ui); }
 .rn-sec-btn .rn-sub { display: block; margin-top: 2px; font: 400 var(--fs-small)/var(--lh-row-sub) var(--font-ui); color: var(--rn-strong); }
 .rn-sec-btn .rn-chev { color: var(--rn-strong); }
@@ -2184,7 +2183,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
    under it; tap again or another word to close). */
 .rn-st .rn-jp:has(+ .rn-ro:not(:empty)) { cursor: pointer; }
 .rn-st .rn-jp { border-radius: var(--radius-chip); transition: background-color var(--dur-fade); }
-.rn-st .rn-jp:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+.rn-st .rn-jp:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .rn-ro { font-size: var(--fs-romaji); color: var(--romaji, var(--muted)); font-style: italic; line-height: 1.3; }
 .rn-st .rn-ro { display: none; }
 .rn-st.rn-ro-on .rn-ro:not(:empty) { display: block; }
@@ -2333,7 +2332,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 }
 .rn-fold-title { flex: 1 1 auto; min-width: 0; }
 .rn-fold-n { flex: none; color: var(--muted); font-weight: 400; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
-.rn-fold-head:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button-sm); }
+.rn-fold-head:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-button-sm); }
 .rn-fold + .rn-fold { margin-top: 0; }
 /* Editing a note (notes.js startEdit): the bar trades Edit / search
    / ⋯ (and ‹ Notes) for Cancel and a bold Done; every line of text shows a
@@ -2401,7 +2400,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 .rw .rw-tg-b { padding: 4px 0 0 24px; }
 .rw-read .rw-tg:not(.rw-open) > .rw-tg-b { display: none; }
 .rw-read .rw-tg.rw-open > .rw-tg-h::before, .rw-edit .rw-tg-h::before { transform: rotate(45deg); }
-.rw-read .rw-tg-h:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-chip); }
+.rw-read .rw-tg-h:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-chip); }
 .rw figure.rw-img { margin: 8px 0 12px; }
 .rw figure.rw-img img { display: block; width: 100%; height: auto; border-radius: var(--radius-field); background: var(--group-ground); }
 .rw-img-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radius-field); }
@@ -2757,7 +2756,7 @@ body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #voca
 /* Not on touch: iOS counts a tapped pop-up as keyboard focus, and the box
    stayed round the count after its menu closed. */
 @media (hover: hover) {
-  .bk-goto:has(:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-chip); }
+  .bk-goto:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-chip); }
 }
 .bk-count { min-width: 54px; text-align: center; }
 .bk-credit { margin: 0 0 14px; font-size: var(--fs-small); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
@@ -2771,7 +2770,7 @@ body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #voca
    underline of the words on the line above. */
 .jr-q-jp { line-height: 2.3; }
 .nw-on { background: var(--section-soft); }
-.nw:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
+.nw:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 /* As wide as its word and meaning need (from 200px), never a fixed card with
    white space beside a short word. */
 .role-pop.nw-pop { width: max-content; min-width: 200px; max-width: min(300px, calc(100vw - 16px)); padding: 8px 14px 0; white-space: normal; }
@@ -2968,7 +2967,7 @@ body:not(.show-sentence-en, .is-searching, .selftest-mode, .hide-japanese) #voca
 }
 @media (hover: hover) { .cz-drag-handle:hover { color: var(--ink); } }
 @media (hover: none) { .cz-drag-handle:active { color: var(--ink); } }
-.cz-drag-handle:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; color: var(--ink); }
+.cz-drag-handle:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; color: var(--ink); }
 .cz-drag-handle::after { content: ""; position: absolute; top: -8px; bottom: -8px; left: -8px; right: -8px; }   /* a 44pt hit area */
 /* The picked-up item -- a background tint stands in for a shadow. */
 .cz-dragging { position: relative; z-index: 5; cursor: grabbing; background: var(--group-ground); border-radius: var(--radius-button-sm); }
@@ -3017,7 +3016,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 }
 .cv-field input:focus, .cv-field select:focus, .cv-import-text:focus,
 .cv-edit-input:focus, .fc-ws-note:focus, .jr-field:focus {
-  outline: 2px solid var(--section); outline-offset: 1px;
+  outline: 2px solid var(--ring); outline-offset: 1px;
 }
 /* Table / Into table: a pop-up row in the field's fill -- the table's tile,
    its name, ⌃⌄ -- opening the searchable table sheet (.tpick below). Drawn
@@ -3032,7 +3031,7 @@ body.cz-drag-active { user-select: none; -webkit-user-select: none; }
 .cv-table-btn .tpick-tile, .nw-open .tpick-tile { width: 24px; height: 24px; padding: 4.5px; border-radius: calc(var(--radius-icon-tile) - 2px); }
 .cv-table-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .cv-table-chev { flex: 0 0 auto; display: flex; color: var(--faint); }
-.cv-table-btn:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; }
+.cv-table-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 /* Category: a native pop-up row drawn like the Table row -- its value and
    ⌃⌄ -- opening the system picker (Vocabulary squares, Grammar, New
    category…). The name field shows only for New category…. */
@@ -3123,7 +3122,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
   background: transparent; color: var(--ink); font: 400 var(--fs-row)/1.4 var(--font-ui); resize: vertical;
 }
 .br-input:focus { outline: none; }
-.br-card:focus-within { outline: 2px solid var(--section); outline-offset: 1px; }
+.br-card:focus-within { outline: 2px solid var(--ring); outline-offset: 1px; }
 .br-body { min-height: 120px; }
 .br-rows { margin-top: var(--list-gap); }
 .br-rows li { display: flex; align-items: center; gap: 12px; min-height: var(--row-h); padding: 0 var(--row-pad); font: 400 var(--fs-row)/var(--lh-row) var(--font-ui); color: var(--ink); }
@@ -3155,7 +3154,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
 .br-tick svg { position: relative; }
 .br-tick[aria-pressed="true"] { color: #fff; }
 .br-tick[aria-pressed="true"]::before { background: var(--tint); box-shadow: none; }
-.br-tick:focus-visible { outline: 2px solid var(--section); outline-offset: -3px; }
+.br-tick:focus-visible { outline: 2px solid var(--ring); outline-offset: -3px; }
 .br-item-open {
   flex: 1 1 auto; min-width: 0; appearance: none; border: 0; background: transparent; cursor: pointer;
   display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 0; text-align: left; color: var(--ink);
@@ -3380,10 +3379,10 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
    the row lit in the section tone, as iOS highlights a focused cell --
    never a ring, which drew a square box inside the card's rounded
    corners and broke the hairlines. Every list row joins this one rule. */
-.set-pick:has(.set-pick-select:focus-visible), .set-push:focus-visible,
+:root[data-keys] :is(.set-pick:has(.set-pick-select:focus-visible), .set-push:focus-visible,
 .fc-gs-mode:has(.fc-gs-radio:focus-visible), .fc-gs-pick:focus-visible,
 .tpick-row:focus-visible, .notes-row:focus-visible, .jr-sent:focus-visible,
-.cv-owned-open:focus-visible, .help-report:focus-visible, .br-item-open:focus-visible {
+.cv-owned-open:focus-visible, .help-report:focus-visible, .br-item-open:focus-visible) {
   background: var(--section-soft); outline: 0;
 }
 /* The app's one switch (Settings, Options, a kanji's Write it): iOS's
@@ -3401,7 +3400,7 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
   background: var(--switch-thumb); box-shadow: var(--switch-thumb-shadow); transition: transform var(--dur-quick) var(--ease-standard);
 }
 .set-switch:checked { background: var(--switch-on); }
-.set-switch:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+.set-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .set-switch:checked::after { transform: translateX(16px); }
 .set-action {
   appearance: none; border: 0; background: transparent; text-align: left;
@@ -4087,7 +4086,7 @@ body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile {
 body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile.row-hidden { display: none; }
 @media (hover: hover) { body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile:hover { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
 body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile:active { transform: scale(.97); }
-body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* !important: the word tables' per-column insets (a left inset on the
    Japanese, a trailing one on the English) would push the two apart. */
 body:not(.is-searching) .vocab.vocab-kanji tbody tr.kanji-tile td {
@@ -4170,7 +4169,7 @@ body.is-searching .table-section > .view-seg, body.selftest-mode .table-section 
 }
 @media (hover: hover) { .shape-btn:hover { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
 @media (hover: none) { .shape-btn:active { background: color-mix(in srgb, var(--section) 12%, var(--group-ground)); } }
-.shape-btn:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; }
+.shape-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 /* Each day is a tile, as a kanji is in the Kanji tables -- three days a
    row on a phone, a week from iPad width (にじゅういちにち needs ~90px);
    top-aligned, so the dates in a row stay on one line when a tap adds a
@@ -5115,7 +5114,7 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 .we-cancel { justify-self: start; }
 .we-save { justify-self: end; background: var(--btn-fill, var(--section-soft)); color: var(--btn-ink, var(--tint)); }
 .we-cancel:active, .we-save:active { opacity: .6; }
-.we-cancel:focus-visible, .we-save:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+.we-cancel:focus-visible, .we-save:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .we-row { justify-content: flex-start; cursor: text; }
 .we-row .ks-label { width: 92px; color: var(--muted); }
 .we-input {
@@ -5319,7 +5318,12 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) { color: var(--ink-2
 body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { color: var(--hl-ink) !important; background: var(--hl) !important; }
 
 /* --- Focus + selection ------------------------------------------- */
-:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+/* The focus ring is for moving about with a desktop's Tab key: --ring is
+   clear until Tab is pressed and again at the next click (js/shared.js sets
+   data-keys). Touch never shows it, and a field I tap shows its caret. */
+body { --ring: transparent; }
+@media (hover: hover) and (pointer: fine) { :root[data-keys] body { --ring: var(--section); } }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 ::selection { background: color-mix(in srgb, var(--section) 40%, transparent); background: oklch(from var(--section) var(--sel-l) calc(c * 1.6) h); }
 
 /* --- Responsive -------------------------------------------------- */
@@ -5954,7 +5958,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   appearance: none; border: 0; background: none; padding: 0; color: var(--faint); cursor: pointer;
 }
 .fc-xw-cur-step:last-child { margin-right: -14px; }
-.fc-xw-cur-main:focus-visible, .fc-xw-cur-step:focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: var(--radius-button-sm); }
+.fc-xw-cur-main:focus-visible, .fc-xw-cur-step:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: var(--radius-button-sm); }
 @media (hover: hover) { .fc-xw-cur-step:hover, .fc-xw-cur-main:hover .fc-xw-current-clue { opacity: .7; } }
 @media (hover: none) { .fc-xw-cur-step:active, .fc-xw-cur-main:active .fc-xw-current-clue { opacity: .7; } }
 @media (max-width: 640px) { .fc-xw-current { font-size: var(--game-answer); } }
@@ -6187,7 +6191,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-ws-rt-3 { font-size: min(var(--fs-furigana), 32cqw); }
 .fc-ws-rt-4 { font-size: min(var(--fs-furigana), 24cqw); }
 .fc-ws-cell:focus { outline: 0; }
-.fc-ws-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
+.fc-ws-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
 .fc-ws-anchor { background: color-mix(in srgb, var(--section) 30%, transparent); }
 .fc-ws-miss { animation: fc-fb-shake var(--dur-feedback) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .fc-ws-miss { animation: none; } }
@@ -6253,7 +6257,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 /* Line-height trimmed so a kanji's furigana fits the tile's 52px, as kana do. */
 .fc-mt-jp { font-size: var(--game-answer); line-height: 1.15; }
 .fc-mt-tile:focus { outline: 0; }
-.fc-mt-tile:focus-visible, .fc-mt-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--section); }
+.fc-mt-tile:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+.fc-mt-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--section); }
 .fc-mt-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--section) 10%, var(--paper)); }
 .fc-mt-right { background: var(--right-soft); color: var(--right-strong); cursor: default; }
 .fc-mt-gone { visibility: hidden; }
@@ -6276,8 +6281,8 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-mt-cols .fc-mt-ro { font-size: var(--game-answer); }
 .fc-mt-cols .fc-mt-en { font-size: var(--game-answer); color: var(--ink-2); }
 .fc-mt-cols .fc-mt-tile:active:not(:disabled) { transform: scale(.97); }
+.fc-mt-cols .fc-mt-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
 .fc-mt-cols .fc-mt-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--section); }
-.fc-mt-cols .fc-mt-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--section); }
 .fc-mt-cols .fc-mt-right {
   background: var(--right-soft); color: var(--right-strong); box-shadow: none; z-index: 1;
 }
@@ -6429,7 +6434,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform var(--dur-press) var(--ease-standard);
 }
 .fc-ls-play:active { transform: scale(.94); }
-.fc-ls-play:focus-visible { outline: 2px solid var(--section); outline-offset: 3px; }
+.fc-ls-play:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 .fc-ls-hint { margin: 0; color: var(--muted); font-size: var(--fs-small); }
 .fc-ls-hint[hidden], .fc-ls-word[hidden], .fc-ls-next[hidden], .fc-kt-reveal[hidden] { display: none; }
 .fc-ls-word { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
@@ -6628,7 +6633,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-sb-tile rt, .fc-sb-whole rt, .fc-done-jp rt, .fc-word-line-jp rt { font: 400 10px/1 var(--font-jp); color: var(--furigana); }
 .fc-sb-tile:active { transform: scale(.95); }
 .fc-sb-tile:disabled { opacity: .3; cursor: default; }
-.fc-sb-tile:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+.fc-sb-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .fc-sb-placed { box-shadow: none; background: var(--paper); }
 /* What I built stays readable once the round locks: only the bank dims. */
 .fc-sb-placed:disabled { opacity: 1; cursor: default; }
@@ -6693,7 +6698,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-sp-blank.fc-sp-next { border-color: var(--tint); }
 .fc-sp-blank.fc-sp-filled { border-color: color-mix(in srgb, var(--particle) 45%, transparent); }
 .fc-sp-blank::after { content: ""; position: absolute; inset: -6px; }
-.fc-sp-blank:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+.fc-sp-blank:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .fc-sp-blank.fc-sp-right { border-color: transparent; background: var(--right-soft); color: var(--right-strong); }
 .fc-sp-blank:disabled { cursor: default; }
 /* Particles, up to three blanks: once marked, what each particle does
@@ -6847,7 +6852,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-wc-entry { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .fc-wc-entry .fc-wc-hint { flex: none; }
 .fc-wc-form { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 16px; border-radius: var(--radius-button); background: var(--paper); box-shadow: var(--control-lift); }
-.fc-wc-form:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--section); }
+.fc-wc-form:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--ring); }
 .fc-wc-field {
   flex: 1 1 auto; min-width: 0; height: 100%; border: 0; padding: 0; background: transparent;
   font: 400 var(--fs-subhead)/1 var(--font-ui); color: var(--ink); outline: none;
@@ -6857,7 +6862,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 .fc-wc-script { flex: none; }
 .fc-wc-kana-btn { padding: 0; position: relative; width: 44px; height: 32px; font: 400 var(--fs-subhead)/1 var(--font-ui); }
 .fc-wc-kana-btn::after { content: ""; position: absolute; inset: -6px 0; } /* 44pt hit area, never over the other segment */
-.fc-wc-kana-btn:focus-visible { outline: 2px solid var(--section); outline-offset: 1px; }
+.fc-wc-kana-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .fc-wc-go { position: relative; flex: none; }
 .fc-wc-info::after, .fc-wc-go::after {
   content: ""; position: absolute; inset: min(0px, calc(50% - 22px)); /* 44pt hit area */
@@ -6951,7 +6956,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
   appearance: none; border: 0; margin: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: inherit;
   display: flex; flex-direction: column; align-items: inherit; gap: inherit; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.fc-ro-cell:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-chip); }
+.fc-ro-cell:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-chip); }
 .fc-ro-cell[aria-expanded="false"] .fc-ro-hid { visibility: hidden; }
 /* Covered with nothing else on that line, the word sits centred in the room
    (half the romaji's line down), level with what's beside it; the tap
@@ -7169,7 +7174,7 @@ body.selftest-mode .vocab .row-info-btn { visibility: hidden; }
 @media (hover: hover) { :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-known, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):not(.fc-btn-primary, :disabled, [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--section) 12%, var(--word-fill, var(--paper))); } }
 :is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .we-cancel, .ks-known, .ks-replay, .ks-write, .cv-file-btn, .icon-picker-upload):active { opacity: .6; }
 :is(.fc-btn, .done-btn, .tpick-cancel):disabled { opacity: .45; cursor: default; }
-:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-known, .ks-replay, .ks-write):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+:is(.fc-btn, .done-btn, .fc-titlebar-btn, .tpick-cancel, .ks-known, .ks-replay, .ks-write):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* The primary action -- iOS's tinted button: the section's pastel wash,
    its word in the section's deep tint. No shadow: the fill alone sets it
    apart from the white buttons around it. */
@@ -7311,7 +7316,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
 .fc-check-btn { position: absolute; right: 0; top: calc(50% - 15.5px); }
 .fc-check-btn::after { content: ""; position: absolute; inset: -6px; }
 :is(.fc-check-btn, .fc-wc-go, .jr-send):not(:disabled):active { opacity: .7; }
-:is(.fc-check-btn, .fc-wc-go, .jr-send):focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+:is(.fc-check-btn, .fc-wc-go, .jr-send):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Locked answer field -- checked, waiting for a rating. Kept in the DOM and
    focused (so a phone's on-screen keyboard doesn't drop between cards) but
    quietened: the rating row below is the live control now. */
@@ -7746,7 +7751,7 @@ button.fc-done-tile:active { opacity: .7; }
 }
 .fc-direction-check .tpick-check { margin-left: auto; }
 .fc-direction-check:has(input:focus-visible) {
-  outline: 2px solid var(--section); outline-offset: 2px;
+  outline: 2px solid var(--ring); outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------------
@@ -7821,7 +7826,7 @@ the week's bars, and the last 30 days. */
 button.fc-word-stat { cursor: pointer; }
 @media (hover: hover) { button.fc-word-stat:hover .list-chev { color: var(--tint); } }
 button.fc-word-stat:active { opacity: .7; }
-button.fc-word-stat:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+button.fc-word-stat:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Side by side only while each group keeps 340px: the longest name with
    its note, a five-digit figure and a bar long enough to compare. Measured
    on the column itself, so the sidebar's width counts, not the window's. */
@@ -7842,7 +7847,7 @@ button.fc-viz-card { appearance: none; border: 0; margin: 0; width: 100%; font: 
 button.fc-viz-card .fc-viz-title .list-chev { margin-left: -6px; }
 @media (hover: hover) { button.fc-viz-card:hover .fc-viz-title .list-chev { color: var(--tint); } }
 button.fc-viz-card:active { opacity: .7; }
-button.fc-viz-card:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+button.fc-viz-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* The words behind them (dashboard.js renderWordList): one grey line with
    Print, then raume's table on its white card. The screen's title names it,
    so the table's own header only prints. */
@@ -7898,7 +7903,7 @@ button.fc-viz-card:focus-visible { outline: 2px solid var(--section); outline-of
 }
 button.fc-tring { cursor: pointer; transition: opacity var(--dur-press) var(--ease-standard); }
 button.fc-tring:active { opacity: .7; }
-button.fc-tring:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; }
+button.fc-tring:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .fc-tring-face { position: relative; display: grid; place-items: center; width: var(--ring-lg); height: var(--ring-lg); margin-bottom: 6px; }
 .fc-tring-face .table-ring, .fc-tring-face .table-ring svg { position: absolute; inset: calc(var(--ring-lg) * -.1); display: block; }
 .fc-tring-face .table-ring svg { inset: 0; width: 100%; height: 100%; }
@@ -8120,7 +8125,7 @@ button.fc-word-line:active { background: var(--row-press); }
    not a square box hugging the title text. A closed table's row sits
    inside its card's 16px padding; an open one's spans the card. */
 #vocabulary .section-toggle:focus-visible { outline: none; }
-#vocabulary .section-toggle:focus-visible::after { inset: 3px -13px; border-radius: var(--radius-button-lg); box-shadow: inset 0 0 0 2px var(--section); }
+#vocabulary .section-toggle:focus-visible::after { inset: 3px -13px; border-radius: var(--radius-button-lg); box-shadow: inset 0 0 0 2px var(--ring); }
 #vocabulary .table-section:not(.collapsed) .section-toggle:focus-visible::after { inset: 3px; }
 #vocabulary .section-head > .controls { position: relative; z-index: 1; }
 /* Every other small control gets the same invisible pad, grown only on the
@@ -8530,12 +8535,12 @@ button.fc-word-line:active { background: var(--row-press); }
 button.fc-xw-title { appearance: none; border: 0; background: none; padding: 0; gap: 2px; }
 @media (hover: hover) { button.fc-xw-title:hover { opacity: .7; } }
 @media (hover: none) { button.fc-xw-title:active { opacity: .7; } }
-button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button-sm); }
+button.fc-xw-title:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-button-sm); }
 .fc-xw-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-xw-title-chev { flex: none; color: var(--section-strong); }
 /* Not on touch, as a book's page count: iOS counts a tap as keyboard focus. */
 @media (hover: hover) {
-  .fc-xw-title:has(.fc-xw-pick-select:focus-visible) { outline: 2px solid var(--section); outline-offset: 2px; border-radius: var(--radius-button-sm); }
+  .fc-xw-title:has(.fc-xw-pick-select:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-button-sm); }
 }
 .fc-xw-actions-end { flex: none; }
 .fc-xw-menu-list { min-width: 250px; }
@@ -8596,7 +8601,7 @@ button.fc-xw-title:focus-visible { outline: 2px solid var(--section); outline-of
   font: 400 var(--fs-nav)/1.2 var(--font-ui); -webkit-appearance: none; appearance: none;
 }
 .fc-xw-search input:focus { outline: 0; }
-.fc-xw-search:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--section); }
+.fc-xw-search:focus-within { box-shadow: var(--control-lift), 0 0 0 2px var(--ring); }
 .fc-xw-search input::-webkit-search-decoration { -webkit-appearance: none; }
 .fc-xw-scrim { display: none; }
 .fc-xw-actions + .fc-xw-footnote { margin-top: -6px; }

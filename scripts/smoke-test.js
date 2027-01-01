@@ -1747,8 +1747,18 @@ async function main() {
   })());
   check("a table title row's focus ring rings the whole row, rounded -- not a square box around the title text", (() => {
     const r = allCssRules.find(x => x.selectorText === "#vocabulary .section-toggle:focus-visible::after");
-    return !!r && r.style.borderRadius === "var(--radius-button-lg)" && /var\(--section\)/.test(r.style.boxShadow)
+    return !!r && r.style.borderRadius === "var(--radius-button-lg)" && /var\(--ring\)/.test(r.style.boxShadow)
       && allCssRules.some(x => x.selectorText === "#vocabulary .section-toggle:focus-visible" && x.style.outlineStyle === "none");
+  })());
+  check("focus rings show only while tabbing on a desktop: Tab turns them on, a click off, and no focus rule draws one in any other colour", (() => {
+    const root = document.documentElement, was = root.hasAttribute("data-keys");
+    document.body.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    const on = root.hasAttribute("data-keys");
+    document.body.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
+    const off = !root.hasAttribute("data-keys");
+    if (was) root.setAttribute("data-keys", "");
+    const stray = allCssRules.filter(x => /:focus/.test(x.selectorText || "") && /2px solid|0 0 0 2px/.test(x.style.outline + x.style.boxShadow) && !/--ring/.test(x.style.outline + x.style.boxShadow));
+    return on && off && stray.length === 0 && allCssRules.some(x => x.selectorText === "body" && x.style.getPropertyValue("--ring").trim() === "transparent");
   })());
   check("the phone tab bar takes its own denser glass fill (--tabbar-bg), solid under Reduce Transparency", (() => {
     return allCssRules.some(x => x.selectorText === ".site-nav" && /--tabbar-bg/.test(x.style.background))

@@ -1841,8 +1841,11 @@ the row bars are; the finish card lists each ✓ / ✕. A Sentences miss comes b
 end, so it adds a segment, and one to the count. Past 30 segments the
 gaps close into one bar. No streak meter, no second header.
 
-Every control takes the same focus ring: a 2px `--section` outline at a 2px
-offset (the search box included). A table's title row and a Vocabulary
+The focus ring is for a desktop's keyboard only: it shows from a press of Tab
+until the next click (`data-keys` on `<html>`, `js/shared.js`), never on touch
+and never round something just clicked, a field included (its caret says
+enough). Every control takes the same one: a 2px outline in `--ring` (the
+section's colour, clear the rest of the time) at a 2px offset. A table's title row and a Vocabulary
 category header ring the whole row instead, rounded (12px / 10px) and inset
 like an iOS list row, never a square box hugging the title text. Selected
 text takes the section's hue as a clear pastel (a lighter, more saturated
@@ -2268,7 +2271,7 @@ a quiet "Starts with", the kana at 44px in `--section-strong` (the word
 it comes from is the trail's last chip, so the card doesn't repeat it),
 and a bare ⓘ in its corner opening
 the rules as a glass note. Then the field: a 44px white rounded button like the
-search field (15px text, a section ring on focus) with a 36px filled ↑
+search field (15px text) with a 36px filled ↑
 circle inside its trailing end; romaji turns into kana in it as I type.
 **Hint** sits beside it as a white button -- in thumb reach above a phone's keyboard, by the field on
 iPad and desktop; its steps are the row's own English (first meaning,
