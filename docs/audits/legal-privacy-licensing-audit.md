@@ -78,6 +78,9 @@ in and on the deployed site (`js/flashcards/use-counts.js`).
 
 **Does it apply?**
 
+The personal-use exemption covers **my own use of my own account**. It doesn't
+cover the public website as a whole, so each part is taken on its own:
+
 - **My own account: most likely not.** See question 1 in section D.
 - **Guests: nothing to apply it to on my side.** What they make never reaches me.
 - **Visitors' IP addresses: GitHub's responsibility, most likely.** See question 3.
@@ -400,17 +403,24 @@ To keep it that way:
 
 ### How it was tested
 
-| Against | What | Result |
-| ------- | ---- | ------ |
-| In-memory account (`scripts/sync-test.js`) | Sync, offline, sign-out with Keep and Delete, two windows, drafts, guest's view, rejoining | Passed |
-| Simulated page (`scripts/smoke-test.js`), validators, offline worker | The whole app, on this branch joined with the newest `main` | Passed, but for one random check: an arroword sometimes uses a word I know when the others don't fit. `main` alone fails it with the same seed; not part of this work |
-| Chromium, real content policy | raume's own Supabase project reachable; another project, another site, an outside script, an outside image and an inline script all blocked | Passed |
-| Mock server, real sign-in library, Chromium | Guest use, sign-in, sign-out, reload, offline, Keep, Delete, a revoked login, an expired login offline; phone and desktop widths | Passed |
-| **Real Supabase**, not signed in | Sign-ups off; made-up logins refused (400, 403); all 11 tables return nothing | Passed |
-| **Real Supabase**, my own login, reading only | Password login accepted, one-hour tokens, every table readable for my rows and none for anyone else's, nothing waiting to sync | Passed, on `main`'s code |
+| Against | What | When | Result |
+| ------- | ---- | ---- | ------ |
+| In-memory account (`scripts/sync-test.js`) | Sync, offline, sign-out with Keep and Delete, two windows, drafts, guest's view, rejoining | Final code | Passed |
+| Simulated page (`scripts/smoke-test.js`), validators, offline worker, sentence checks | The whole app | Final code (`2f89b8ff`) joined with `main` at `a79c6e94` | Passed |
+| Chromium, real content policy | raume's own Supabase project reachable; another project, another site, an outside script, an outside image and an inline script all blocked | Before the last privacy note and report button; the policy is unchanged since | Passed |
+| Mock server, real sign-in library, Chromium | Guest use, sign-in, sign-out, reload, offline, Keep, Delete, a revoked login, an expired login offline; phone and desktop widths | Before the two last sign-out fixes, for two windows and full storage | Passed; not repeated by hand |
+| **Real Supabase**, not signed in | Sign-ups off; made-up logins refused (400, 403); all 11 tables return nothing | During the audit; the server wasn't changed | Passed |
+| **Real Supabase**, my own login, reading only | Password login accepted, one-hour tokens, every table readable for my rows and none for anyone else's, nothing waiting to sync | During the audit, on `main`'s code | Passed |
+
+- **One check fails now and then:** an earlier full run stopped on "known words come
+  last", when an arroword used words I know. `main` alone fails it with the same
+  seed, so it isn't part of this work. The final run passed it.
+- **After the final code** only this report changed.
 
 **Not verified:**
 
+- Signing out with Keep while the browser's storage is full: read in the code, no
+  test makes it happen.
 - Signing out of, or in to, the real account with this code. Doing it would have
   ended my login on every device.
 - That signing out ends the other devices' logins: Supabase documents it as the
