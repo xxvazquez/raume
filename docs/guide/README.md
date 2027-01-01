@@ -150,7 +150,7 @@ written.
 2. **Mark as known**: I decide when I know it.
 3. **Speaker**: plays the reading. On'yomi is in katakana, kun'yomi in
    hiragana.
-4. **Replay**: draws the strokes again, in order.
+4. **Play**: draws the strokes again, in order.
 5. **Write it**: a pad to practise on. Three misses show a hint.
 
 | To practise          | Use                                          | Scheduled? |

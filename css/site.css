@@ -450,9 +450,10 @@ body[data-active-page="flashcards"], .account-tone {
 /* Motion here is light -- short opacity/transform transitions, chevron
    rotations, one card wash on a check -- but honour a reduced-motion request
    all the same: near-instant everything (no delays either, so nothing
-   staggered waits hidden), no smooth scroll. */
+   staggered waits hidden), no smooth scroll. A stroke being drawn is the
+   content, not decoration: stroke order and the pads' hint keep their pace. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *:not(.so-s, .so-n, .kw-hint-stroke), *::before, *::after {
     animation-duration: .01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
@@ -5001,10 +5002,6 @@ body.ja-voice-ready .ks-reading .jp-speak-btn {
 :is(.so-svg, .kw-pad) .so-6, :is(.so-svg, .kw-pad) .so-14 { --so: var(--so-teal); }
 :is(.so-svg, .kw-pad) .so-7, :is(.so-svg, .kw-pad) .so-15 { --so: var(--so-amber); }
 :is(.so-svg, .kw-pad) .so-8, :is(.so-svg, .kw-pad) .so-16 { --so: var(--so-indigo); }
-@media (prefers-reduced-motion: reduce) {
-  .so-strokes path { animation: none; stroke-dashoffset: 0; opacity: 1; }
-  .so-nums text { animation: none; opacity: 1; }
-}
 .ks-so-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 /* Write it (js/vocab/kanji-write.js): the sheet as a pushed view -- ‹ Back,
    the title, ✕ -- then one card holding the square pad (KanjiVG's 109 grid,

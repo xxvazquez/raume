@@ -1301,7 +1301,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     var writing = row.strokes || row.radical || drawing
       ? cardHead('writing') + '<div class="ks-card">' +
         (drawing ? '<div class="ks-row ks-so"><div class="ks-so-box">' + drawing + '</div>' +
-          '<div class="ks-so-actions"><button type="button" class="ks-replay">Replay</button>' +
+          '<div class="ks-so-actions"><button type="button" class="ks-replay">Play</button>' +
           (window.RaumeStudy.kanjiWrite ? '<button type="button" class="ks-write">Write it</button>' : '') + '</div></div>' : '') +
         (row.strokes ? kanjiWritingRowHtml(row, 'strokes') : '') + (row.radical ? kanjiWritingRowHtml(row, 'radical') : '') + '</div>'
       : '';

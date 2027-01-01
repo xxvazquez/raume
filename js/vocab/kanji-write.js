@@ -209,8 +209,7 @@ window.RaumeStudy.kanjiWrite = (function () {
     }
     return verdict;
   }
-  // The stroke they're stuck on, drawn for them (animated unless reduced
-  // motion), then faded -- they still have to draw it themselves.
+  // The stroke they're stuck on, drawn for them, then faded -- they still have to draw it themselves.
   function showHint() {
     var g = st.sheet.querySelector(".kw-hint");
     if (!g) return;

@@ -632,7 +632,7 @@ async function main() {
     return n4.length === 10 && n4.every(s => s.dataset.section === "kanji") && n4.reduce((n, sec) => n + sec.querySelectorAll("tbody tr").length, 0) === data.length
       && heads.join() === "N5 Kanji,N4 Kanji" && data.every(r => r.type === "kanji" && r.jlpt === 4 && !n5.has(r.jp[0].kanji));
   })());
-  check("every kanji has its KanjiVG stroke order, as many strokes as its row says; the sheet draws them in order -- faint outline, numbered strokes -- Replay starts over, and Help credits KanjiVG and its licence", (() => {
+  check("every kanji has its KanjiVG stroke order, as many strokes as its row says; the sheet draws them in order -- faint outline, numbered strokes -- Play starts over, and Help credits KanjiVG and its licence", (() => {
     const S = window.RaumeStudy.data.kanjiStrokes;
     const rows = window.RaumeStudy.data.vocabularyTables.filter(t => t.tableClass === "vocab-kanji").flatMap(t => t.rows);
     const allData = rows.every(r => S[r.jp[0].kanji] && S[r.jp[0].kanji].p.length === r.strokes && S[r.jp[0].kanji].n.length === r.strokes);
@@ -647,7 +647,10 @@ async function main() {
     sheet.querySelector(".ks-replay").click();
     const replayed = sheet.querySelector(".ks-so .so-svg") !== svg && sheet.querySelectorAll(".ks-so .so-svg").length === 1;
     window.RaumeStudy.vocab.closeKanjiSheet();
-    return allData && drawn && replayed;
+    // Reduce Motion leaves the drawing alone, or Play would show nothing.
+    const still = allCssRules.filter(r => r.media && /prefers-reduced-motion:\s*reduce/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
+    const keepsDrawing = still.some(x => /:not\(\.so-s, \.so-n, \.kw-hint-stroke\)/.test(x.selectorText)) && !still.some(x => /\.so-(strokes|nums)/.test(x.selectorText));
+    return allData && drawn && replayed && keepsDrawing;
   })());
   check("Write it judges strokes: every kanji's own KanjiVG strokes pass; a reversed stroke, a stroke in the wrong place and the right shape out of order fail", (() => {
     const kw = window.RaumeStudy.kanjiWrite, S = window.RaumeStudy.data.kanjiStrokes;

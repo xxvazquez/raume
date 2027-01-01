@@ -1137,7 +1137,7 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
     if (step) { stepKanji(Number(step.dataset.step)); return; }
     // A card header's ⓘ opens its explainer in a popover (again: closes it); any
     // other tap closes an open one.
-    // Replay: a fresh copy of the drawing restarts its CSS animation.
+    // Play: a fresh copy of the drawing restarts its CSS animation.
     // Write it: the sheet turns into the writing pad (js/vocab/kanji-write.js);
     // its Back puts this kanji's sheet back.
     const write = t.closest('#kanjiSheet .ks-write');

@@ -614,7 +614,7 @@ compact rows. A Kanji table's own ⋯ › **Study** is how its kanji join my fla
 Under the title sits **Mark as known**, a white button; pressed, it reads
 "✓ Known" in the state teal (`--right-soft` wash, `--right-strong` ink), and the
 kanji's tile takes the same wash, teal character and meaning, and a small check
-badge in its corner. **Write it** sits under Replay in the Writing card (the same button). It
+badge in its corner. **Write it** sits under Play in the Writing card (the same button). It
 turns the sheet into a pushed view — "‹ Back" (section tint) leading, "Write 三"
 centred, the ✕ trailing — over one card holding a square pad (up to 300px,
 `--group-ground`, 18px corners, KanjiVG's 109 grid with a faint dashed centre
@@ -639,9 +639,9 @@ rounded square, the kanji's outline in `--row-line`, each stroke drawn over it
 (0.55s, the next 0.7s later) with its number fading in — stroke and number in the
 same colour, cycling through the category-tile hues deepened 22% toward the ink
 (the stroke-order chart convention, so a number matches its stroke at a glance);
-**Replay** beside it, the white button in its on-a-card fill. KanjiVG's
-credit is in Help › About, not on every sheet. Reduced motion shows the
-finished, numbered drawing.
+**Play** beside it, drawing them again, the white button in its on-a-card fill. KanjiVG's
+credit is in Help › About, not on every sheet. Reduced motion draws it
+all the same, as do the writing pads' hints: the order is the content.
 
 Readings and Writing each have one ⓘ, on the card's header — the Settings
 cards' convention (faint, tinted while open); a row ⓘ in iOS means "details of
