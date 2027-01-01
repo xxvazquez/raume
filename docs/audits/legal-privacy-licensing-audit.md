@@ -1,12 +1,17 @@
 # Legal, privacy and licensing audit
 
-Audited 2026-12-31 to 2027-01-01, from `ac7d19e6`, with the live site. A reading of the code, the
-terms and the law, not legal advice, and not a statement that raume is
-compliant. Each legal point is marked:
+Audited 2026-12-31 to 2027-01-01, from `ac7d19e6`, with the live site. It is meant
+to be enough on its own: I have no lawyer and won't hire one. It is my reading of
+the code, the laws and official sources, not a statement that raume is compliant.
 
-- **Required**: a law or licence asks for it.
-- **Good practice**: sensible, not demanded.
-- **Uncertain**: open to interpretation; section H lists these for a lawyer.
+Each legal point says which kind it is:
+
+- **Obligation**: a law or licence clearly asks for it.
+- **Precaution**: cheap, and sensible where the law is unclear.
+- **Optional**: nice to have.
+
+Where the law is ambiguous the text says so, and section D gives the reading I
+find most reasonable, the practical risk and what to do.
 
 How raume is run, which decides most of what follows:
 
@@ -16,12 +21,14 @@ How raume is run, which decides most of what follows:
   sign-ups are off on the server.
 - Nobody else has access to the Supabase project or its database. That is my
   statement as its owner; the audit didn't open the dashboard to check its members.
-- The site is public, so anyone can use it as a guest. A guest has no account,
-  sends me no data and can't reach mine.
+- The site is public, so anyone can use it as a guest. A guest has no account and
+  can't reach mine. What a guest makes, problem reports included, stays in their
+  browser; nothing of it is sent to me.
 
 Two kinds of conclusion are kept apart. Sections B and F are **technical**: what
 the code and the live service do, and how that was checked. Sections C, D and E
-are **my reading** of laws and licences, which only a lawyer can confirm.
+are **my reading** of laws and licences, which only an authority or a court could
+settle.
 
 ## A. Executive summary
 
@@ -35,8 +42,9 @@ No consent banner, terms of use or impact assessment looks necessary.
 | 2 | The voice behind the recordings wasn't credited in the app | High | Fixed |
 | 3 | The Journal stayed readable on a device after signing out | Medium | Fixed |
 | 4 | Marks, games, word edits and preferences stayed in the browser after signing out; offline, Sign Out did nothing | Medium | Fixed |
-| 5 | The privacy note left out the browser's online voices, closed sign-ups, who can read the database, deletion and what signing out leaves | Medium | Fixed |
-| 6 | No contact shown for privacy questions | Low | Accepted; depends on lawyer question 1 |
+| 5 | The privacy note left out the browser's online voices, who can read the database and what signing out leaves | Medium | Fixed |
+| 6 | No contact shown for privacy questions | Low | Accepted; section D says why |
+| 7a | A guest's problem report had a **Send** button, though it never leaves the browser | Low | Fixed: it says **Save** |
 | 7 | JLPT, JMdict and furigana credits imprecise | Low | Fixed |
 | 8 | The page could connect to any Supabase project; a workflow had no permission limit | Low | Fixed |
 
@@ -50,10 +58,16 @@ No consent banner, terms of use or impact assessment looks necessary.
 | Use counts: screens, controls, active time, hours, device type | Seeing how I use raume | `stat_records`, kind `use` | Supabase | Legitimate interest, Art 6(1)(f) | Same | Shown in Stats; **not in the backup file** |
 | Journal, class notes, books, pictures | Writing and reading | `journal_entries`, `notes` | Supabase | Art 6(1)(b); may hold sensitive content | Until deleted | Edit, delete, backup file |
 | My words, tables, links, preferences | Personalising | `custom_*`, `flashcard_settings` | Supabase | Art 6(1)(b) | Until deleted | Edit, delete, backup file |
-| Problem reports, screenshot, device, build | Fixing bugs | `bug_reports` | Supabase | Legitimate interest | Until deleted | Delete in My Reports |
-| A guest's progress, Journal, reports | Using raume without an account | `localStorage`, IndexedDB | Nobody | None needed by me: I never receive it | Until the site's data is cleared | Backup file; clear the site's data |
+| My problem reports, signed in: text, screen name, optional screenshot, device type, window size, theme, build | Fixing bugs | `bug_reports`; on the device until sent | Supabase | Legitimate interest | Until deleted | Delete in My Reports |
+| A guest's problem reports: the same fields | The guest's own list | IndexedDB `raume-bug-reports`, in that browser | Nobody: never sent, not even if they sign in later | None needed by me | Until deleted or the site's data is cleared | Delete in My Reports |
+| A guest's progress, words, Journal | Using raume without an account | `localStorage`, IndexedDB | Nobody | None needed by me: I never receive it | Until the site's data is cleared | Backup file; clear the site's data |
 | Visitors' IP addresses | Security, by GitHub | GitHub's logs | GitHub | GitHub's own; see C | Not stated by GitHub | GitHub |
 | A word with no recording, spoken aloud | Pronunciation | The browser's voice | Possibly the browser's maker | A feature I ask for with a tap | Unknown | Only recorded words avoid it |
+
+**Problem reports can hold personal information:** the text is free, the screen name
+may include a note's title, and a screenshot shows whatever it shows. Without a
+login, `saveReport` in `js/bug-reports.js` writes only to the browser, and the
+table refuses a row without a signed-in owner (`supabase/schema.sql`).
 
 Checked in the code: a guest makes no request beyond the site's own files (except
 that voice); the service worker never caches Supabase traffic (`sw.js`, the
@@ -64,17 +78,10 @@ in and on the deployed site (`js/flashcards/use-counts.js`).
 
 **Does it apply?**
 
-- **My own account: probably not, because of what it's for, not because it's the
-  only one.** Art 2(2)(c) leaves out a person's purely personal activity, and my
-  own study data and diary are that, people I mention in them included
-  (*Lindqvist* and *Ryneš* draw the line at publishing and at reaching beyond the
-  private sphere). One account with a professional use, or a published Journal,
-  would be inside the GDPR. Supabase stays bound either way.
-- **Public visitors: the exemption probably doesn't reach them,** but the only
-  data is GitHub's IP log, which I can't see. GitHub keeps it for its own
-  security, which points to GitHub as controller; *Wirtschaftsakademie*
-  (C-210/16) and *Fashion ID* (C-40/17) leave room for a joint role.
-  **Uncertain**, so the site says that it happens.
+- **My own account: most likely not.** See question 1 in section D.
+- **Guests: nothing to apply it to on my side.** What they make never reaches me.
+- **Visitors' IP addresses: GitHub's responsibility, most likely.** See question 3.
+- **Ko-fi supporters: yes, probably, if there are any.** See question 2.
 
 **What holds with a single account, whatever the answer above:**
 
@@ -86,8 +93,6 @@ in and on the deployed site (`js/flashcards/use-counts.js`).
 - **If the exemption didn't apply to some of it,** I would be its controller, with
   the duties below: telling people, answering requests, keeping it secure, and
   reporting a breach to UODO within 72 hours where it puts people at risk.
-- **Supporters:** Ko-fi may show me a supporter's name, email or message. That
-  happens on Ko-fi, not in raume, and wasn't checked.
 
 If the GDPR did apply, this is where raume stands:
 
@@ -96,7 +101,7 @@ If the GDPR did apply, this is where raume stands:
 | 5 Principles | Minimal data. Free text is only what I write. Use counts are the one optional set. No retention limit: accounts last until deleted |
 | 6, 7 Legal basis | Consent isn't the right basis for any of it, so there's nothing to withdraw |
 | 9 Special categories | No field asks for any. A diary can hold some, so it's treated as sensitive in F |
-| 12–13 Information | Help › About › Privacy, readable before signing in. It covers place, access, deletion and sign-out. It lacks a contact, legal bases and the right to complain to UODO, which a controller's notice would need |
+| 12–13 Information | Help › About › Privacy, readable before signing in. It covers place, access, sign-out and clearing a guest's data, problem reports included. It leaves out deleting the account and access records, both set out here, since the only account is mine. It lacks a contact, legal bases and the right to complain to UODO, which a controller's notice would need |
 | 15, 20 Access, portability | Back up & restore writes every account table as JSON, less the use counts |
 | 16 Rectification | Everything I write can be edited. The email changes only in the dashboard |
 | 17 Erasure | No button in the app. Deleting the user in the Supabase dashboard removes the rows of all 11 tables: each `user_id` is `on delete cascade` in `supabase/schema.sql`. Raume puts no files in Supabase Storage. Backup files I saved are mine to delete |
@@ -114,18 +119,100 @@ database logs for a day, sign-in audit logs for 24 hours, and a pause after a
 week of low activity. Which plan the project is on is only visible in the
 dashboard.
 
-## D. Documents
+## D. Open legal questions, and documents
 
-| Document | Needed? | State |
-| -------- | ------- | ----- |
-| Privacy notice | **Good practice**; **Required** only if I count as a controller | Help › About, matched to the code line by line. No contact: below |
-| Cookie or storage banner | **Not required.** Art. 399(3) of the Polish Electronic Communications Law lifts both consent and information for storage needed by a service the user asked for. Progress, settings, sign-in and offline files are that. No tracking is stored | None, rightly |
-| Terms of use (*regulamin*) | **Probably not.** The e-services act of 18 July 2002 covers those acting for gain or professionally, even on the side (art. 2(6)). A free personal site plausibly falls outside; the donation link makes it **Uncertain** | None |
-| Provider's name and address (art. 5 of that act, art. 5 of Directive 2000/31) | Same test as above, **Uncertain** | My name is in `NOTICE`; no address or email |
-| Software licence | **Good practice** | `LICENSE.md`, the official text |
-| Content licence | **Good practice** | `LICENSE-CONTENT.md` |
-| Third-party notices | **Required** by those licences | Complete with this audit's fixes |
-| Impact assessment, accessibility statement, trader information | **Not required** | None |
+Four questions have no official answer that fits raume. None needs my home address
+or personal contact details published.
+
+### 1. Is my own account outside the GDPR?
+
+- **Rules:** art. 2(2)(c) leaves out a person's purely personal activity; recital
+  18 adds "no connection to a professional or commercial activity".
+- **Most reasonable reading: yes.** A study record and diary kept for myself are
+  personal. Having one account isn't the reason: the purpose is, and that nothing
+  is published. *Lindqvist* and *Ryneš* lost the exemption by publishing to
+  everyone and by filming a public street. Ireland's regulator puts it the same
+  way: exempt unless used professionally or
+  [made publicly available](https://dataprotection.ie/en/faqs/general/what-household-exemption).
+- **Unclear:** nothing found covers a diary kept behind a public app. Notes may name
+  other people, which the exemption allows while they stay private.
+- **Risk: very low.**
+- **Do:** keep sign-ups closed; never publish notes or a Journal that name people.
+  No further paperwork.
+
+### 2. Does the Ko-fi link make me a service provider?
+
+- **Rules:** art. 5 of the [e-services act](https://eli.gov.pl/api/acts/DU/2024/1513/text.html)
+  makes a provider show an electronic address, a name and a home address; art. 23
+  sets a fine for leaving them out. Art. 2(6) defines a provider as someone who
+  offers such services while carrying on, *even on the side*, a gainful or
+  professional activity. The 2026 amendment, in force since 6 November, changes
+  none of the three.
+- **Most reasonable reading: no.** The act carries out Directive 2000/31, whose
+  services "must represent an economic activity"
+  ([*McFadden*](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62014CJ0484), 40).
+  raume sells nothing, shows no ads, and a donation unlocks nothing.
+- **Against it:** "even on the side" is broad, and a free service can count when
+  someone else pays for it
+  ([*Papasavvas*](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62013CJ0291), on
+  advertising). No official source found says where voluntary donations fall, so
+  this stays **ambiguous**.
+- **Risk: low.** The penalty is a petty-offence fine, and the searches turned up no
+  case against a free hobby site. That isn't proof there is none.
+- **Do:** keep the link, give nothing in return for it, and don't publish an
+  address. **The lowest-risk choice is removing the link:** it takes away the main
+  argument, at the cost of the donations. An email alias would be partial cover
+  only, since art. 5 also wants the home address.
+- **Ask again if** raume gets ads, perks, paid features or a steady income.
+
+**If someone does donate,** two things are firmer than the question above:
+
+- **Their data, likely an obligation.** [Ko-fi's policy](https://more.ko-fi.com/privacy)
+  says creators receive a supporter's name and email and are controllers of them
+  in their own right. Leave it in Ko-fi, use it only to say thanks, and delete it
+  if asked.
+- **Tax.** Outside this audit, and only read about second-hand:
+  [reported rulings](https://kpmg.com/pl/pl/wiedza/podatki/wiecej-pewnosci-podatkowej-dla-tworcow-internetowych-blog-podatkowy.html)
+  treat a named donor's payment as a gift and an anonymous one as taxable income.
+  Keep a list of what comes in, and check podatki.gov.pl before filing.
+
+### 3. Am I responsible, with GitHub, for its visitor logs?
+
+- **Rules:** arts. 4(7) and 26: joint controllers decide the purposes and means
+  together.
+- **Most reasonable reading: no.** GitHub logs IP addresses
+  [for its own security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
+  In [*Wirtschaftsakademie*](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62016CJ0210)
+  the page owner was jointly responsible because it set the parameters of visitor
+  statistics for its own promotion (36, 39), while merely using a platform isn't
+  enough (35). In [*Fashion ID*](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62017CJ0040)
+  the site gained commercially (80). I set nothing, receive nothing and gain nothing.
+- **Against it:** access to the data isn't needed for joint responsibility, and
+  choosing GitHub is what makes the log happen.
+- **Risk: very low.**
+- **Do:** keep the Hosting line in Help, which already tells visitors. Nothing else.
+
+### 4. Does storing things in a guest's browser need consent?
+
+- **Rules:** [art. 399](https://eli.gov.pl/api/acts/DU/2024/1221/text.html/dzial%3DVII/rozdzial%3D5/art%3D399)
+  of the Electronic Communications Law asks for information and consent, except
+  where storing is necessary for a service the user asked for (399(3)). It applies
+  whether or not the data is personal.
+- **Most reasonable reading: no consent needed.** Progress, settings, the login and
+  offline files are the service. Use counts are kept only when signed in.
+- **Risk: very low.**
+- **Do:** no banner. Adding analytics or ads would change the answer.
+
+### Documents
+
+| Document | Kind | State |
+| -------- | ---- | ----- |
+| Third-party credits | **Obligation** of those licences | Complete with this audit's fixes |
+| Privacy note | **Precaution**: no clear duty while guests' data never reaches me | Help › About, matched to the code |
+| Cookie or storage banner | Not needed (question 4) | None |
+| Terms of use, provider's address | Not needed on the reading in question 2 | None; my name is in `NOTICE` |
+| Software and content licences | **Optional** | `LICENSE.md`, `LICENSE-CONTENT.md` |
+| Impact assessment, data protection officer, accessibility statement, trader information | Not needed | None |
 
 Consumer law needs a trader; the European Accessibility Act needs a consumer
 service, and exempts microenterprises. The Digital Omnibus proposal
@@ -266,32 +353,15 @@ unsynced names, games and drafts did. Help now says what moves.
   none up; [pgAudit](https://supabase.com/docs/guides/database/extensions/pgaudit)
   has to be switched on, and
   [platform audit logs](https://supabase.com/docs/guides/security/platform-audit-logs)
-  are for Team and Enterprise plans. The dashboard wasn't opened, so the privacy
-  note claims neither monitoring nor logging.
+  are for Team and Enterprise plans. The dashboard wasn't opened. The privacy
+  note says nothing about monitoring or logging, so it claims neither.
 
 ### A contact for privacy questions
 
-**The privacy note shows no contact, and nothing found clearly requires one.** A
-guest's data never reaches me, GitHub answers for its own logs, and the account
-is mine. My private address isn't in the app, the repository or its history,
-which uses GitHub's no-reply address.
-
-### The Ko-fi link
-
-- **Established, from the act itself:** art. 5 makes a service provider show an
-  electronic address, a name, and a home address. Art. 2(6) defines a provider as
-  someone who offers such services while carrying on, *even on the side*, a gainful
-  or professional activity (*chociażby ubocznie, działalność zarobkową lub
-  zawodową*). The number of accounts plays no part.
-- **Established, from the code:** raume is free; the link unlocks nothing and
-  takes no payment inside raume.
-- **Uncertain:** whether accepting voluntary donations through that link counts as
-  gainful activity. I found no official source that settles it, so this report
-  doesn't say either way.
-
-If a contact is ever needed, none of these shows my own address: an alias that
-forwards to me, a separate mailbox, or GitHub issues (public, off now). None
-would replace the home address art. 5 asks for.
+**None is shown, and none is clearly required** (section D). My private address
+isn't in the app, the repository or its history, which uses GitHub's no-reply
+address. **Optional**, if I ever want one: an alias that forwards to me, a separate
+mailbox, or GitHub issues (public, off now).
 
 ## G. Remediation plan
 
@@ -300,7 +370,17 @@ would replace the home address art. 5 asks for.
 | Critical | None |
 | High | Findings 1 and 2, fixed |
 | Medium | 3, 4 and 5, fixed |
-| Low | 7 and 8, fixed. 6: no contact, accepted. 9 and 10: accepted. 12: optional. Yearly JMdict comparison |
+| Low | 7, 7a and 8, fixed. 6, 9, 10 and 11, accepted |
+
+To keep it that way:
+
+- **Obligations:** keep the credits with anything bundled or copied; if anyone
+  donates, treat their details as section D says.
+- **Precautions:** sign-ups stay closed; no outside scripts on my other sites under
+  the same address; nothing given in return for donations; update the privacy note
+  with any feature that sends or stores something new.
+- **Optional:** compare the JMdict extract once a year; pin the build tools; a
+  contact alias.
 
 ## H. Release readiness
 
@@ -309,20 +389,14 @@ would replace the home address art. 5 asks for.
 - **Technical: no blocking defect found.** Row access, closed sign-ups, the
   content policy, sign-out and guest separation behaved as described, as far as
   the table below shows.
-- **Legal: no clear breach found, which isn't a statement of compliance.** The two
-  questions below stay open, and neither comes from this change: the Ko-fi link
-  and GitHub's hosting are already live.
+- **Legal: no clear breach found, which isn't a statement of compliance.** Four
+  points rest on my reading of unclear law (section D), each with low or very low
+  risk. None comes from this change.
 - **After deploying, one check only I can do:** sign out and back in once on my
   real account.
 - **If the browser's storage is full** while signing out with Keep, the unsynced
   names, games and drafts stay where guest mode shows them rather than being lost.
 - **If anyone else ever got an account,** this assessment would no longer hold.
-
-**For a Polish / EU lawyer, by weight:**
-
-1. Does a link for voluntary donations bring raume under the e-services act, and so require my
-   name, address and email on the site?
-2. Am I a joint controller, with GitHub, for its visitor logs on this public site?
 
 ### How it was tested
 
@@ -364,8 +438,11 @@ would replace the home address art. 5 asks for.
 - **Cases:** [Lindqvist](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62001CJ0101) ·
   [Ryneš](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62013CJ0212) ·
   [Wirtschaftsakademie](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62016CJ0210) ·
-  [Fashion ID](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62017CJ0040)
-- **Guidance:** [EDPB 07/2020](https://www.edpb.europa.eu/system/files/documents/2023-10/EDPB_guidelines_202007_controllerprocessor_final_en.pdf) ·
+  [Fashion ID](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62017CJ0040) ·
+  [McFadden](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62014CJ0484) ·
+  [Papasavvas](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62013CJ0291)
+- **Guidance:** [Irish regulator on personal use](https://dataprotection.ie/en/faqs/general/what-household-exemption) ·
+  [EDPB 07/2020](https://www.edpb.europa.eu/system/files/documents/2023-10/EDPB_guidelines_202007_controllerprocessor_final_en.pdf) ·
   [EDPB 2/2023](https://www.edpb.europa.eu/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf) ·
   [WP194](https://ec.europa.eu/justice/article-29/documentation/opinion-recommendation/files/2012/wp194_en.pdf)
 - **Providers:** [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) ·
