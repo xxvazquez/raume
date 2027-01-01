@@ -748,7 +748,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2821","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"付","reading":"つ"},{"text":"き"},{"kanji":"合","reading":"あ"},{"text":"う"}],"romaji":"tsukiau"},{"jp":[{"kanji":"付","reading":"つ"},{"text":"き"},{"kanji":"合","reading":"あ"},{"text":"います"}],"romaji":"tsukiaimasu"}],"english":"to go out with, to date","verbClass":"godan","particles":[{"p":"と","role":"who you go out with"}]},
     {"id":"v2822","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"飼","reading":"か"},{"text":"う"}],"romaji":"kau"},{"jp":[{"kanji":"飼","reading":"か"},{"text":"います"}],"romaji":"kaimasu"}],"english":"to keep","enNote":"a pet","accept":["to have"],"verbClass":"godan","particles":[{"p":"を","role":"the pet you keep"}]},
     {"id":"v2823","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"届","reading":"とど"},{"text":"く"}],"romaji":"todoku"},{"jp":[{"kanji":"届","reading":"とど"},{"text":"きます"}],"romaji":"todokimasu"}],"english":"to arrive, to be delivered","enNote":"a parcel, a letter","accept":["to reach"],"verbClass":"godan","particles":[{"p":"が","role":"what arrives"},{"p":"に","role":"where it arrives"}]},
-    {"id":"v2824","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"着替","reading":"きが"},{"text":"える"}],"romaji":"kigaeru"},{"jp":[{"kanji":"着替","reading":"きが"},{"text":"えます"}],"romaji":"kigaemasu"}],"english":"to get changed","enNote":"clothes","accept":["to change","to change clothes"],"verbClass":"ichidan","particles":[{"p":"に","role":"what you change into"}]},
+    {"id":"v2824","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"着替","reading":"きが"},{"text":"える"}],"romaji":"kigaeru"},{"jp":[{"kanji":"着替","reading":"きが"},{"text":"えます"}],"romaji":"kigaemasu"}],"alsoRead":["きかえる","きかえます"],"english":"to get changed","enNote":"clothes","accept":["to change","to change clothes"],"verbClass":"ichidan","particles":[{"p":"に","role":"what you change into"}]},
     {"id":"v2825","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"迷","reading":"まよ"},{"text":"う"}],"romaji":"mayou"},{"jp":[{"kanji":"迷","reading":"まよ"},{"text":"います"}],"romaji":"mayoimasu"}],"english":"to get lost, to be unsure","accept":["to hesitate"],"infoNote":"\"To lose your way\" is {道|みち}に{迷|まよ}う","verbClass":"godan","particles":[{"p":"に","role":"what you get lost on or can't decide"}]},
     {"id":"v2826","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"似合","reading":"にあ"},{"text":"う"}],"romaji":"niau"},{"jp":[{"kanji":"似合","reading":"にあ"},{"text":"います"}],"romaji":"niaimasu"}],"english":"to suit","enNote":"clothes on someone","accept":["to look good on"],"verbClass":"godan","particles":[{"p":"が","role":"what suits"},{"p":"に","role":"who it suits"}]},
     {"id":"v2827","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"減","reading":"へ"},{"text":"る"}],"romaji":"heru"},{"jp":[{"kanji":"減","reading":"へ"},{"text":"ります"}],"romaji":"herimasu"}],"english":"to decrease, to go down","verbClass":"godan","verbNote":"Looks like a ru-verb (-eru) but conjugates as a u-verb: 減ります","particles":[{"p":"が","role":"what decreases"}]},
@@ -1506,7 +1506,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2448","jlpt":4,"type":"word","jp":[{"kanji":"台風","reading":"たいふう"}],"romaji":"taifū","english":"typhoon"},
     {"id":"v2449","jlpt":4,"type":"word","jp":[{"kanji":"雲","reading":"くも"}],"romaji":"kumo","english":"cloud"},
     {"id":"v2450","jlpt":4,"type":"word","jp":[{"kanji":"天気予報","reading":"てんきよほう"}],"romaji":"tenki yohō","english":"weather forecast"},
-    {"id":"v2782","jlpt":4,"type":"word","jp":[{"kanji":"梅雨","reading":"つゆ"}],"romaji":"tsuyu","english":"rainy season"},
+    {"id":"v2782","jlpt":4,"type":"word","jp":[{"kanji":"梅雨","reading":"つゆ"}],"romaji":"tsuyu","alsoRead":["ばいう"],"english":"rainy season"},
     ]
   },
   {
@@ -1804,7 +1804,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2482","jlpt":4,"type":"word","jp":[{"text":"お"},{"kanji":"宅","reading":"たく"}],"romaji":"otaku","english":"house, home","enNote":"someone else's, polite"},
     {"id":"v2681","jlpt":4,"type":"word","jp":[{"kanji":"水道","reading":"すいどう"}],"romaji":"suidō","english":"water supply","accept":["tap water","running water"]},
     {"id":"v2682","jlpt":4,"type":"word","jp":[{"text":"ガス"}],"romaji":"gasu","english":"gas"},
-    {"id":"v2759","jlpt":4,"type":"word","jp":[{"kanji":"洗濯機","reading":"せんたくき"}],"romaji":"sentakuki","english":"washing machine"},
+    {"id":"v2759","jlpt":4,"type":"word","jp":[{"kanji":"洗濯機","reading":"せんたくき"}],"romaji":"sentakuki","alsoRead":["せんたっき"],"english":"washing machine"},
     {"id":"v2760","jlpt":4,"type":"word","jp":[{"kanji":"掃除機","reading":"そうじき"}],"romaji":"sōjiki","english":"vacuum cleaner","accept":["hoover","vacuum"]},
     {"id":"v2761","jlpt":4,"type":"word","jp":[{"text":"ごみ"},{"kanji":"箱","reading":"ばこ"}],"romaji":"gomibako","english":"bin","accept":["rubbish bin","trash can","garbage can"]},
     {"id":"v2762","jlpt":4,"type":"word","jp":[{"kanji":"枕","reading":"まくら"}],"romaji":"makura","english":"pillow"},
