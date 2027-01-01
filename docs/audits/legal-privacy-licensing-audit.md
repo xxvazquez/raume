@@ -10,10 +10,18 @@ compliant. Each legal point is marked:
 
 How raume is run, which decides most of what follows:
 
-- I built it for my own use, free and noncommercial.
-- There is one account, mine, and there won't be another. New sign-ups are off
-  on the server.
-- The site and the repository are public, so anyone can open it as a guest.
+- I built it for my own use, free and noncommercial. It isn't a service for
+  registered users.
+- There is one account, mine. Nobody else is authorised to sign in, and new
+  sign-ups are off on the server.
+- Nobody else has access to the Supabase project or its database. That is my
+  statement as its owner; the audit didn't open the dashboard to check its members.
+- The site is public, so anyone can use it as a guest. A guest has no account,
+  sends me no data and can't reach mine.
+
+Two kinds of conclusion are kept apart. Sections B and F are **technical**: what
+the code and the live service do, and how that was checked. Sections C, D and E
+are **my reading** of laws and licences, which only a lawyer can confirm.
 
 ## A. Executive summary
 
@@ -27,8 +35,8 @@ No consent banner, terms of use or impact assessment looks necessary.
 | 2 | The voice behind the recordings wasn't credited in the app | High | Fixed |
 | 3 | The Journal stayed readable on a device after signing out | Medium | Fixed |
 | 4 | Marks, games, word edits and preferences stayed in the browser after signing out; offline, Sign Out did nothing | Medium | Fixed |
-| 5 | The privacy note left out the browser's online voices and that sign-ups are closed | Medium | Fixed |
-| 6 | No contact shown for privacy questions | Low | Accepted while the only account is mine |
+| 5 | The privacy note left out the browser's online voices, closed sign-ups, who can read the database, deletion and what signing out leaves | Medium | Fixed |
+| 6 | No contact shown for privacy questions | Low | Accepted; depends on lawyer question 1 |
 | 7 | JLPT, JMdict and furigana credits imprecise | Low | Fixed |
 | 8 | The page could connect to any Supabase project; a workflow had no permission limit | Low | Fixed |
 
@@ -56,23 +64,39 @@ in and on the deployed site (`js/flashcards/use-counts.js`).
 
 **Does it apply?**
 
-- **My own account: no, as I read it.** Art 2(2)(c) leaves out purely
-  personal activity, and keeping my own study data and diary is that. Supabase
-  stays bound either way.
+- **My own account: probably not, because of what it's for, not because it's the
+  only one.** Art 2(2)(c) leaves out a person's purely personal activity, and my
+  own study data and diary are that, people I mention in them included
+  (*Lindqvist* and *Ryneš* draw the line at publishing and at reaching beyond the
+  private sphere). One account with a professional use, or a published Journal,
+  would be inside the GDPR. Supabase stays bound either way.
 - **Public visitors: the exemption probably doesn't reach them,** but the only
   data is GitHub's IP log, which I can't see. GitHub keeps it for its own
   security, which points to GitHub as controller; *Wirtschaftsakademie*
   (C-210/16) and *Fashion ID* (C-40/17) leave room for a joint role.
   **Uncertain**, so the site says that it happens.
 
-If it did apply, this is where raume stands:
+**What holds with a single account, whatever the answer above:**
+
+- **Visitors' rules:** storing things on a guest's device falls under art. 399 of
+  the Polish Electronic Communications Law, which doesn't depend on accounts or on
+  personal data. Its exception covers what raume stores (section D).
+- **Licences:** credits and share-alike terms apply to a public site, however
+  few people use it.
+- **If the exemption didn't apply to some of it,** I would be its controller, with
+  the duties below: telling people, answering requests, keeping it secure, and
+  reporting a breach to UODO within 72 hours where it puts people at risk.
+- **Supporters:** Ko-fi may show me a supporter's name, email or message. That
+  happens on Ko-fi, not in raume, and wasn't checked.
+
+If the GDPR did apply, this is where raume stands:
 
 | Article | Finding |
 | ------- | ------- |
 | 5 Principles | Minimal data. Free text is only what I write. Use counts are the one optional set. No retention limit: accounts last until deleted |
 | 6, 7 Legal basis | Consent isn't the right basis for any of it, so there's nothing to withdraw |
 | 9 Special categories | No field asks for any. A diary can hold some, so it's treated as sensitive in F |
-| 12–13 Information | Help › About › Privacy, readable before signing in. It lacks a contact, retention and the right to complain to UODO |
+| 12–13 Information | Help › About › Privacy, readable before signing in. It covers place, access, deletion and sign-out. It lacks a contact, legal bases and the right to complain to UODO, which a controller's notice would need |
 | 15, 20 Access, portability | Back up & restore writes every account table as JSON, less the use counts |
 | 16 Rectification | Everything I write can be edited. The email changes only in the dashboard |
 | 17 Erasure | No button in the app. Deleting the user in the Supabase dashboard removes the rows of all 11 tables: each `user_id` is `on delete cascade` in `supabase/schema.sql`. Raume puts no files in Supabase Storage. Backup files I saved are mine to delete |
@@ -94,7 +118,7 @@ dashboard.
 
 | Document | Needed? | State |
 | -------- | ------- | ----- |
-| Privacy notice | **Good practice**; **Required** only if I count as a controller | A short note in Help › About, now accurate. Add a contact, and one line on deletion |
+| Privacy notice | **Good practice**; **Required** only if I count as a controller | Help › About, matched to the code line by line. No contact: below |
 | Cookie or storage banner | **Not required.** Art. 399(3) of the Polish Electronic Communications Law lifts both consent and information for storage needed by a service the user asked for. Progress, settings, sign-in and offline files are that. No tracking is stored | None, rightly |
 | Terms of use (*regulamin*) | **Probably not.** The e-services act of 18 July 2002 covers those acting for gain or professionally, even on the side (art. 2(6)). A free personal site plausibly falls outside; the donation link makes it **Uncertain** | None |
 | Provider's name and address (art. 5 of that act, art. 5 of Directive 2000/31) | Same test as above, **Uncertain** | My name is in `NOTICE`; no address or email |
@@ -128,7 +152,7 @@ service, and exempts microenterprises. The Digital Omnibus proposal
 | Recordings, VOICEVOX:四国めたん | VOICEVOX's and the voice library's terms | Credit where users can find it; terms passed on; no harmful, political or religious use | **Fixed**: now in Help › About, terms in `NOTICE` |
 | Tatoeba | CC BY 2.0 FR | Author named if text is reused | OK: 17 records of ids, usernames and licence, no text |
 | OJAD, Wiktionary | Study use; CC BY-SA 4.0 | | OK: used to confirm facts |
-| Books and class material | Their publishers' | | Not in the repository. Kept only in private accounts |
+| Books and class material | Their publishers' | | Not in the repository. Kept only in my account |
 
 **Do they fit together?** Yes. Each share-alike dataset keeps its own file and
 licence beside mine, which Creative Commons treats as a collection. MIT, ISC, BSD
@@ -164,7 +188,7 @@ is written for that. Comparing it with a new release once a year would answer it
 | - | -------- | -------- | ------ | ---------- |
 | 3 | Medium | `js/journal.js` kept `raume-journal-v1:<account>` after signing out, while notes and cards were removed | Anyone using that browser later could read the diary from its storage | **Fixed**: signing out removes it, except days still waiting to sync. Tested in `scripts/sync-test.js` |
 | 4 | Medium | After signing out, `raume-kanji-known`, `raume-puzzle-runs`, `raume-quiz-answers`, `raume-word-edits`, `raume-table-custom`, the synced preferences and my words stayed in the browser. Offline, supabase-js kept the login, so Sign Out did nothing | Anyone using that browser later could see them | **Fixed** (`js/flashcards/data-ops.js`, `leaveDevice`), offline too. What stays, and who can read it, is set out below |
-| 5 | Medium | `js/shared.js` could pick Google's voice in Chrome, which works online | A word of mine would leave the device while the note said it stays | **Fixed**: a voice on the device always comes first, and the note mentions the rest |
+| 5 | Medium | `js/shared.js` could pick Google's voice in Chrome, which works online | A word of mine would leave the device while the note said it stays | **Fixed**: a voice on the device always comes first, and the note says so of the rest |
 | 8 | Low | `connect-src https://*.supabase.co` in `index.html`; no `permissions` in `generate-audio.yml` | Wider than needed if something else went wrong | **Fixed**: this project only; read-only |
 | 9 | Low | All my sites under `xxvazquez.github.io` share one browser storage, whatever their path | A flaw in another one, opened in the same browser, could read raume's login and data | **Accepted**, below |
 | 10 | Low | Uploaded HTML notes may load pictures, fonts and styles from the web (`notes-frame.html`) | Opening one can tell that server my IP address and when | **Accepted**, below |
@@ -228,35 +252,46 @@ unsynced names, games and drafts did. Help now says what moves.
 
 ### Who can read what is stored
 
-- **As the project's owner I can read every row, without restriction.** The
-  dashboard and SQL editor connect as `postgres`, which
-  [bypasses row-level security](https://supabase.com/docs/guides/database/postgres/roles);
-  the secret key does too. The policies only limit people using the app.
-- **Nothing is end-to-end encrypted**, so Supabase could technically read it.
-- **I found nothing that logs such reads.** `supabase/schema.sql` sets up none;
-  [pgAudit](https://supabase.com/docs/guides/database/extensions/pgaudit) has to
-  be switched on, and
+- **Only I have access**, in two ways. In raume, signed in, and straight in the
+  database as the project's owner: the dashboard connects as `postgres`, which
+  [bypasses row-level security](https://supabase.com/docs/guides/database/postgres/roles),
+  and the secret key does too. So the policies don't limit me there. All of it is
+  my own data.
+- **No one else can read the Journal through Supabase as a user:** not signed in,
+  every table returned nothing, and no one else can sign up.
+- **Supabase, the host, holds it without end-to-end encryption.** That is a
+  technical fact of hosting; I have no sign that anyone there reads it, and its
+  addendum limits it to running the service.
+- **Direct reads in the database: no record found.** `supabase/schema.sql` sets
+  none up; [pgAudit](https://supabase.com/docs/guides/database/extensions/pgaudit)
+  has to be switched on, and
   [platform audit logs](https://supabase.com/docs/guides/security/platform-audit-logs)
-  are for Team and Enterprise plans. The dashboard itself wasn't checked.
-- **The privacy note is accurate for one account, mine.** It doesn't say that
-  the owner can read stored text. It would have to if anyone else had an account.
+  are for Team and Enterprise plans. The dashboard wasn't opened, so the privacy
+  note claims neither monitoring nor logging.
 
 ### A contact for privacy questions
 
-**The privacy note shows no email, and may stay that way.** With one account,
-mine, there is no other user whose data I hold. My private address isn't in the
-app, the repository or its history, which uses GitHub's no-reply address.
+**The privacy note shows no contact, and nothing found clearly requires one.** A
+guest's data never reaches me, GitHub answers for its own logs, and the account
+is mine. My private address isn't in the app, the repository or its history,
+which uses GitHub's no-reply address.
 
-If the e-services act applies, art. 5 asks for a name, an email and an address.
-A person not acting for gain or professionally is outside it (art. 2(6));
-whether the Ko-fi link changes that is **uncertain**, and no source I found
-settles it. If I want a contact later, none of these shows my own address:
+### The Ko-fi link
 
-1. An alias that forwards to me, such as Apple's Hide My Email.
-2. A separate mailbox made for raume.
-3. GitHub issues, which are public and off now.
+- **Established, from the act itself:** art. 5 makes a service provider show an
+  electronic address, a name, and a home address. Art. 2(6) defines a provider as
+  someone who offers such services while carrying on, *even on the side*, a gainful
+  or professional activity (*chociażby ubocznie, działalność zarobkową lub
+  zawodową*). The number of accounts plays no part.
+- **Established, from the code:** raume is free; the link unlocks nothing and
+  takes no payment inside raume.
+- **Uncertain:** whether accepting voluntary donations through that link counts as
+  gainful activity. I found no official source that settles it, so this report
+  doesn't say either way.
 
-Removing the Ko-fi link would take away the main argument for the act.
+If a contact is ever needed, none of these shows my own address: an alias that
+forwards to me, a separate mailbox, or GitHub issues (public, off now). None
+would replace the home address art. 5 asks for.
 
 ## G. Remediation plan
 
@@ -265,34 +300,37 @@ Removing the Ko-fi link would take away the main argument for the act.
 | Critical | None |
 | High | Findings 1 and 2, fixed |
 | Medium | 3, 4 and 5, fixed |
-| Low | 7 and 8, fixed. 6: no contact shown, which one account allows. 9 and 10: accepted. 12: optional. Yearly JMdict comparison |
+| Low | 7 and 8, fixed. 6: no contact, accepted. 9 and 10: accepted. 12: optional. Yearly JMdict comparison |
 
 ## H. Release readiness
 
-**For how it's used now, one private account and a public guest mode, I found
-nothing that should take it offline.** That is a judgement on the evidence here,
-not a certificate.
+**Ready to merge with documented limitations.**
 
-- **Satisfactory:** access control, closed sign-ups, no tracking, licence
-  structure, third-party notices.
-- **Nothing found blocks a release.** One step is left that only I can take:
-  signing out and back in once on my real account, before or just after merging.
-- **Opening sign-ups would change the answer.** It would need a full privacy
-  notice, deletion from inside the app, a retention period, a fresh look at terms
-  of use, and full separation of accounts sharing one browser.
+- **Technical: no blocking defect found.** Row access, closed sign-ups, the
+  content policy, sign-out and guest separation behaved as described, as far as
+  the table below shows.
+- **Legal: no clear breach found, which isn't a statement of compliance.** The two
+  questions below stay open, and neither comes from this change: the Ko-fi link
+  and GitHub's hosting are already live.
+- **After deploying, one check only I can do:** sign out and back in once on my
+  real account.
+- **If the browser's storage is full** while signing out with Keep, the unsynced
+  names, games and drafts stay where guest mode shows them rather than being lost.
+- **If anyone else ever got an account,** this assessment would no longer hold.
 
 **For a Polish / EU lawyer, by weight:**
 
-1. Does the donation link bring raume under the e-services act, and so require my
+1. Does a link for voluntary donations bring raume under the e-services act, and so require my
    name, address and email on the site?
-2. Am I a joint controller for GitHub's visitor logs?
+2. Am I a joint controller, with GitHub, for its visitor logs on this public site?
 
 ### How it was tested
 
 | Against | What | Result |
 | ------- | ---- | ------ |
-| In-memory account (`scripts/sync-test.js`) | Sync, offline, sign-out with Keep and Delete, drafts, guest's view, rejoining | Passed |
-| Simulated page (`scripts/smoke-test.js`), validator | The whole app | Passed |
+| In-memory account (`scripts/sync-test.js`) | Sync, offline, sign-out with Keep and Delete, two windows, drafts, guest's view, rejoining | Passed |
+| Simulated page (`scripts/smoke-test.js`), validators, offline worker | The whole app, on this branch joined with the newest `main` | Passed, but for one random check: an arroword sometimes uses a word I know when the others don't fit. `main` alone fails it with the same seed; not part of this work |
+| Chromium, real content policy | raume's own Supabase project reachable; another project, another site, an outside script, an outside image and an inline script all blocked | Passed |
 | Mock server, real sign-in library, Chromium | Guest use, sign-in, sign-out, reload, offline, Keep, Delete, a revoked login, an expired login offline; phone and desktop widths | Passed |
 | **Real Supabase**, not signed in | Sign-ups off; made-up logins refused (400, 403); all 11 tables return nothing | Passed |
 | **Real Supabase**, my own login, reading only | Password login accepted, one-hour tokens, every table readable for my rows and none for anyone else's, nothing waiting to sync | Passed, on `main`'s code |
@@ -307,11 +345,13 @@ not a certificate.
 - Isolation between two accounts: there is no second one to try it with. The
   policies in `supabase/schema.sql` were read, and the live tables are assumed
   to match.
-- Dashboard-only facts: plan, password rules, redirect addresses, who else has
-  access to the project.
+- Dashboard-only facts: plan, password rules, redirect addresses, project members
+  and any logging switched on there.
 - Waller's site was down; an archived copy of his terms was read.
-- The recordings' voice comes from the script and the commit that made them; the
-  files don't say.
+- The recordings' voice: the files don't name it. The commit that added them says
+  Shikoku Metan, Normal; the script's default is style 2, which
+  [VOICEVOX's own list](https://github.com/VOICEVOX/voicevox_vvm) gives as 四国めたん
+  ノーマル, with the credit `VOICEVOX:四国めたん` raume shows.
 
 ## Sources
 

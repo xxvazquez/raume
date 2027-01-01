@@ -3558,14 +3558,10 @@ async function main() {
     ops.currentUser = realUser;
     BR.__testHooks.setPlainSignOut(realSignOut);
     mem = [];
-    check("About raume's Privacy is one line, what's kept where behind its ⓘ: guest data on the device, the account in the EU with the use counts, GitHub Pages' IP logs", (() => {
-      const foot = document.getElementById("helpPrivacyFoot"), info = document.querySelector('.help-about .set-info');
-      const line = document.querySelector(".help-about .help-static").textContent === "No ads, cookies or outside tracking";
-      const t = foot.textContent, closed = foot.hidden;
-      info.click();
-      const open = !foot.hidden && info.getAttribute("aria-expanded") === "true";
-      info.click();
-      return line && closed && open && foot.hidden && /stays on this device/.test(t) && /stored in the EU/.test(t) && /screens and controls I use/.test(t) && /GitHub Pages/.test(t);
+    check("About raume's Privacy says where data is, who can read it, what signing out leaves and how to delete it, nothing behind a tap", (() => {
+      const t = document.querySelector(".help-about .help-rows").textContent;
+      return !document.querySelector(".help-about .set-info")
+        && [/stays in this browser/, /stored in the EU/, /Only I have access/, /isn’t end-to-end encrypted/, /doesn’t record reads/, /unencrypted, or deleted/, /is deleted in Supabase/, /GitHub Pages/].every((r) => r.test(t));
     })());
     const toast = document.querySelector(".undo-toast");
     if (toast) toast.remove();

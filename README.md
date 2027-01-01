@@ -666,7 +666,7 @@ signing in from guest moves my words, table names, games and marks up.
 
 |                    | **Guest**                     | **Signed in**                                    |
 | ------------------ | ----------------------------- | ------------------------------------------------ |
-| Where data lives   | This browser's `localStorage` | My own Supabase project, private to each account |
+| Where data lives   | This browser's `localStorage` | My own Supabase project; the one account is mine |
 | Network            | None                          | Syncs; works offline and catches up              |
 | First visit        | Starts with the Fruits table  | My own deck                                      |
 | Restoring a backup | Replaces this browser's data  | Merges, never deletes                            |
