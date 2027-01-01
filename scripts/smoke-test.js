@@ -853,7 +853,7 @@ async function main() {
       && !!ii && ii.cells[0].classList.contains("adj-i") && !!ii.cells[1].querySelector(".adj-badge-irr")
       && plain.every(r => r.cells[1].querySelector(".adj-badge").tagName === "SPAN" && r.cells[1].querySelector(".adj-badge").dataset.role === undefined);
   })());
-  check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the nine exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
+  check("every verb-pair row has one clickable verb-group badge in its English cell (not the Japanese cell), reading included; the twelve exceptions (look-alikes, ある, 来る) are outlined and carry their word-specific reason, every other 変格 row still explains why it's irregular (not just named), and godan/ichidan rows carry no reason at all", (() => {
     const verbsSection = [...document.querySelectorAll('.table-section:is([data-category="Word Types"], [data-category="Small Words"])')]
       .find(s => s.querySelector(".section-title-text").textContent === "Verbs");
     const rows = [...verbsSection.querySelectorAll("tbody tr[data-vocab-id]")];
@@ -865,7 +865,7 @@ async function main() {
     const kiru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kiru");
     const kuru = rows.find(r => r.querySelector(".jpword").dataset.romaji === "kuru");
     return badgeOk && rows.length === window.RaumeStudy.data.vocabularyTables.find(t => t.title === "Verbs" && t.category === "Word Types").rows.length && document.querySelectorAll(".vocab .adj-note").length === 0
-      && irr.length === 9 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
+      && irr.length === 12 && irr.every(r => /—/.test(r.cells[1].querySelector(".verb-badge-irr").dataset.role))
       && !!kiru && kiru.cells[1].querySelector(".verb-badge-godan.verb-badge-irr")
       && !!kuru && kuru.cells[1].querySelector(".verb-badge-irregular.verb-badge-irr")
       && kuru.cells[1].querySelector(".verb-badge").dataset.reading === "へんかく"

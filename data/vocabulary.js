@@ -259,6 +259,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2493","jlpt":4,"type":"word","jp":[{"text":"ハンバーグ"}],"romaji":"hanbāgu","english":"hamburger steak"},
     {"id":"v2530","type":"word","jp":[{"kanji":"作","reading":"つく"},{"text":"り"},{"kanji":"方","reading":"かた"}],"romaji":"tsukurikata","english":"how to make, recipe"},
     {"id":"v2688","jlpt":4,"type":"word","jp":[{"text":"ごちそう"}],"romaji":"gochisō","english":"feast, treat"},
+    {"id":"v2855","jlpt":4,"type":"word","jp":[{"text":"おやつ"}],"romaji":"oyatsu","english":"snack"},
     ]
   },
   {
@@ -400,6 +401,21 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2628","jlpt":4,"type":"word","jp":[{"kanji":"急","reading":"きゅう"}],"romaji":"kyū","english":"sudden, urgent, steep","adj":"na"},
     {"id":"v2629","jlpt":4,"type":"word","jp":[{"kanji":"別","reading":"べつ"}],"romaji":"betsu","english":"different, separate","accept":["another"],"infoNote":"Usually takes の before a noun: {別|べつ}の{人|ひと}","adj":"na"},
     {"id":"v2630","jlpt":4,"type":"word","jp":[{"kanji":"邪魔","reading":"じゃま"}],"romaji":"jama","english":"in the way","accept":["nuisance","obstacle"],"adj":"na"},
+    {"id":"v2794","jlpt":4,"type":"word","jp":[{"kanji":"幸","reading":"しあわ"},{"text":"せ"}],"romaji":"shiawase","english":"happy","enNote":"content with life","adj":"na"},
+    {"id":"v2795","jlpt":4,"type":"word","jp":[{"kanji":"素敵","reading":"すてき"}],"romaji":"suteki","english":"lovely, wonderful","adj":"na"},
+    {"id":"v2796","jlpt":4,"type":"word","jp":[{"kanji":"最高","reading":"さいこう"}],"romaji":"saikō","english":"the best, great","adj":"na"},
+    {"id":"v2797","jlpt":4,"type":"word","jp":[{"kanji":"懐","reading":"なつ"},{"text":"かしい"}],"romaji":"natsukashii","english":"nostalgic","enNote":"brings back memories","adj":"i"},
+    {"id":"v2798","jlpt":4,"type":"word","jp":[{"text":"もったいない"}],"romaji":"mottainai","english":"wasteful, a waste","adj":"i"},
+    {"id":"v2799","jlpt":4,"type":"word","jp":[{"text":"やばい"}],"romaji":"yabai","english":"awful, amazing","enNote":"slang, bad or good","adj":"i"},
+    {"id":"v2800","jlpt":4,"type":"word","jp":[{"kanji":"蒸","reading":"む"},{"text":"し"},{"kanji":"暑","reading":"あつ"},{"text":"い"}],"romaji":"mushiatsui","english":"humid, muggy","enNote":"hot weather","adj":"i"},
+    {"id":"v2839","jlpt":4,"type":"word","jp":[{"kanji":"不思議","reading":"ふしぎ"}],"romaji":"fushigi","english":"mysterious, strange","adj":"na"},
+    {"id":"v2840","jlpt":4,"type":"word","jp":[{"text":"かわいそう"}],"romaji":"kawaisō","english":"poor, pitiful","enNote":"feeling sorry for someone","adj":"na"},
+    {"id":"v2841","jlpt":4,"type":"word","jp":[{"kanji":"微妙","reading":"びみょう"}],"romaji":"bimyō","english":"not great, hard to say","accept":["subtle","delicate"],"adj":"na"},
+    {"id":"v2842","jlpt":4,"type":"word","jp":[{"kanji":"最悪","reading":"さいあく"}],"romaji":"saiaku","english":"the worst, awful","adj":"na"},
+    {"id":"v2843","jlpt":4,"type":"word","jp":[{"kanji":"当","reading":"あ"},{"text":"たり"},{"kanji":"前","reading":"まえ"}],"romaji":"atarimae","english":"natural, obvious","enNote":"to be expected","adj":"na"},
+    {"id":"v2844","jlpt":4,"type":"word","jp":[{"kanji":"偉","reading":"えら"},{"text":"い"}],"romaji":"erai","english":"admirable, important","accept":["great","well done"],"adj":"i"},
+    {"id":"v2845","jlpt":4,"type":"word","jp":[{"text":"きつい"}],"romaji":"kitsui","english":"tough, tight","enNote":"work, clothes","accept":["hard"],"adj":"i"},
+    {"id":"v2846","jlpt":4,"type":"word","jp":[{"kanji":"臭","reading":"くさ"},{"text":"い"}],"romaji":"kusai","english":"smelly","accept":["stinky"],"adj":"i"},
     ]
   },
   {
@@ -721,6 +737,31 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2602","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"退院","reading":"たいいん"},{"text":"する"}],"romaji":"taiin suru"},{"jp":[{"kanji":"退院","reading":"たいいん"},{"text":"します"}],"romaji":"taiin shimasu"}],"english":"to leave hospital","accept":["to be discharged","to leave the hospital"],"verbClass":"irregular","particles":[{"p":"を","role":"the hospital you leave"}]},
     {"id":"v2603","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"翻訳","reading":"ほんやく"},{"text":"する"}],"romaji":"hon'yaku suru"},{"jp":[{"kanji":"翻訳","reading":"ほんやく"},{"text":"します"}],"romaji":"hon'yaku shimasu"}],"english":"to translate","verbClass":"irregular","particles":[{"p":"を","role":"what you translate"},{"p":"に","role":"the language you translate into"}]},
     {"id":"v2604","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"研究","reading":"けんきゅう"},{"text":"する"}],"romaji":"kenkyū suru"},{"jp":[{"kanji":"研究","reading":"けんきゅう"},{"text":"します"}],"romaji":"kenkyū shimasu"}],"english":"to research","verbClass":"irregular","particles":[{"p":"を","role":"what you research"}]},
+    {"id":"v2813","jlpt":5,"type":"verb-pair","forms":[{"jp":[{"text":"お"},{"kanji":"腹","reading":"なか"},{"p":"が"},{"text":"すく"}],"romaji":"onaka ga suku"},{"jp":[{"text":"お"},{"kanji":"腹","reading":"なか"},{"p":"が"},{"text":"すきます"}],"romaji":"onaka ga sukimasu"}],"english":"to get hungry","accept":["to be hungry"],"infoNote":"\"I'm hungry\" is お{腹|なか}がすきました, or お{腹|なか}がすいた with friends","verbClass":"godan","particles":[]},
+    {"id":"v2814","jlpt":5,"type":"verb-pair","forms":[{"jp":[{"kanji":"喉","reading":"のど"},{"p":"が"},{"kanji":"渇","reading":"かわ"},{"text":"く"}],"romaji":"nodo ga kawaku"},{"jp":[{"kanji":"喉","reading":"のど"},{"p":"が"},{"kanji":"渇","reading":"かわ"},{"text":"きます"}],"romaji":"nodo ga kawakimasu"}],"english":"to get thirsty","accept":["to be thirsty"],"infoNote":"\"I'm thirsty\" is {喉|のど}が{渇|かわ}きました, or {喉|のど}が{渇|かわ}いた with friends","verbClass":"godan","particles":[]},
+    {"id":"v2815","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"気","reading":"き"},{"p":"に"},{"kanji":"入","reading":"い"},{"text":"る"}],"romaji":"ki ni iru"},{"jp":[{"kanji":"気","reading":"き"},{"p":"に"},{"kanji":"入","reading":"い"},{"text":"ります"}],"romaji":"ki ni irimasu"}],"english":"to like, to be pleased with","verbClass":"godan","verbNote":"Looks like a ru-verb (-iru) but conjugates as a u-verb: 気に入ります","particles":[{"p":"が","role":"what you like"}]},
+    {"id":"v2816","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"助","reading":"たす"},{"text":"ける"}],"romaji":"tasukeru"},{"jp":[{"kanji":"助","reading":"たす"},{"text":"けます"}],"romaji":"tasukemasu"}],"english":"to help, to save","accept":["to rescue"],"verbClass":"ichidan","particles":[{"p":"を","role":"who you help"}]},
+    {"id":"v2817","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"信","reading":"しん"},{"text":"じる"}],"romaji":"shinjiru"},{"jp":[{"kanji":"信","reading":"しん"},{"text":"じます"}],"romaji":"shinjimasu"}],"english":"to believe, to trust","verbClass":"ichidan","particles":[{"p":"を","role":"who or what you believe"}]},
+    {"id":"v2818","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"感","reading":"かん"},{"text":"じる"}],"romaji":"kanjiru"},{"jp":[{"kanji":"感","reading":"かん"},{"text":"じます"}],"romaji":"kanjimasu"}],"english":"to feel","accept":["to sense"],"verbClass":"ichidan","particles":[{"p":"を","role":"what you feel"}]},
+    {"id":"v2819","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"text":"しゃべる"}],"romaji":"shaberu"},{"jp":[{"text":"しゃべります"}],"romaji":"shaberimasu"}],"english":"to chat, to talk","verbClass":"godan","verbNote":"Looks like a ru-verb (-eru) but conjugates as a u-verb: しゃべります","particles":[{"p":"と","role":"who you chat with"}]},
+    {"id":"v2820","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"誘","reading":"さそ"},{"text":"う"}],"romaji":"sasou"},{"jp":[{"kanji":"誘","reading":"さそ"},{"text":"います"}],"romaji":"sasoimasu"}],"english":"to invite, to ask out","verbClass":"godan","particles":[{"p":"を","role":"who you invite"},{"p":"に","role":"what you invite them to"}]},
+    {"id":"v2821","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"付","reading":"つ"},{"text":"き"},{"kanji":"合","reading":"あ"},{"text":"う"}],"romaji":"tsukiau"},{"jp":[{"kanji":"付","reading":"つ"},{"text":"き"},{"kanji":"合","reading":"あ"},{"text":"います"}],"romaji":"tsukiaimasu"}],"english":"to go out with, to date","verbClass":"godan","particles":[{"p":"と","role":"who you go out with"}]},
+    {"id":"v2822","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"飼","reading":"か"},{"text":"う"}],"romaji":"kau"},{"jp":[{"kanji":"飼","reading":"か"},{"text":"います"}],"romaji":"kaimasu"}],"english":"to keep","enNote":"a pet","accept":["to have"],"verbClass":"godan","particles":[{"p":"を","role":"the pet you keep"}]},
+    {"id":"v2823","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"届","reading":"とど"},{"text":"く"}],"romaji":"todoku"},{"jp":[{"kanji":"届","reading":"とど"},{"text":"きます"}],"romaji":"todokimasu"}],"english":"to arrive, to be delivered","enNote":"a parcel, a letter","accept":["to reach"],"verbClass":"godan","particles":[{"p":"が","role":"what arrives"},{"p":"に","role":"where it arrives"}]},
+    {"id":"v2824","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"着替","reading":"きが"},{"text":"える"}],"romaji":"kigaeru"},{"jp":[{"kanji":"着替","reading":"きが"},{"text":"えます"}],"romaji":"kigaemasu"}],"english":"to get changed","enNote":"clothes","accept":["to change","to change clothes"],"verbClass":"ichidan","particles":[{"p":"に","role":"what you change into"}]},
+    {"id":"v2825","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"迷","reading":"まよ"},{"text":"う"}],"romaji":"mayou"},{"jp":[{"kanji":"迷","reading":"まよ"},{"text":"います"}],"romaji":"mayoimasu"}],"english":"to get lost, to be unsure","accept":["to hesitate"],"infoNote":"\"To lose your way\" is {道|みち}に{迷|まよ}う","verbClass":"godan","particles":[{"p":"に","role":"what you get lost on or can't decide"}]},
+    {"id":"v2826","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"似合","reading":"にあ"},{"text":"う"}],"romaji":"niau"},{"jp":[{"kanji":"似合","reading":"にあ"},{"text":"います"}],"romaji":"niaimasu"}],"english":"to suit","enNote":"clothes on someone","accept":["to look good on"],"verbClass":"godan","particles":[{"p":"が","role":"what suits"},{"p":"に","role":"who it suits"}]},
+    {"id":"v2827","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"減","reading":"へ"},{"text":"る"}],"romaji":"heru"},{"jp":[{"kanji":"減","reading":"へ"},{"text":"ります"}],"romaji":"herimasu"}],"english":"to decrease, to go down","verbClass":"godan","verbNote":"Looks like a ru-verb (-eru) but conjugates as a u-verb: 減ります","particles":[{"p":"が","role":"what decreases"}]},
+    {"id":"v2828","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"充電","reading":"じゅうでん"},{"text":"する"}],"romaji":"jūden suru"},{"jp":[{"kanji":"充電","reading":"じゅうでん"},{"text":"します"}],"romaji":"jūden shimasu"}],"english":"to charge","enNote":"a phone, a battery","verbClass":"irregular","particles":[{"p":"を","role":"what you charge"}]},
+    {"id":"v2858","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"気","reading":"き"},{"text":"づく"}],"romaji":"kizuku"},{"jp":[{"kanji":"気","reading":"き"},{"text":"づきます"}],"romaji":"kizukimasu"}],"english":"to notice, to realise","verbClass":"godan","particles":[{"p":"に","role":"what you notice"}]},
+    {"id":"v2859","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"戻","reading":"もど"},{"text":"す"}],"romaji":"modosu"},{"jp":[{"kanji":"戻","reading":"もど"},{"text":"します"}],"romaji":"modoshimasu"}],"english":"to put back, to return","enNote":"a thing to its place","verbClass":"godan","particles":[{"p":"を","role":"what you put back"},{"p":"に","role":"where it goes"}]},
+    {"id":"v2860","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"残","reading":"のこ"},{"text":"す"}],"romaji":"nokosu"},{"jp":[{"kanji":"残","reading":"のこ"},{"text":"します"}],"romaji":"nokoshimasu"}],"english":"to leave, to leave behind","enNote":"food, a message","verbClass":"godan","particles":[{"p":"を","role":"what you leave"}]},
+    {"id":"v2861","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"流行","reading":"はや"},{"text":"る"}],"romaji":"hayaru"},{"jp":[{"kanji":"流行","reading":"はや"},{"text":"ります"}],"romaji":"hayarimasu"}],"english":"to be popular, to be in fashion","accept":["to spread"],"verbClass":"godan","particles":[{"p":"が","role":"what is popular"}]},
+    {"id":"v2862","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"落","reading":"お"},{"text":"ち"},{"kanji":"着","reading":"つ"},{"text":"く"}],"romaji":"ochitsuku"},{"jp":[{"kanji":"落","reading":"お"},{"text":"ち"},{"kanji":"着","reading":"つ"},{"text":"きます"}],"romaji":"ochitsukimasu"}],"english":"to calm down, to settle down","accept":["to relax"],"verbClass":"godan","particles":[]},
+    {"id":"v2863","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"申","reading":"もう"},{"text":"し"},{"kanji":"込","reading":"こ"},{"text":"む"}],"romaji":"mōshikomu"},{"jp":[{"kanji":"申","reading":"もう"},{"text":"し"},{"kanji":"込","reading":"こ"},{"text":"みます"}],"romaji":"mōshikomimasu"}],"english":"to apply, to sign up","enNote":"for a course, an event","verbClass":"godan","particles":[{"p":"に","role":"what you sign up for"}]},
+    {"id":"v2864","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"割","reading":"わ"},{"text":"る"}],"romaji":"waru"},{"jp":[{"kanji":"割","reading":"わ"},{"text":"ります"}],"romaji":"warimasu"}],"english":"to break, to split","enNote":"a glass, a bill","accept":["to divide"],"verbClass":"godan","particles":[{"p":"を","role":"what you break or split"}]},
+    {"id":"v2865","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"断","reading":"ことわ"},{"text":"る"}],"romaji":"kotowaru"},{"jp":[{"kanji":"断","reading":"ことわ"},{"text":"ります"}],"romaji":"kotowarimasu"}],"english":"to refuse, to turn down","accept":["to decline"],"verbClass":"godan","particles":[{"p":"を","role":"what you refuse"}]},
+    {"id":"v2866","jlpt":4,"type":"verb-pair","forms":[{"jp":[{"kanji":"緊張","reading":"きんちょう"},{"text":"する"}],"romaji":"kinchō suru"},{"jp":[{"kanji":"緊張","reading":"きんちょう"},{"text":"します"}],"romaji":"kinchō shimasu"}],"english":"to get nervous","accept":["to be nervous","to be tense"],"verbClass":"irregular","particles":[]},
     ]
   },
   {
@@ -910,6 +951,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v0288","type":"word","jp":[{"kanji":"手羽元","reading":"てばもと"}],"romaji":"tebamoto","english":"chicken wing drumette"},
     {"id":"v0289","type":"word","jp":[{"kanji":"手羽先","reading":"てばさき"}],"romaji":"tebasaki","english":"chicken wing","enNote":"flat and tip"},
     {"id":"v0290","jlpt":1,"type":"word","jp":[{"text":"レバー"}],"romaji":"rebā","english":"liver","enNote":"as meat"},
+    {"id":"v2856","jlpt":4,"type":"word","jp":[{"kanji":"豆腐","reading":"とうふ"}],"romaji":"tōfu","english":"tofu"},
     ]
   },
   {
@@ -1013,6 +1055,9 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v0557","jlpt":5,"type":"word","jp":[{"kanji":"土曜日","reading":"どようび"}],"romaji":"doyōbi","english":"Saturday"},
     {"id":"v0558","jlpt":5,"type":"word","jp":[{"kanji":"曜日","reading":"ようび"}],"romaji":"yōbi","english":"day of the week"},
     {"id":"v0559","jlpt":5,"type":"word","jp":[{"kanji":"何曜日","reading":"なんようび"}],"romaji":"nan'yōbi","english":"what day of the week?"},
+    {"id":"v2780","jlpt":4,"type":"word","jp":[{"kanji":"平日","reading":"へいじつ"}],"romaji":"heijitsu","english":"weekday"},
+    {"id":"v2781","jlpt":4,"type":"word","jp":[{"kanji":"祝日","reading":"しゅくじつ"}],"romaji":"shukujitsu","english":"public holiday","accept":["national holiday","bank holiday"]},
+    {"id":"v2853","jlpt":4,"type":"word","jp":[{"kanji":"土日","reading":"どにち"}],"romaji":"donichi","english":"Saturday and Sunday, weekend"},
     ]
   },
   {
@@ -1160,6 +1205,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2428","jlpt":4,"type":"word","jp":[{"kanji":"今夜","reading":"こんや"}],"romaji":"kon'ya","english":"tonight","accept":["this evening"]},
     {"id":"v2429","jlpt":4,"type":"word","jp":[{"kanji":"昼間","reading":"ひるま"}],"romaji":"hiruma","english":"daytime","accept":["during the day"]},
     {"id":"v2430","jlpt":4,"type":"word","jp":[{"kanji":"昼休","reading":"ひるやす"},{"text":"み"}],"romaji":"hiruyasumi","english":"lunch break"},
+    {"id":"v2854","jlpt":4,"type":"word","jp":[{"kanji":"夜中","reading":"よなか"}],"romaji":"yonaka","english":"middle of the night"},
     ]
   },
   {
@@ -1251,6 +1297,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2265","jlpt":5,"type":"word","jp":[{"text":"なぜ"}],"romaji":"naze","english":"why","enNote":"more formal"},
     {"id":"v2266","jlpt":5,"type":"word","jp":[{"text":"どなた"}],"romaji":"donata","english":"who","enNote":"polite"},
     {"id":"v2267","jlpt":5,"type":"word","jp":[{"text":"いかが"}],"romaji":"ikaga","english":"how","enNote":"polite","accept":["how about"]},
+    {"id":"v2801","jlpt":4,"type":"word","jp":[{"text":"なんで"}],"romaji":"nande","english":"why","enNote":"casual","accept":["how come"]},
     ]
   },
   {
@@ -1323,6 +1370,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2433","jlpt":4,"type":"word","jp":[{"text":"ご"},{"kanji":"主人","reading":"しゅじん"}],"romaji":"goshujin","english":"husband","enNote":"someone else's, formal"},
     {"id":"v2434","jlpt":4,"type":"word","jp":[{"text":"お"},{"kanji":"子","reading":"こ"},{"text":"さん"}],"romaji":"okosan","english":"child","enNote":"someone else's"},
     {"id":"v2653","jlpt":4,"type":"word","jp":[{"text":"お"},{"kanji":"嬢","reading":"じょう"},{"text":"さん"}],"romaji":"ojōsan","english":"daughter, young lady","enNote":"someone else's"},
+    {"id":"v2790","jlpt":4,"type":"word","jp":[{"text":"いとこ"}],"romaji":"itoko","english":"cousin"},
     ]
   },
   {
@@ -1376,6 +1424,8 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2656","jlpt":4,"type":"word","jp":[{"kanji":"市民","reading":"しみん"}],"romaji":"shimin","english":"citizen"},
     {"id":"v2657","jlpt":4,"type":"word","jp":[{"kanji":"泥棒","reading":"どろぼう"}],"romaji":"dorobō","english":"thief, burglar","accept":["robber"]},
     {"id":"v2658","jlpt":4,"type":"word","jp":[{"text":"すり"}],"romaji":"suri","english":"pickpocket"},
+    {"id":"v2847","jlpt":4,"type":"word","jp":[{"kanji":"相手","reading":"あいて"}],"romaji":"aite","english":"the other person","enNote":"in a talk or a game","accept":["partner","opponent"]},
+    {"id":"v2848","jlpt":4,"type":"word","jp":[{"kanji":"人間","reading":"にんげん"}],"romaji":"ningen","english":"human being","accept":["human","person"]},
     ]
   },
   {
@@ -1426,6 +1476,12 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2661","jlpt":4,"type":"word","jp":[{"kanji":"血","reading":"ち"}],"romaji":"chi","english":"blood"},
     {"id":"v2662","jlpt":4,"type":"word","jp":[{"kanji":"注射","reading":"ちゅうしゃ"}],"romaji":"chūsha","english":"injection","accept":["jab","shot"]},
     {"id":"v2663","jlpt":4,"type":"word","jp":[{"text":"お"},{"kanji":"見舞","reading":"みま"},{"text":"い"}],"romaji":"omimai","english":"visit to someone ill"},
+    {"id":"v2774","jlpt":4,"type":"word","jp":[{"kanji":"肩","reading":"かた"}],"romaji":"kata","english":"shoulder"},
+    {"id":"v2775","jlpt":4,"type":"word","jp":[{"kanji":"腰","reading":"こし"}],"romaji":"koshi","english":"lower back, hips","accept":["waist"]},
+    {"id":"v2776","jlpt":4,"type":"word","jp":[{"kanji":"胸","reading":"むね"}],"romaji":"mune","english":"chest","accept":["breast"]},
+    {"id":"v2777","jlpt":4,"type":"word","jp":[{"kanji":"頭痛","reading":"ずつう"}],"romaji":"zutsū","english":"headache"},
+    {"id":"v2778","jlpt":4,"type":"word","jp":[{"text":"アレルギー"}],"romaji":"arerugī","english":"allergy"},
+    {"id":"v2779","jlpt":4,"type":"word","jp":[{"kanji":"健康","reading":"けんこう"}],"romaji":"kenkō","english":"health"},
     ]
   },
   {
@@ -1450,6 +1506,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2448","jlpt":4,"type":"word","jp":[{"kanji":"台風","reading":"たいふう"}],"romaji":"taifū","english":"typhoon"},
     {"id":"v2449","jlpt":4,"type":"word","jp":[{"kanji":"雲","reading":"くも"}],"romaji":"kumo","english":"cloud"},
     {"id":"v2450","jlpt":4,"type":"word","jp":[{"kanji":"天気予報","reading":"てんきよほう"}],"romaji":"tenki yohō","english":"weather forecast"},
+    {"id":"v2782","jlpt":4,"type":"word","jp":[{"kanji":"梅雨","reading":"つゆ"}],"romaji":"tsuyu","english":"rainy season"},
     ]
   },
   {
@@ -1507,6 +1564,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2672","jlpt":4,"type":"word","jp":[{"kanji":"事務所","reading":"じむしょ"}],"romaji":"jimusho","english":"office"},
     {"id":"v2673","jlpt":4,"type":"word","jp":[{"text":"〜"},{"kanji":"市","reading":"し"}],"romaji":"~shi","english":"city","enNote":"after a name"},
     {"id":"v2674","jlpt":4,"type":"word","jp":[{"text":"〜"},{"kanji":"区","reading":"く"}],"romaji":"~ku","english":"ward","enNote":"after a name"},
+    {"id":"v2752","jlpt":4,"type":"word","jp":[{"kanji":"薬局","reading":"やっきょく"}],"romaji":"yakkyoku","english":"pharmacy, chemist's","accept":["drugstore"]},
     ]
   },
   {
@@ -1538,6 +1596,12 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2675","jlpt":4,"type":"word","jp":[{"kanji":"床屋","reading":"とこや"}],"romaji":"tokoya","english":"barber's","accept":["barbershop"]},
     {"id":"v2676","jlpt":4,"type":"word","jp":[{"kanji":"食料品","reading":"しょくりょうひん"}],"romaji":"shokuryōhin","english":"groceries, food","enNote":"what a shop sells"},
     {"id":"v2677","jlpt":4,"type":"word","jp":[{"kanji":"品物","reading":"しなもの"}],"romaji":"shinamono","english":"goods, item"},
+    {"id":"v2746","jlpt":5,"type":"word","jp":[{"text":"コンビニ"}],"romaji":"konbini","english":"convenience store"},
+    {"id":"v2747","jlpt":5,"type":"word","jp":[{"text":"クレジットカード"}],"romaji":"kurejitto kādo","english":"credit card"},
+    {"id":"v2748","jlpt":4,"type":"word","jp":[{"kanji":"現金","reading":"げんきん"}],"romaji":"genkin","english":"cash"},
+    {"id":"v2749","jlpt":4,"type":"word","jp":[{"text":"レシート"}],"romaji":"reshīto","english":"receipt"},
+    {"id":"v2750","jlpt":4,"type":"word","jp":[{"kanji":"割引","reading":"わりびき"}],"romaji":"waribiki","english":"discount"},
+    {"id":"v2751","jlpt":4,"type":"word","jp":[{"kanji":"無料","reading":"むりょう"}],"romaji":"muryō","english":"free, free of charge"},
     ]
   },
   {
@@ -1581,6 +1645,10 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2678","jlpt":4,"type":"word","jp":[{"kanji":"交通","reading":"こうつう"}],"romaji":"kōtsū","english":"traffic, transport"},
     {"id":"v2679","jlpt":4,"type":"word","jp":[{"text":"ガソリン"}],"romaji":"gasorin","english":"petrol"},
     {"id":"v2680","jlpt":4,"type":"word","jp":[{"kanji":"帰","reading":"かえ"},{"text":"り"}],"romaji":"kaeri","english":"way home, return"},
+    {"id":"v2755","jlpt":4,"type":"word","jp":[{"kanji":"改札","reading":"かいさつ"}],"romaji":"kaisatsu","english":"ticket gate","accept":["ticket barrier"]},
+    {"id":"v2756","jlpt":4,"type":"word","jp":[{"text":"ホーム"}],"romaji":"hōmu","english":"platform","enNote":"at a station"},
+    {"id":"v2757","jlpt":4,"type":"word","jp":[{"kanji":"終電","reading":"しゅうでん"}],"romaji":"shūden","english":"last train"},
+    {"id":"v2758","jlpt":4,"type":"word","jp":[{"kanji":"救急車","reading":"きゅうきゅうしゃ"}],"romaji":"kyūkyūsha","english":"ambulance"},
     ]
   },
   {
@@ -1736,6 +1804,13 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2482","jlpt":4,"type":"word","jp":[{"text":"お"},{"kanji":"宅","reading":"たく"}],"romaji":"otaku","english":"house, home","enNote":"someone else's, polite"},
     {"id":"v2681","jlpt":4,"type":"word","jp":[{"kanji":"水道","reading":"すいどう"}],"romaji":"suidō","english":"water supply","accept":["tap water","running water"]},
     {"id":"v2682","jlpt":4,"type":"word","jp":[{"text":"ガス"}],"romaji":"gasu","english":"gas"},
+    {"id":"v2759","jlpt":4,"type":"word","jp":[{"kanji":"洗濯機","reading":"せんたくき"}],"romaji":"sentakuki","english":"washing machine"},
+    {"id":"v2760","jlpt":4,"type":"word","jp":[{"kanji":"掃除機","reading":"そうじき"}],"romaji":"sōjiki","english":"vacuum cleaner","accept":["hoover","vacuum"]},
+    {"id":"v2761","jlpt":4,"type":"word","jp":[{"text":"ごみ"},{"kanji":"箱","reading":"ばこ"}],"romaji":"gomibako","english":"bin","accept":["rubbish bin","trash can","garbage can"]},
+    {"id":"v2762","jlpt":4,"type":"word","jp":[{"kanji":"枕","reading":"まくら"}],"romaji":"makura","english":"pillow"},
+    {"id":"v2763","jlpt":4,"type":"word","jp":[{"kanji":"毛布","reading":"もうふ"}],"romaji":"mōfu","english":"blanket"},
+    {"id":"v2765","jlpt":4,"type":"word","jp":[{"kanji":"家賃","reading":"やちん"}],"romaji":"yachin","english":"rent"},
+    {"id":"v2852","jlpt":4,"type":"word","jp":[{"kanji":"実家","reading":"じっか"}],"romaji":"jikka","english":"parents' home","accept":["family home"]},
     ]
   },
   {
@@ -1850,6 +1925,13 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2685","jlpt":4,"type":"word","jp":[{"kanji":"線","reading":"せん"}],"romaji":"sen","english":"line"},
     {"id":"v2686","jlpt":4,"type":"word","jp":[{"text":"ベル"}],"romaji":"beru","english":"bell"},
     {"id":"v2687","jlpt":4,"type":"word","jp":[{"text":"スクリーン"}],"romaji":"sukurīn","english":"screen"},
+    {"id":"v2766","jlpt":5,"type":"word","jp":[{"text":"パスポート"}],"romaji":"pasupōto","english":"passport"},
+    {"id":"v2767","jlpt":5,"type":"word","jp":[{"text":"バッグ"}],"romaji":"baggu","english":"bag"},
+    {"id":"v2768","jlpt":4,"type":"word","jp":[{"kanji":"充電器","reading":"じゅうでんき"}],"romaji":"jūdenki","english":"charger"},
+    {"id":"v2769","jlpt":4,"type":"word","jp":[{"kanji":"電池","reading":"でんち"}],"romaji":"denchi","english":"battery"},
+    {"id":"v2770","jlpt":4,"type":"word","jp":[{"text":"アプリ"}],"romaji":"apuri","english":"app"},
+    {"id":"v2771","jlpt":4,"type":"word","jp":[{"text":"メッセージ"}],"romaji":"messēji","english":"message"},
+    {"id":"v2773","jlpt":4,"type":"word","jp":[{"kanji":"動画","reading":"どうが"}],"romaji":"dōga","english":"video","enNote":"online, on a phone"},
     ]
   },
   {
@@ -1897,6 +1979,12 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2726","jlpt":4,"type":"word","jp":[{"kanji":"貿易","reading":"ぼうえき"}],"romaji":"bōeki","english":"trade","enNote":"between countries"},
     {"id":"v2727","jlpt":4,"type":"word","jp":[{"kanji":"輸出","reading":"ゆしゅつ"}],"romaji":"yushutsu","english":"export"},
     {"id":"v2728","jlpt":4,"type":"word","jp":[{"kanji":"輸入","reading":"ゆにゅう"}],"romaji":"yunyū","english":"import"},
+    {"id":"v2791","jlpt":4,"type":"word","jp":[{"kanji":"冗談","reading":"じょうだん"}],"romaji":"jōdan","english":"joke"},
+    {"id":"v2792","jlpt":4,"type":"word","jp":[{"kanji":"秘密","reading":"ひみつ"}],"romaji":"himitsu","english":"secret"},
+    {"id":"v2793","jlpt":4,"type":"word","jp":[{"kanji":"間違","reading":"まちが"},{"text":"い"}],"romaji":"machigai","english":"mistake","accept":["error"]},
+    {"id":"v2849","jlpt":4,"type":"word","jp":[{"kanji":"種類","reading":"しゅるい"}],"romaji":"shurui","english":"kind, type","accept":["sort"]},
+    {"id":"v2850","jlpt":4,"type":"word","jp":[{"kanji":"情報","reading":"じょうほう"}],"romaji":"jōhō","english":"information"},
+    {"id":"v2851","jlpt":4,"type":"word","jp":[{"text":"けんか"}],"romaji":"kenka","english":"argument, fight","accept":["quarrel"]},
     ]
   },
   {
@@ -2100,6 +2188,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2292","jlpt":5,"type":"word","jp":[{"text":"ええ"}],"romaji":"ee","english":"yes","enNote":"softer, in conversation"},
     {"id":"v2511","jlpt":4,"type":"word","jp":[{"text":"うん"}],"romaji":"un","english":"yes, yeah","enNote":"casual"},
     {"id":"v2512","jlpt":4,"type":"word","jp":[{"text":"なるほど"}],"romaji":"naruhodo","english":"I see, that makes sense"},
+    {"id":"v2857","jlpt":4,"type":"word","jp":[{"kanji":"了解","reading":"りょうかい"}],"romaji":"ryōkai","english":"got it, OK","enNote":"casual"},
     ]
   },
   {
@@ -2350,6 +2439,8 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v1564","jlpt":5,"type":"word","jp":[{"text":"メニュー"}],"romaji":"menyū","english":"menu"},
     {"id":"v1571","jlpt":4,"type":"word","jp":[{"kanji":"注文","reading":"ちゅうもん"}],"romaji":"chūmon","english":"order"},
     {"id":"v1975","type":"word","jp":[{"text":"おすすめ"}],"romaji":"osusume","english":"recommendation"},
+    {"id":"v2753","jlpt":4,"type":"word","jp":[{"kanji":"居酒屋","reading":"いざかや"}],"romaji":"izakaya","english":"Japanese pub","accept":["izakaya","pub"]},
+    {"id":"v2754","jlpt":4,"type":"word","jp":[{"text":"お"},{"kanji":"会計","reading":"かいけい"}],"romaji":"okaikei","english":"bill","enNote":"in a restaurant","accept":["check"]},
     ]
   },
   {
@@ -2441,6 +2532,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2696","jlpt":4,"type":"word","jp":[{"kanji":"講義","reading":"こうぎ"}],"romaji":"kōgi","english":"lecture"},
     {"id":"v2697","jlpt":4,"type":"word","jp":[{"kanji":"研究室","reading":"けんきゅうしつ"}],"romaji":"kenkyūshitsu","english":"laboratory, professor's office","accept":["lab"]},
     {"id":"v2698","jlpt":4,"type":"word","jp":[{"kanji":"講堂","reading":"こうどう"}],"romaji":"kōdō","english":"lecture hall, auditorium","accept":["assembly hall"]},
+    {"id":"v2789","jlpt":4,"type":"word","jp":[{"kanji":"後輩","reading":"こうはい"}],"romaji":"kōhai","english":"junior","enNote":"at school or work"},
     ]
   },
   {
@@ -2481,6 +2573,12 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2702","jlpt":4,"type":"word","jp":[{"kanji":"課長","reading":"かちょう"}],"romaji":"kachō","english":"section manager"},
     {"id":"v2703","jlpt":4,"type":"word","jp":[{"kanji":"会議室","reading":"かいぎしつ"}],"romaji":"kaigishitsu","english":"meeting room"},
     {"id":"v2704","jlpt":4,"type":"word","jp":[{"text":"アナウンサー"}],"romaji":"anaunsā","english":"newsreader, announcer"},
+    {"id":"v2783","jlpt":4,"type":"word","jp":[{"kanji":"残業","reading":"ざんぎょう"}],"romaji":"zangyō","english":"overtime"},
+    {"id":"v2784","jlpt":4,"type":"word","jp":[{"kanji":"出張","reading":"しゅっちょう"}],"romaji":"shutchō","english":"business trip"},
+    {"id":"v2785","jlpt":4,"type":"word","jp":[{"kanji":"休憩","reading":"きゅうけい"}],"romaji":"kyūkei","english":"break, rest"},
+    {"id":"v2786","jlpt":4,"type":"word","jp":[{"kanji":"給料","reading":"きゅうりょう"}],"romaji":"kyūryō","english":"salary, pay","accept":["wages"]},
+    {"id":"v2787","jlpt":4,"type":"word","jp":[{"kanji":"同僚","reading":"どうりょう"}],"romaji":"dōryō","english":"colleague","accept":["coworker","co-worker"]},
+    {"id":"v2788","jlpt":4,"type":"word","jp":[{"kanji":"上司","reading":"じょうし"}],"romaji":"jōshi","english":"boss","accept":["superior"]},
     ]
   },
   {
@@ -2660,6 +2758,27 @@ window.RaumeStudy.data = { vocabularyTables: [
     {"id":"v2645","jlpt":4,"type":"word","jp":[{"kanji":"以下","reading":"いか"}],"romaji":"ika","english":"or less, and under","enNote":"after a number, which is included","accept":["or under","and below"]},
     {"id":"v2646","jlpt":4,"type":"word","jp":[{"kanji":"以内","reading":"いない"}],"romaji":"inai","english":"within","enNote":"after a number"},
     {"id":"v2647","jlpt":4,"type":"word","jp":[{"kanji":"以外","reading":"いがい"}],"romaji":"igai","english":"except, other than","enNote":"after a noun","accept":["besides"]},
+    {"id":"v2802","jlpt":4,"type":"word","jp":[{"text":"かなり"}],"romaji":"kanari","english":"quite, fairly","accept":["considerably"]},
+    {"id":"v2803","jlpt":4,"type":"word","jp":[{"text":"ちゃんと"}],"romaji":"chanto","english":"properly"},
+    {"id":"v2804","jlpt":4,"type":"word","jp":[{"kanji":"絶対","reading":"ぜったい"}],"romaji":"zettai","english":"definitely, absolutely"},
+    {"id":"v2805","jlpt":4,"type":"word","jp":[{"kanji":"急","reading":"きゅう"},{"text":"に"}],"romaji":"kyū ni","english":"suddenly"},
+    {"id":"v2806","jlpt":4,"type":"word","jp":[{"kanji":"普段","reading":"ふだん"}],"romaji":"fudan","english":"usually, normally"},
+    {"id":"v2807","jlpt":4,"type":"word","jp":[{"kanji":"実","reading":"じつ"},{"text":"は"}],"romaji":"jitsu wa","english":"actually, to tell the truth"},
+    {"id":"v2808","jlpt":4,"type":"word","jp":[{"text":"とりあえず"}],"romaji":"toriaezu","english":"for now, first of all"},
+    {"id":"v2809","jlpt":4,"type":"word","jp":[{"text":"だけど"}],"romaji":"dakedo","english":"but, however","enNote":"casual"},
+    {"id":"v2810","jlpt":4,"type":"word","jp":[{"text":"ところで"}],"romaji":"tokoro de","english":"by the way"},
+    {"id":"v2811","jlpt":4,"type":"word","jp":[{"text":"なのに"}],"romaji":"nanoni","english":"and yet, even so"},
+    {"id":"v2812","jlpt":4,"type":"word","jp":[{"text":"つまり"}],"romaji":"tsumari","english":"in other words, that is"},
+    {"id":"v2829","jlpt":4,"type":"word","jp":[{"kanji":"一応","reading":"いちおう"}],"romaji":"ichiō","english":"just in case, more or less"},
+    {"id":"v2830","jlpt":4,"type":"word","jp":[{"kanji":"結局","reading":"けっきょく"}],"romaji":"kekkyoku","english":"in the end, after all"},
+    {"id":"v2831","jlpt":4,"type":"word","jp":[{"kanji":"実際","reading":"じっさい"}],"romaji":"jissai","english":"actually, in reality","accept":["in fact"]},
+    {"id":"v2832","jlpt":4,"type":"word","jp":[{"text":"とにかく"}],"romaji":"tonikaku","english":"anyway, in any case"},
+    {"id":"v2833","jlpt":4,"type":"word","jp":[{"text":"いきなり"}],"romaji":"ikinari","english":"suddenly, out of nowhere"},
+    {"id":"v2834","jlpt":4,"type":"word","jp":[{"text":"めちゃくちゃ"}],"romaji":"mechakucha","english":"really, extremely","enNote":"casual","accept":["very"]},
+    {"id":"v2835","jlpt":4,"type":"word","jp":[{"kanji":"全","reading":"まった"},{"text":"く"}],"romaji":"mattaku","english":"completely, not at all"},
+    {"id":"v2836","jlpt":4,"type":"word","jp":[{"kanji":"今回","reading":"こんかい"}],"romaji":"konkai","english":"this time"},
+    {"id":"v2837","jlpt":4,"type":"word","jp":[{"kanji":"毎回","reading":"まいかい"}],"romaji":"maikai","english":"every time","accept":["each time"]},
+    {"id":"v2838","jlpt":4,"type":"word","jp":[{"text":"いろんな"}],"romaji":"ironna","english":"various, all sorts of","enNote":"before a noun"},
     ]
   },
   {

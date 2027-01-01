@@ -842,6 +842,10 @@ window.RaumeStudy.journal = (function () {
       if (counting(key, str.charAt(i - 1))) continue;
       // A greeting stands alone: こんばんは何を is 今晩は.
       if (/^こん(?:ばん|にち)は$/.test(key) && /^[ぁ-ゖ㐀-鿿ァ-ヺ]/.test(str.slice(i + len))) continue;
+      // 何ですか, never なんで + すか.
+      if (key === "なんで" && /^(?:す|し)/.test(str.slice(i + len))) continue;
+      // 友達にあいました is に + 会いました; 似合う follows が, は, も or よく.
+      if (/^にあ/.test(key) && !/(?:^|[がはも、。！？\s]|よく|とても|すごく)$/.test(str.slice(0, i))) continue;
       if (/^でき/.test(key) && RIDE.test(str.slice(Math.max(0, i - 7), i))) continue;
       add({ len: len, hit: hit, kind: kindOf(hit, key), cost: hit.fn ? 0.6 : !KANJI.test(key) && len === 2 && !COMMON.test(key) ? 1.4 : 1 });
     }
