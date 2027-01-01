@@ -1342,12 +1342,11 @@ and Help.
   has no `position: fixed` children. Equal tabs, an icon over a label,
   unselected in `--muted`, the selected one in its section's `--tint` at
   weight 500, with no highlight behind it. Nothing is added or removed (same
-  five links, same taps); the icons are CSS masks on `.site-nav-link::before`
+  four links, same taps); the icons are CSS masks on `.site-nav-link::before`
   (inline `data:` SVGs, allowed by the CSP's `img-src`), so the JS-built markup
-  is untouched. All five are drawn from the same family as `js/vocab/icons.js`'s
-  own picker (24x24 grid, 1.7 stroke, round caps/joins) — a book, a bullet
-  list, the 文/A "languages" glyph, a map pin, two stacked cards — so the row reads as
-  one matched set rather than five icons with their own stroke weight and
+  is untouched. All four are drawn from the same family as `js/vocab/icons.js`'s
+  own picker (24x24 grid, 1.7 stroke, round caps/joins), so the row reads as
+  one matched set rather than four icons with their own stroke weight and
   visual density. `--nav-h` drops to ~0 so the sticky reference toolbar sits at
   the very top with nothing above it, `body` gets bottom padding so the last row
   scrolls clear of the bar, plus `env(safe-area-inset-*)` at the sides
