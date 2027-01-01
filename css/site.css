@@ -161,8 +161,8 @@
      tone: the pale section wash it used to be blended into white and grey
      alike. A switch is a grey track that fills with the section tone
      (--switch-on, set on body below -- the section tones are only defined
-     there). --tab-select is the selected tab's neutral pill (the phone tab
-     bar, the desktop nav bar, a toolbar toggle that's on), its label
+     there). --tab-select is the selected item's neutral highlight (the iPad
+     bar, the sidebar, a toolbar toggle that's on), its label
      in the section tone. */
   --seg-track: rgba(118, 118, 128, .12);
   --seg-thumb: var(--paper);
@@ -2624,7 +2624,7 @@ body.ja-voice-ready .jr-big-top .jp-speak-btn::after { content: ""; position: ab
 @media (hover: none) { .rw-bar-btn:active { background: var(--row-press); } }
 .rw-aa { font: 600 var(--fs-subhead)/1 var(--font-ui); letter-spacing: -.01em; }
 @media (max-width: 767px) {
-  .rw-bar { position: fixed; top: auto; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: var(--tabbar-gap, 12px); margin: 0; }
+  .rw-bar { position: fixed; top: auto; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 12px)); margin: 0; }
   .rw-editor.rw-kbd-up .rw-bar { bottom: 6px; }
 }
 .rw-panel {
@@ -5354,12 +5354,11 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-/* --- Phone: the main nav becomes an iOS 26 tab bar ---------------------
+/* --- Phone: the main nav becomes an iOS tab bar ------------------------
    At phone width the same #siteNav (nothing added, nothing removed -- same
-   links, same taps) floats over the content as a Liquid Glass bar:
-   inset 12px from the sides, just above the home indicator, four
-   icon-over-label tabs, the selected one on a rounded highlight in its
-   section tone (the glass itself is in the Liquid Glass section below). The
+   links, same taps) is fixed to the bottom edge, full width, its fill
+   running under the home indicator: four icon-over-label tabs, the selected
+   one in its section tint (the glass is in the Liquid Glass section below). The
    icons are CSS masks on ::before (data: SVGs, allowed by the CSP's img-src)
    so the JS-built markup is untouched. --nav-h drops to ~0 so the sticky
    toolbar sits at the top now that nothing is above it; body gets bottom
@@ -5371,31 +5370,27 @@ body.selftest-mode .vocab tbody tr.revealed td:nth-child(2) mark.search-hit { co
     /* The sticky search bar stops under the compact-title bar's height
        (reserved for good, so nothing moves when the small title appears). */
     --compact-h: calc(44px + env(safe-area-inset-top, 0px));
-    --nav-h: calc(var(--compact-h) + 1px); --tabbar-h: 58px; --fs-large-title: calc(28px * var(--dt));
-    /* Above the home indicator where there is one, 12px off the edge where not. */
-    --tabbar-gap: max(12px, calc(env(safe-area-inset-bottom, 0px) - 12px));
+    --nav-h: calc(var(--compact-h) + 1px); --tabbar-h: calc(50px + env(safe-area-inset-bottom, 0px)); --fs-large-title: calc(28px * var(--dt));
   }
   body {
-    padding-bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 16px);
+    padding-bottom: calc(var(--tabbar-h) + 16px);
     padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
   }
   .site-nav {
     position: fixed; top: auto; z-index: 50;
-    /* 12px in, not 16: the tabs need the width -- "Vocabulary" kept a few
-       px from its highlight's edges on a 375pt iPhone at 16. */
-    left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: var(--tabbar-gap);
-    height: var(--tabbar-h); gap: 0; padding: 4px;
+    left: 0; right: 0; bottom: 0; height: var(--tabbar-h); gap: 0;
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     align-items: stretch; overflow: visible;
-    border: 0; border-radius: var(--radius-button-lg);
+    border: 0; border-top: 1px solid var(--line);
   }
   .site-nav-link {
     flex: 1 1 0; min-width: 0;
     flex-direction: column; justify-content: center; gap: 2px;
-    padding: 4px 2px 3px; border-radius: var(--radius-button-sm); background: none;
+    padding: 4px 2px 3px; background: none;
     font-size: var(--fs-tab-label); letter-spacing: -.01em; color: var(--muted);
     white-space: nowrap;
   }
-  .site-nav-link.active { font-weight: 400; }
+  .site-nav-link.active { background: none; }
   .table-section { scroll-margin-top: calc(var(--compact-h) + 92px); }
   /* The grey ground runs to the bottom edge, as on iOS: no lighter band and
      rounded corner under a short list. */
@@ -8179,7 +8174,7 @@ button.fc-word-line:active { background: var(--row-press); }
 /* ==========================================================================
    iOS 26 materials (Liquid Glass) -- docs/design.md.
    Controls float above the content on translucent glass: the sticky search
-   bar, sheets, popovers, menus and the phone's floating tab bar. Content
+   bar, sheets, popovers, menus and the phone's tab bar. Content
    surfaces (list cards, tables, the review card) stay solid. backdrop-filter is paired with the -webkit-
    prefix for iPhone Chrome/Safari (WebKit), and a browser without it gets
    a near-opaque fill instead (@supports), so text over glass stays legible
@@ -8238,18 +8233,12 @@ button.fc-word-line:active { background: var(--row-press); }
 }
 @media (max-width: 640px) {
   .page-vocab .vocab-toolbar { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
-  /* The tab bar is iOS 26's (2026-10-08): a floating Liquid Glass
-     bar with 12px corners -- translucent fill and blur so the content scrolling under it
-     shows through, the bright top rim, a hairline edge, one soft shadow --
-     and the selected tab on a rounded neutral highlight, its icon and label
-     in the section tone. It has no position:fixed children, so the blur sits
-     on the bar itself. */
+  /* The tab bar: glass, so content scrolling under it shows through. It has
+     no position:fixed children, so the blur sits on the bar itself. */
   .site-nav {
     background: var(--tabbar-bg, var(--glass-bg));
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge);
   }
-  .site-nav-link.active { background: var(--tab-select); color: var(--tint); }
 }
 @media print {
   .options-sheet, .tindex-menu, .section-menu-list, .page-vocab .vocab-toolbar::before {
@@ -8970,7 +8959,7 @@ body:not(:has(#flashcardsPage .fc-titlebar)) .account-menu [data-practice-only] 
 @keyframes undo-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .undo-toast { animation: none; } }
 @media (max-width: 640px) {
-  .undo-toast { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 10px); }
+  .undo-toast { bottom: calc(var(--tabbar-h) + 10px); }
 }
 /* With the keyboard up (a review keeps it between cards), just above it. */
 .undo-toast.undo-toast-kb { bottom: calc(var(--kb-lift) + 10px); }
@@ -9115,10 +9104,7 @@ html[data-vt="done"] :is(.fc-review-card, .fc-session-done) { view-transition-na
    fades out over its last 10px (a mask on the blur layer itself, so the
    pinned table title right under the search band is never washed over) --
    only the lowest bar fades: over the reference pages the search band sits
-   right under the small title / desktop bar, and those two meet flush;
-   on a phone, the strip behind the floating tab bar blurs and veils the
-   rows passing under it, strongest at the bottom edge. Neither takes a
-   tap. A running review hides the tab bar, and its veil with it. */
+   right under the small title / desktop bar, and those two meet flush. */
 .page-vocab .vocab-toolbar::before,
 body:not(:has(#vocabPage:not([hidden]))) .masthead::before,
 body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title {
@@ -9131,18 +9117,7 @@ body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title {
 @media (max-width: 640px) {
   body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title { height: calc(var(--compact-h) + 10px); padding-bottom: 10px; }
   body.title-collapsed:has(.page:not([hidden]) > .fc-back, .page-notes:not([hidden]) .notes-nav, .page-customize:not([hidden]) > .cz-nav) .compact-title { height: calc(var(--compact-h) + 18px); }
-  body::after {
-    content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 49;
-    height: calc(var(--tabbar-h) + var(--tabbar-gap) + 28px);
-    pointer-events: none;
-    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--group-ground) 70%, transparent));
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60%);
-    mask-image: linear-gradient(to bottom, transparent, #000 60%);
-  }
-  body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #fcXwBack))::after { display: none; }
 }
-@media print { body::after { display: none; } }
 
 /* ==========================================================================
    Accessibility display settings, as iOS honours them
@@ -9159,7 +9134,6 @@ body.title-collapsed:not(:has(#vocabPage:not([hidden]))) .compact-title {
   .ios-confirm-group { background: var(--paper); }
   /* No see-through scroll edges either. */
   .page-vocab .vocab-toolbar::before, body .masthead::before, body.title-collapsed .compact-title { -webkit-mask-image: none !important; mask-image: none !important; }
-  body::after { display: none; }
   .row-menu:not(.row-menu-at) .row-menu-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12, 14, 20, .4); }
 }
 /* Increase Contrast: the same quiet palette, one firm step stronger --

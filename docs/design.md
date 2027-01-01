@@ -1220,10 +1220,8 @@ and Help.
   reference pages; the small phone title or the iPad portrait masthead elsewhere —
   stacked bars meet flush, and the mask sits on the blur layer, never over
   the pinned table title below); the phone's small title bar is 10px taller for
-  it, so the fade starts under its buttons. On a phone a `body::after` veil behind the
-  floating tab bar blurs (6px) and washes the rows passing under it toward
-  the ground, strongest at the bottom edge; no taps, gone during a review
-  (the tab bar is too) and in print. Reduce Transparency removes both.
+  it, so the fade starts under its buttons. The phone's tab bar is docked, so it
+  keeps a plain hairline instead. Reduce Transparency removes the fade.
 - **Pinned toolbars have air.** Wider than a phone every pinned toolbar (the
   search bar, a table's, note's, book's or Journal's row, and every pushed
   screen's back row -- Help, Settings, Stats, Customise) is `--toolbar-h`, 60px: a
@@ -1328,25 +1326,22 @@ and Help.
   the sync dot stays, sitting on the account glyph's corner (green when signed in,
   amber when offline or something's queued, the glyph tinting to match). The
   nav is still top tabs, but the selected one sits on the neutral rounded
-  `--tab-select` highlight (shared with the phone tab bar and the sidebar), `--tint` text (the section's saturated
+  `--tab-select` highlight (shared with the sidebar), `--tint` text (the section's saturated
   tint, as iOS tints a selected tab; the deep `--section-strong` read as one
   more grey), weight 500 — instead of a
   tinted block over a 3px underline; the rest are plain secondary text. Its
   label is the one place a section tone is spent on the chrome. The table
   index marks the table I'm in the same way. That is the layout from 641px up.
-- **On a phone (≤640px) the same `#siteNav` becomes an iOS 26 tab bar**: a
-  floating Liquid Glass rounded rectangle (`position: fixed`), 12px in from the sides (five tabs need the width; labels `--fs-tab-label`, 10px) and
-  just above the home indicator (`--tabbar-gap`: the bottom safe-area inset less
-  12px, at least 12px), 58px tall with 4px inside. Its glass is the system's —
-  `--glass-blur`, the bright top rim, the hairline edge, the one soft shadow —
-  over a denser fill of its own (`--tabbar-bg`: paper 74%, 78% in dark, where
-  menus take 62% / 58%), so its 10px labels stay at 4.5:1 or better even over
-  a row of table tiles, and content scrolling under it still shows through; the blur sits on
-  the bar itself, which has no `position: fixed` children. Five equal tabs, an
-  icon over a 10.5px label (iOS's ~10pt), unselected in `--muted`, the selected
-  one in its section's `--tint` on a rounded soft highlight of its section colour
-  (`--section-soft`, 8px, concentric inside the bar's 12px), same weight. (2026-10-08 — replacing
-  the traditional square, full-width bar.) Nothing is added or removed (same
+- **On a phone (≤640px) the same `#siteNav` becomes an iOS tab bar**: fixed to
+  the bottom edge, full width and square to the screen, a hairline (`--line`)
+  on top. It is 50px tall plus the bottom safe-area inset (`--tabbar-h`), so
+  its fill runs under the home indicator. The fill is glass (`--glass-blur`)
+  over a denser mix of its own (`--tabbar-bg`: paper 74%, 78% in dark, where
+  menus take 62% / 58%), so its 10px labels (`--fs-tab-label`) stay at 4.5:1
+  or better over a row of table tiles; the blur sits on the bar itself, which
+  has no `position: fixed` children. Equal tabs, an icon over a label,
+  unselected in `--muted`, the selected one in its section's `--tint` at
+  weight 500, with no highlight behind it. Nothing is added or removed (same
   five links, same taps); the icons are CSS masks on `.site-nav-link::before`
   (inline `data:` SVGs, allowed by the CSP's `img-src`), so the JS-built markup
   is untouched. All five are drawn from the same family as `js/vocab/icons.js`'s
@@ -1355,7 +1350,7 @@ and Help.
   one matched set rather than five icons with their own stroke weight and
   visual density. `--nav-h` drops to ~0 so the sticky reference toolbar sits at
   the very top with nothing above it, `body` gets bottom padding so the last row
-  scrolls clear of the floating bar, plus `env(safe-area-inset-*)` at the sides
+  scrolls clear of the bar, plus `env(safe-area-inset-*)` at the sides
   (the meta viewport carries `viewport-fit=cover`), and a
   running study session hides the bar and gives the space back like the rest of the
   chrome. The table-index sheet (`z-index` 60) and its scrim (59) cover the bar.

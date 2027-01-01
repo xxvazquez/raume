@@ -1566,13 +1566,12 @@ async function main() {
     return !!flashTitle && flashTitle.textContent === "Practice"
       && document.querySelector(".page-help h1").textContent === "Help";
   })());
-  check("on a phone the main nav floats at the bottom as an iOS 26 tab bar -- a glass bar with medium corners, the selected tab on the neutral highlight, its label in the section tint; desktop keeps the sticky top nav", (() => {
+  check("on a phone the main nav is a glass tab bar fixed to the bottom edge, full width, the selected tab in the section tint with no highlight; desktop keeps the sticky top nav", (() => {
     const base = allCssRules.find(r => r.selectorText === ".site-nav");
     const phoneRules = allCssRules.filter(r => r.media && /max-width:\s*640px/.test(r.media.mediaText)).flatMap(r => [...r.cssRules]);
-    const phone = phoneRules.some(x => x.selectorText === ".site-nav" && x.style.position === "fixed" && x.style.borderRadius === "var(--radius-button-lg)")
+    const phone = phoneRules.some(x => x.selectorText === ".site-nav" && x.style.position === "fixed" && ["left", "right", "bottom"].every(side => parseFloat(x.style[side]) === 0) && !x.style.borderRadius)
       && phoneRules.some(x => x.selectorText === ".site-nav" && /blur/.test(x.style.backdropFilter || x.style.getPropertyValue("-webkit-backdrop-filter")))
-      && phoneRules.some(x => x.selectorText === ".site-nav-link.active" && /--tab-select/.test(x.style.background))
-      && phoneRules.some(x => x.selectorText === ".site-nav-link" && x.style.borderRadius === "var(--radius-button-sm)");
+      && phoneRules.some(x => x.selectorText === ".site-nav-link.active" && /none/.test(x.style.background));
     return !!base && base.style.position === "sticky" && !!phone
       && /viewport-fit=cover/.test(document.querySelector('meta[name="viewport"]').content);
   })());

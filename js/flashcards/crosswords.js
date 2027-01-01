@@ -3946,8 +3946,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       }
       var vv = window.visualViewport, r = cell.getBoundingClientRect();
       var seen = window.RaumeStudy.shared.inSight(), top = seen.top + 12, bottom = seen.bottom - 12;
-      // The pinned top bar (wide window) and, keyboard down, the floating
-      // tab bar (phone) cover the page's edges.
+      // The pinned top bar (wide window) and, keyboard down, the tab
+      // bar (phone) cover the page's edges.
       var head = document.querySelector(".masthead"), bar = document.querySelector(".site-nav");
       if (head && getComputedStyle(head).position === "sticky") top = Math.max(top, head.getBoundingClientRect().bottom + 12);
       if (vv && vv.height > window.innerHeight - 100 && bar && getComputedStyle(bar).position === "fixed") bottom = Math.min(bottom, bar.getBoundingClientRect().top - 8);
