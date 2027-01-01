@@ -95,8 +95,7 @@ flowchart LR
   only touch the signed-in keys, never the guest record. Each queued
   review is synced under a 20s timeout so a half-open connection can't leave the
   flag stuck and block every future retry; a review whose card no longer exists
-  on the server (FK violation) is dropped rather than wedging the queue. The two
-  modes never mix.
+  on the server (FK violation) is dropped rather than wedging the queue.
 - The schema is [`supabase/schema.sql`](../supabase/schema.sql) — eight tables
   (`flashcards`, `review_logs`, `flashcard_settings`, `kana_cards`,
   `kana_review_logs`, `custom_tables`, `custom_rows`, `notes`, `stat_records`), all under RLS.
@@ -118,8 +117,11 @@ flowchart LR
   right-answer times in ms, by kana id: the review card's suggested rating
   and the Dashboard's reading speed; a refresh from the account leaves it
   alone).
-- On first sign-in, guest progress is seeded up **once** — unless the account
-  already has cards, in which case the account wins and guest data is ignored.
+- **From guest to account.** Guest flashcards and Journal days stay with the
+  guest. Kana progress is seeded up once, if the account has none. Own words,
+  table names, edits, games, known kanji and Journal drafts are shared keys or
+  copied up, so they join the account; on a clash the account wins (the newer
+  edit, for a word).
 - **Table customisations** (names / icons / order) follow the same pattern (an
   unset icon falls back to the shipped table's default — or, for my own table, one
   suggested from its name — in `render.js`, never stored; a record is
@@ -815,9 +817,22 @@ backup is ready" sheet whose Save… tap opens it.
 
 ### localStorage keys
 
-Signing out clears the account's keys here and reloads (`clearDevice` in
-data-ops.js, by group). A group the account may not hold in full stays and goes
-up at the next sign-in; Journal drafts and a paused game always stay.
+Signing out (`leaveDevice` in data-ops.js) clears the account's keys and
+reloads, so guest mode never shows them:
+
+- **Before:** `sendBeforeLeaving` syncs for up to 6 s; if `leftBehind` still
+  finds something without a copy in the account, a sheet offers *Keep in This
+  Browser* or *Delete and Sign Out*.
+- **Kept:** groups the account may not hold in full, Journal drafts, a paused
+  game and the import's differences move to `raume-kept-<user id>`; queued
+  reviews, Journal days and notes wait under the account's id as before. Plain
+  text: out of raume's sight, not encrypted.
+- **Next sign-in:** `takeBack` joins them with what a guest made meanwhile.
+- **A login that ended by itself** (signed out on another device, or while
+  raume was closed) keeps everything unsynced, and the sign-in screen says so.
+  An expired login offline isn't a sign-out: nothing moves.
+- **Deleted:** all of it, with the account's queues, notes and use counts.
+  `raume-delete-on-leave` (the time of the choice) tells my other windows.
 
 All prefixed `raume-`:
 

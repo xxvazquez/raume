@@ -661,7 +661,8 @@ Each puzzle and game keeps its own (Quiz too, by round):
 
 ## Accounts and storage
 
-Practice works with or without an account. The two modes never mix.
+Practice works with or without an account. Cards and Journal days never mix;
+signing in from guest moves my words, table names, games and marks up.
 
 |                    | **Guest**                     | **Signed in**                                    |
 | ------------------ | ----------------------------- | ------------------------------------------------ |
@@ -672,10 +673,12 @@ Practice works with or without an account. The two modes never mix.
 | New tables, notes  | No                            | Yes                                              |
 
 - **Local-first**: every change applies at once. What couldn't sync is queued,
-  survives a reload or signing out, and retries on its own.
+  survives a reload, and retries on its own.
 - **Everything follows the account**: reviews, stats, settings and preferences,
   the newer change winning. Only the theme, the icon badge and drafts stay on
   the device.
+- **Signing out** clears the account's data from the browser. If something isn't
+  in the account yet, I choose: keep it there for the next sign-in, or delete it.
 - **Two devices at once** never overwrite each other: a review counts once, a
   note keeps both versions, a Journal day the sentences from both.
 - **A full device says so**: what can't be saved here shows a notice, never a

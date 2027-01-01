@@ -175,9 +175,9 @@ window.RaumeStudy.notes = (function () {
   }
   // Signed out: the copy goes, but not a change that never reached the
   // account -- it waits, under that account's id, for me to sign in again.
-  function deviceClear(uid) {
+  function deviceClear(uid, all) {
     return deviceList(uid).then(function (have) {
-      return tx("readwrite", function (s) { have.forEach(function (n) { if (!n.pending) s.delete(n.key); }); });
+      return tx("readwrite", function (s) { have.forEach(function (n) { if (all || !n.pending) s.delete(n.key); }); });
     });
   }
 
@@ -2903,11 +2903,11 @@ window.RaumeStudy.notes = (function () {
 
   // Signing in, out or across accounts: the list belongs to whoever is
   // signed in now, and the device copy of someone who signed out goes.
-  var lastUid = null, clearing = Promise.resolve();
+  var lastUid = null;
   if (dataOps && dataOps.onAuthChange) {
     dataOps.onAuthChange(function (state) {
       var uid = state.session ? state.session.user.id : null;
-      if (lastUid && lastUid !== uid) { clearing = deviceClear(lastUid); pendingNotes = 0; }
+      if (lastUid && lastUid !== uid) { deviceClear(lastUid); pendingNotes = 0; }
       if (uid !== lastUid) { notes = null; listFor = null; offline = false; flash = null; }
       // A change left from last time goes up now, not when I next open Library.
       if (uid && uid !== lastUid) sendPending();
@@ -2924,7 +2924,8 @@ window.RaumeStudy.notes = (function () {
     render: render,
     pending: function () { return user() ? pendingNotes : 0; },
     sync: function () { return sendPending(); },
-    whenCleared: function () { return clearing; },
+    // `all`: with the changes that never synced.
+    forget: deviceClear,
     // The Journal underlines its questions' words the same way: each
     // element of `els`, one index for them all.
     linkWordsIn: function (els) {

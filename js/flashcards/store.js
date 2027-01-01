@@ -625,6 +625,8 @@ window.RaumeStudy.flashcards.store = (function () {
     writeJson(prefix + userId, null);
     return parked && parked.userId === userId ? parked : null;
   }
+  function forgetParked(userId) { [PARKED_PREFIX, KANA_PARKED_PREFIX].forEach(function (p) { writeJson(p + userId, null); }); }
+  function isParkedKey(k) { return k.indexOf(PARKED_PREFIX) === 0 || k.indexOf(KANA_PARKED_PREFIX) === 0; }
   // `alsoPark`: the account may not have all of this cache's journey yet.
   function resetCacheForUser(userId, alsoPark) {
     var current = (cacheLoadedKey === CACHE_KEY && cache) || validateCache(migrate(readJson(CACHE_KEY))) || inMemoryCaches[CACHE_KEY];
@@ -747,7 +749,7 @@ window.RaumeStudy.flashcards.store = (function () {
     setSession: setSession, isGuestMode: isGuestMode, hasActiveSession: hasActiveSession,
     uuid: uuid, localDateStr: localDateStr, dayNumber: dayNumber, studyDate: studyDate, studyDateStr: studyDateStr, studyDayStart: studyDayStart,
     cleanJourney: cleanJourney, mergeJourney: mergeJourney,
-    defaultSettings: defaultSettings, loadCache: loadCache, saveCache: saveCache, dropQueued: dropQueued, noteUndone: noteUndone, putBack: putBack, STAMP: STAMP, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser,
+    defaultSettings: defaultSettings, loadCache: loadCache, saveCache: saveCache, dropQueued: dropQueued, noteUndone: noteUndone, putBack: putBack, STAMP: STAMP, onSave: onSave, noteReviewDay: noteReviewDay, getCache: getCache, resetCacheForUser: resetCacheForUser, forgetParked: forgetParked, isParkedKey: isParkedKey,
     dashTables: dashTables, setDashTables: setDashTables,
     loadKanaCache: loadKanaCache, saveKanaCache: saveKanaCache, getKanaCache: getKanaCache,
     resetKanaCacheForUser: resetKanaCacheForUser,

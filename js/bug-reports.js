@@ -532,7 +532,7 @@ window.RaumeStudy.bugReports = (function () {
       shared.confirmSheet({
         title: "Sign out?",
         message: n + (n === 1 ? " problem report hasn’t" : " problem reports haven’t") + " been sent yet. Kept, " +
-          (n === 1 ? "it goes" : "they go") + " up the next time you sign in here.",
+          (n === 1 ? "it stays" : "they stay") + " in this browser, readable by anyone who uses it, until you sign in here again.",
         confirm: "Keep Reports on This Device for Later",
         safe: true,
         onConfirm: function () { plainSignOut(); },

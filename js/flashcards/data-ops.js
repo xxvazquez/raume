@@ -99,37 +99,116 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   function onAuthChange(fn) { authListeners.push(fn); }
   function notifyAuthChange() { authListeners.forEach(function (fn) { fn(authState); }); }
 
-  // What the account keeps here under plain keys, shared with guest mode.
-  // Signing out clears each group the account is known to hold. One that it
-  // may not have in full stays exactly where it is and goes up at the next
-  // sign-in, and so does what only this device has: Journal drafts, a paused
-  // game, the import's list of differences.
+  // What the account keeps here under plain keys, which guest mode reads too.
+  // `own` exists on this device alone: Journal drafts, a paused game, the
+  // import's list of differences.
+  var KEPT_PREFIX = "raume-kept-";
   function deviceGroups() {
     return {
-      prefs: SYNCED_PREFS.concat([PREFS_META_KEY]), tables: ["raume-table-custom"], edits: ["raume-word-edits"],
+      prefs: SYNCED_PREFS.concat([PREFS_META_KEY]), tables: ["raume-table-custom", TC_DIRTY_KEY], edits: ["raume-word-edits", WE_DIRTY_KEY],
       stats: ["raume-kanji-known", "raume-puzzle-runs", "raume-quiz-answers"], words: ["raume-custom-vocab-cache-v1"],
-      days: ["raume-review-days"]
+      days: ["raume-review-days"], own: ["raume-journal-drafts", "raume-games-saved", "raume-import-flags"]
     };
   }
+  function readObj(k) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+  function sizeOf(k) { return Object.keys(readObj(k) || {}).length; }
+  function accountRead() { var user = currentUser(); return !!statSeen && !!user && statUser === user.id; }
+  // The groups the account is known to hold in full.
   function syncedGroups() {
-    var out = ["days"], user = currentUser();
+    var out = ["days"];
     if (!notePrefChanges().dirty) out.push("prefs");
     if (!myCvOutbox().length) out.push("words");
     // Only once the account has been read: until then a guest's names, edits
     // and games from before this sign-in may not have gone up.
-    if (!statSeen || statUser !== user.id) return out;
+    if (!accountRead()) return out;
     if (!tcDirty()) out.push("tables");
     if (!weDirty()) out.push("edits");
     if (!statsAhead(statSeen, statRows(localStats())).length) out.push("stats");
     return out;
   }
-  // Then raume starts afresh, so nothing of the account's stays in memory
-  // either -- once the notes have left the device too (notes.js).
-  function clearDevice(held) {
-    var groups = deviceGroups(), notes = window.RaumeStudy.notes;
-    held.forEach(function (g) { groups[g].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); });
-    withTimeout(Promise.resolve(notes && notes.whenCleared()), "clearing the notes", 3000)
+  // What signing out now would leave without a copy in the account, in words.
+  function leftBehind() {
+    var out = [], n = totalPending(), held = syncedGroups(), groups = deviceGroups();
+    var say = function (count, one, many) { if (count) out.push(count + " " + (count === 1 ? one : many)); };
+    say(n, "change not synced yet", "changes not synced yet");
+    // Names and edits are in the count above, once the account has been read.
+    var missing = function (g) { return held.indexOf(g) === -1 && groups[g].some(sizeOf); };
+    if (accountRead() ? missing("stats") : ["tables", "edits", "stats"].some(missing)) {
+      out.push(accountRead() ? "games or marks not synced yet" : "games, marks or names it may not have");
+    }
+    say(sizeOf("raume-journal-drafts"), "Journal draft", "Journal drafts");
+    say(sizeOf("raume-games-saved"), "paused game", "paused games");
+    return out;
+  }
+  // Sends whatever still can go before signing out, for a few seconds at most.
+  function sendBeforeLeaving() {
+    if (navigator.onLine === false || !currentUser()) return Promise.resolve();
+    return withTimeout((accountRead() ? Promise.resolve() : fetchAllFromServer()).then(function () {
+      return Promise.all([syncNow(), pushStats(localStats())]);
+    }), "syncing before signing out", 6000).catch(function () {});
+  }
+  // Signed out: nothing of the account's stays where guest mode would show
+  // it. What the account holds is removed; the rest waits under the account's
+  // id until it signs in here again -- or goes too, when I chose Delete.
+  // Then raume starts afresh, so nothing stays in memory either.
+  // The choice is stored, so raume's other windows here follow it too.
+  var DELETE_KEY = "raume-delete-on-leave";
+  function setDeleteOnLeave(v) { try { if (v) localStorage.setItem(DELETE_KEY, String(Date.now())); else localStorage.removeItem(DELETE_KEY); } catch (e) {} }
+  function leaveDevice(uid, held) {
+    var R = window.RaumeStudy, F = R.flashcards, drop = Date.now() - Number(readPrefRaw(DELETE_KEY) || 0) < 60000, groups = deviceGroups(), values = {}, all = [];
+    if (F.crosswords) F.crosswords.putAway();
+    Object.keys(groups).forEach(function (g) {
+      groups[g].forEach(function (k) {
+        var v = readPrefRaw(k);
+        if (typeof v !== "string") return;
+        all.push(k);
+        if (!drop && held.indexOf(g) === -1) values[k] = v;
+      });
+    });
+    var clear = function () { all.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); };
+    clear();
+    if (Object.keys(values).length) {
+      try { localStorage.setItem(KEPT_PREFIX + uid, JSON.stringify(Object.assign({}, readObj(KEPT_PREFIX + uid), values))); }
+      catch (e) { delete values[PREFS_META_KEY]; Object.keys(values).forEach(function (k) { try { localStorage.setItem(k, values[k]); } catch (e2) {} }); } // no room: in place after all
+    }
+    if (drop) {
+      saveCvOutbox(loadCvOutbox().filter(function (e) { return e.userId && e.userId !== uid; }));
+      store.forgetParked(uid);
+      try { localStorage.removeItem(KEPT_PREFIX + uid); } catch (e) {}
+      if (F.useCounts) F.useCounts.forget(uid);
+    }
+    if (R.journal) R.journal.forget(uid, drop);
+    withTimeout(Promise.resolve(R.notes && R.notes.forget(uid, drop)), "clearing the notes", 3000)
       .catch(function () {}).then(function () { window.location.reload(); });
+  }
+  // Signed in again: what waited goes back, joined with what a guest made
+  // here meanwhile, and up to the account with the next sync.
+  function takeBack(uid) {
+    setDeleteOnLeave(false);
+    var key = KEPT_PREFIX + uid, kept = readObj(key), R = window.RaumeStudy, F = R.flashcards;
+    if (!kept) return;
+    var parse = function (k) { try { return JSON.parse(kept[k]); } catch (e) { return null; } };
+    var put = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+    var into = { "raume-table-custom": R.tableCustom, "raume-word-edits": R.wordEdits, "raume-kanji-known": R.knownKanji, "raume-puzzle-runs": F.puzzleRuns, "raume-quiz-answers": F.quiz };
+    try { localStorage.removeItem(key); } catch (e) {}
+    Object.keys(kept).forEach(function (k) {
+      if (into[k]) into[k].applyRemote(parse(k), true);
+      else if (k === "raume-journal-drafts") {
+        var here = readObj(k) || {}, mine = parse(k) || {};
+        Object.keys(mine).forEach(function (d) { here[d] = here[d] && here[d] !== mine[d] ? mine[d] + "\n" + here[d] : mine[d]; });
+        put(k, JSON.stringify(here));
+      } else if (k === "raume-games-saved") put(k, JSON.stringify(Object.assign({}, readObj(k), parse(k))));
+      else put(k, kept[k]);
+    });
+    document.dispatchEvent(new CustomEvent("raume:prefs-applied"));
+  }
+  // Anything an account left here, for the sign-in screen to say so.
+  function keptHere() {
+    try {
+      return Object.keys(localStorage).some(function (k) {
+        return k.indexOf(KEPT_PREFIX) === 0 || store.isParkedKey(k) || (/^raume-journal-v1:/.test(k) && k !== "raume-journal-v1:guest");
+      }) || loadCvOutbox().length > 0;
+    } catch (e) { return false; }
   }
 
   function initAuth() {
@@ -139,8 +218,12 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       authState.session = res.data.session;
       store.setSession(authState.session);
       authState.ready = true;
-      if (authState.session) { resetCacheForUser(authState.session.user.id); resetKanaCacheForUser(authState.session.user.id); }
+      if (authState.session) { takeBack(authState.session.user.id); resetCacheForUser(authState.session.user.id); resetKanaCacheForUser(authState.session.user.id); }
       notifyAuthChange();
+      // The login ended while raume was closed. (Offline an expired one is
+      // still stored, and only waits for the connection.)
+      var was = prefsMeta().user;
+      if (!authState.session && was && !window.RaumeStudy.customVocab.loginStored()) { resetCacheForUser(null, true); resetKanaCacheForUser(null); leaveDevice(was, ["days"]); }
     });
     client.auth.onAuthStateChange(function (event, session) {
       var prevUserId = authState.session ? authState.session.user.id : null;
@@ -149,22 +232,24 @@ window.RaumeStudy.flashcards.dataOps = (function () {
       store.setSession(session);
       if (event === "PASSWORD_RECOVERY") authState.passwordRecovery = true;
       var newUserId = session ? session.user.id : null;
+      if (newUserId && newUserId !== prevUserId) takeBack(newUserId);
       if (newUserId !== prevUserId) { resetCacheForUser(newUserId, signedOut && held.indexOf("stats") === -1); resetKanaCacheForUser(newUserId); }
       // Signed back in after a lost login: whatever queued meanwhile goes now.
       var recovered = authState.sessionLost && !!session;
       if (session || newUserId !== prevUserId) authState.sessionLost = false;
       notifyAuthChange();
       if (recovered) setTimeout(syncNow, 0);
-      if (signedOut) clearDevice(held);
+      if (signedOut) leaveDevice(prevUserId, held);
     });
   }
   function currentUser() { return authState.session ? authState.session.user : null; }
   function signUp(email, password) { return getClient().auth.signUp({ email: email, password: password }); }
   function signIn(email, password) { return getClient().auth.signInWithPassword({ email: email, password: password }); }
   // Offline the account can't be told, and supabase-js then keeps the login:
-  // sign out of this device alone.
-  function signOut() {
+  // sign out of this device alone. `deleteHere`: what hasn't synced goes too.
+  function signOut(deleteHere) {
     authState.passwordRecovery = false;
+    setDeleteOnLeave(deleteHere === true);
     var auth = getClient().auth;
     return Promise.resolve(auth.signOut()).then(function (res) { return res && res.error ? auth.signOut({ scope: "local" }) : res; });
   }
@@ -1852,7 +1937,7 @@ window.RaumeStudy.flashcards.dataOps = (function () {
   return {
     refitFirstStabilities: refitFirstStabilities,
     configured: configured, getClient: getClient, currentUser: currentUser,
-    signUp: signUp, signIn: signIn, signOut: signOut, initAuth: initAuth,
+    signUp: signUp, signIn: signIn, signOut: signOut, leftBehind: leftBehind, sendBeforeLeaving: sendBeforeLeaving, keptHere: keptHere, initAuth: initAuth,
     resetPassword: resetPassword, updatePassword: updatePassword, clearPasswordRecovery: clearPasswordRecovery,
     onAuthChange: onAuthChange, authState: authState,
     fetchAllFromServer: fetchAllFromServer, pushTwinCards: pushTwinCards, lineUpTwins: lineUpTwins,

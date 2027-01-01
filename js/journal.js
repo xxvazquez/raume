@@ -2039,10 +2039,10 @@ window.RaumeStudy.journal = (function () {
   // Signed out (or another account in): this account's days leave the
   // device, but not one that never reached the account -- it waits, under
   // that account's id, as a note does (notes.js deviceClear).
-  function deviceClear(uid) {
+  function deviceClear(uid, all) {
     var key = "raume-journal-v1:" + uid, kept = {}, had = null;
     try { had = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
-    Object.keys((had && had.days) || {}).forEach(function (d) { if (had.days[d].dirty) kept[d] = had.days[d]; });
+    Object.keys((had && had.days) || {}).forEach(function (d) { if (!all && had.days[d].dirty) kept[d] = had.days[d]; });
     shared.keep(key, Object.keys(kept).length ? JSON.stringify({ days: kept, pulled: null }) : null);
   }
   var lastUid = null;
@@ -2065,6 +2065,7 @@ window.RaumeStudy.journal = (function () {
     leave: leave,
     segHtml: segHtml,
     pending: pending,
+    forget: deviceClear,
     sync: function () { return sync().then(function (fresh) { if (fresh && isShown()) refresh(); }); },
     GUEST_KEY: "raume-journal-v1:guest",
     cleanGuest: cleanGuest,

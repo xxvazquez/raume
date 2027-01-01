@@ -1010,7 +1010,8 @@ const byId = (list, id) => list.find(x => x.id === id);
     check("before signing out, everything is in the account", stats() === 2 && U[0].table_custom["1"].name === "Name 1" && U[0].word_edits.v0011.english === "changed 1" && /example.com\/1/.test(U[0].prefs["raume-links"].v));
     s.signOutNow(); await wait(60);
     check("signed out, it has left the device", !MINE.some(has), MINE.filter(has).join());
-    check("...but not what only the device has: a Journal draft", has("raume-journal-drafts"));
+    const kept = () => JSON.parse(devS.text.get("raume-kept-u") || "{}");
+    check("...and a Journal draft, which only this device has, waits out of guest mode's sight", !has("raume-journal-drafts") && Object.keys(kept()).join() === "raume-journal-drafts");
     s.close();
 
     s = await again();
@@ -1019,16 +1020,51 @@ const byId = (list, id) => list.find(x => x.id === id);
     accS.mode = "down";
     change(s, 2); await wait(60);
     s.signOutNow(); await wait(60);
-    check("signed out offline, what hasn't synced waits on the device", ["raume-puzzle-runs", "raume-quiz-answers", "raume-table-custom", "raume-word-edits", "raume-links"].every(has));
+    check("signed out offline, what hasn't synced waits under the account, none of it where a guest would see it", ["raume-puzzle-runs", "raume-quiz-answers", "raume-table-custom", "raume-word-edits", "raume-links"].every(k => k in kept() && !has(k)), MINE.filter(has).join());
     s.close();
+    devS.windows.length = 0;
+    let g = await openWindow(devS, accS, null, true);
+    const G = g.RaumeStudy;
+    G.flashcards.store.setStoredMode("guest");
+    check("a guest here sees no games, names or edits of the account's", !G.flashcards.puzzleRuns.all().length && !G.tableCustom.nameOf("2") && !G.wordEdits.isEdited("v0012") && !g.localStorage.getItem("raume-journal-drafts"));
+    G.flashcards.puzzleRuns.record({ mode: "match", n: 6, ms: 5000 });
+    G.tableCustom.setName("2", "Guest's"); G.tableCustom.setName("3", "Guest's");
+    g.localStorage.setItem("raume-journal-drafts", '{"y":"guest draft"}');
+    g.close();
     accS.mode = "ok";
     s = await again();
     await s.RaumeStudy.flashcards.dataOps.syncNow(); await s.RaumeStudy.flashcards.dataOps.fetchAllFromServer(); await wait(100);
-    check("...and goes up at the next sign-in, beside what was there", stats() === 4 && U[0].table_custom["1"].name === "Name 1" && U[0].table_custom["2"].name === "Name 2"
-      && U[0].word_edits.v0011.english === "changed 1" && U[0].word_edits.v0012.english === "changed 2" && /example.com\/2/.test(U[0].prefs["raume-links"].v));
+    check("...and goes up at the next sign-in, beside what was there and what a guest added, overwriting neither", stats() === 5 && U[0].table_custom["1"].name === "Name 1" && U[0].table_custom["2"].name === "Name 2" && U[0].table_custom["3"].name === "Guest's"
+      && U[0].word_edits.v0011.english === "changed 1" && U[0].word_edits.v0012.english === "changed 2" && /example.com\/2/.test(U[0].prefs["raume-links"].v), stats() + JSON.stringify(U[0].table_custom) + JSON.stringify(U[0].word_edits) + JSON.stringify(U[0].prefs["raume-links"]));
+    check("...with both drafts back in the Journal", s.localStorage.getItem("raume-journal-drafts") === '{"y":"guest draft","x":"draft"}' && !has("raume-kept-u"), s.localStorage.getItem("raume-journal-drafts"));
     s.signOutNow(); await wait(60);
     check("...then leaves the device too", !MINE.some(has), MINE.filter(has).join());
     s.close();
+
+    // Sign Out itself: what would be left without a copy, and both choices.
+    const sheet = async del => {
+      const dev = makeDevice(), acc = makeAccount(); acc.db.flashcard_settings = [{ user_id: "u", prefs: {}, table_custom: {}, word_edits: {} }];
+      const w = await openWindow(dev, acc, "u"), other = await openWindow(dev, acc, "u"), F = w.RaumeStudy.flashcards;
+      await F.dataOps.fetchAllFromServer(); await wait(60);
+      w.localStorage.setItem("raume-journal-drafts", '{"x":"private"}');
+      w.RaumeStudy.tableCustom.setName("1", "private");
+      acc.mode = "down";
+      F.puzzleRuns.record({ mode: "match", n: 6, ms: 9000 });
+      F.dataOps.getClient().auth.signOut = async () => { other.signOutNow(); w.signOutNow(); return { error: null }; };
+      F.signOut(); await wait(250);
+      const msg = w.document.getElementById("iosConfirmMsg"), text = msg ? msg.textContent : "";
+      // A day waiting to sync, written last: a sync would read it from memory.
+      w.localStorage.setItem("raume-journal-v1:u", JSON.stringify({ days: { "2026-12-01": { day: "2026-12-01", s: [], base: {}, at: "2026-12-01T00:00:00Z", server: null, dirty: true, rev: 1 } }, pulled: null }));
+      if (msg) w.document.getElementById(del ? "iosConfirmOther" : "iosConfirmGo").click();
+      await wait(80);
+      const left = [...dev.text].filter(e => /private|"match"|2026-12-01/.test(e[1])).map(e => e[0]).sort().join();
+      w.close(); other.close();
+      return { text, left };
+    };
+    const keep = await sheet(false), gone = await sheet(true);
+    check("Sign Out says what isn't in the account and who could read it", /Not in the account: .*games or marks not synced yet, 1 Journal draft/.test(keep.text) && /readable by anyone who uses it/.test(keep.text), keep.text);
+    check("...kept, it waits under the account's own keys alone", keep.left === "raume-journal-v1:u,raume-kept-u", keep.left);
+    check("...deleted, nothing of it is left in the browser, a second window open or not", gone.text !== "" && gone.left === "", gone.left);
 
     // supabase-js offline: the account can't be told, so the login stays.
     const asked = [], off = await openWindow(makeDevice(), makeAccount(), "u"), ops = off.RaumeStudy.flashcards.dataOps, auth = ops.getClient().auth;
