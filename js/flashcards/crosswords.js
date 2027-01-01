@@ -375,8 +375,11 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     // randomness however busy the machine is.
     var ATTEMPTS = 16, BUDGET_MS = 150, started = Date.now();
     var every = !!(window.RaumeStudy.config && window.RaumeStudy.config.gridEveryAttempt);
+    // While the best still holds a known word and there are enough others to
+    // fill the grid, more attempts, within the same time.
+    var MORE_ATTEMPTS = 96, enough = words.filter(function (w) { return !w.known; }).length >= limit;
     var best = null;
-    for (var a = 0; a < ATTEMPTS && (every || a < 2 || Date.now() - started < BUDGET_MS); a++) {
+    for (var a = 0; a < (best && best.known && enough ? MORE_ATTEMPTS : ATTEMPTS) && (every || a < 2 || Date.now() - started < BUDGET_MS); a++) {
       var attempt = buildGridOnce(words, arroword, limit);
       if (!best || attempt.placements.length > best.placements.length ||
         (attempt.placements.length === best.placements.length &&
