@@ -1,6 +1,6 @@
 # Legal, privacy and licensing audit
 
-Audited 2026-12-31, at `ac7d19e6` and the live site. A reading of the code, the
+Audited 2026-12-31 to 2027-01-01, from `ac7d19e6`, with the live site. A reading of the code, the
 terms and the law, not legal advice, and not a statement that raume is
 compliant. Each legal point is marked:
 
@@ -28,7 +28,7 @@ No consent banner, terms of use or impact assessment looks necessary.
 | 3 | The Journal stayed readable on a device after signing out | Medium | Fixed |
 | 4 | Marks, games, word edits and preferences stayed in the browser after signing out; offline, Sign Out did nothing | Medium | Fixed |
 | 5 | The privacy note left out the browser's online voices and that sign-ups are closed | Medium | Fixed |
-| 6 | No contact shown for privacy questions | Low | Open, needs my decision |
+| 6 | No contact shown for privacy questions | Low | Accepted while the only account is mine |
 | 7 | JLPT, JMdict and furigana credits imprecise | Low | Fixed |
 | 8 | The page could connect to any Supabase project; a workflow had no permission limit | Low | Fixed |
 
@@ -163,13 +163,68 @@ is written for that. Comparing it with a new release once a year would answer it
 | # | Severity | Evidence | Impact | Correction |
 | - | -------- | -------- | ------ | ---------- |
 | 3 | Medium | `js/journal.js` kept `raume-journal-v1:<account>` after signing out, while notes and cards were removed | Anyone using that browser later could read the diary from its storage | **Fixed**: signing out removes it, except days still waiting to sync. Tested in `scripts/sync-test.js` |
-| 4 | Medium | After signing out, `raume-kanji-known`, `raume-puzzle-runs`, `raume-quiz-answers`, `raume-word-edits`, `raume-table-custom`, the synced preferences and my words stayed in the browser. Offline, supabase-js kept the login, so Sign Out did nothing | Anyone using that browser later could see them | **Fixed** (`js/flashcards/data-ops.js`, `clearDevice`): signing out clears what the account is known to hold and reloads, offline too. What hasn't synced stays in the browser, readable there, until I sign in again, as do Journal drafts and a paused game |
+| 4 | Medium | After signing out, `raume-kanji-known`, `raume-puzzle-runs`, `raume-quiz-answers`, `raume-word-edits`, `raume-table-custom`, the synced preferences and my words stayed in the browser. Offline, supabase-js kept the login, so Sign Out did nothing | Anyone using that browser later could see them | **Fixed** (`js/flashcards/data-ops.js`, `leaveDevice`), offline too. What stays, and who can read it, is set out below |
 | 5 | Medium | `js/shared.js` could pick Google's voice in Chrome, which works online | A word of mine would leave the device while the note said it stays | **Fixed**: a voice on the device always comes first, and the note mentions the rest |
 | 8 | Low | `connect-src https://*.supabase.co` in `index.html`; no `permissions` in `generate-audio.yml` | Wider than needed if something else went wrong | **Fixed**: this project only; read-only |
-| 9 | Low | All my GitHub Pages sites share one address, `xxvazquez.github.io`, so one browser storage | A flaw in another of them could read raume's sign-in | **Open.** No outside scripts were found on the live ones. Keep it so, or give raume its own domain (which starts its storage afresh) |
-| 10 | Low | Uploaded HTML notes may load pictures and styles from the web (`notes-frame.html`) | Opening one can tell that server my IP address | **Open.** Only files I upload myself |
+| 9 | Low | All my sites under `xxvazquez.github.io` share one browser storage, whatever their path | A flaw in another one, opened in the same browser, could read raume's login and data | **Accepted**, below |
+| 10 | Low | Uploaded HTML notes may load pictures, fonts and styles from the web (`notes-frame.html`) | Opening one can tell that server my IP address and when | **Accepted**, below |
 | 11 | Low | The sign-in stays in `localStorage`, the usual way for a static site | Readable by any script that got in | Accepted: the content policy is the guard |
-| 12 | Low | Workflow actions and the voice engine image are pinned to tags, not exact versions | A hijacked tag would run in the build | **Optional**: pin the commits |
+| 12 | Maintenance | Workflow actions and the voice engine image follow tags, not exact versions | See below | **Optional** |
+
+### What signing out leaves
+
+Signing out is **not** a full wipe by itself. It sends what it can first; if
+something still has no copy in the account, raume lists it and asks: **Keep in
+This Browser** or **Delete and Sign Out**.
+
+| What | After signing out | Where |
+| ---- | ----------------- | ----- |
+| Login, synced cards, reviews, Journal days, notes, words, games, marks, names, links, settings | Removed | |
+| Unsynced reviews, Journal days, notes, words | Kept or deleted, as chosen | `raume-flashcards-parked-…`, `raume-kana-parked-…`, `raume-journal-v1:…`, `raume-custom-vocab-outbox-v1`, IndexedDB `raume-notes` |
+| Unsynced games, marks, names, links; Journal drafts; a paused game | Kept or deleted, as chosen | `raume-kept-<account>` |
+| Unsent problem reports | Kept or deleted, asked first | IndexedDB `raume-bug-reports` |
+| Use counts not sent yet | Kept, unless deleted | `raume-use` |
+| A guest's own cards and Journal | Kept: they aren't the account's | Guest keys |
+| Backup files, printed pages | Untouched | Wherever I saved them |
+
+- **Who can read what's kept:** raume no longer shows it, in guest mode either,
+  but it isn't encrypted. Anyone using that browser profile can find it with the
+  browser's own tools, and so could another page on the same address. It stays
+  until I sign in there again or clear the site's data.
+- **Why Keep is offered at all:** deleting by default would lose work with no
+  other copy. On a browser that isn't mine, **Delete** is the right answer.
+- **A login that ends by itself** (signed out on another device, for example)
+  can't ask, so it keeps what may not have synced, and the sign-in screen says so.
+- **Offline** the server isn't told, so that login stays valid there, but its
+  only copy has left the browser.
+
+### Guest and account
+
+| | Signing in from guest | After signing out |
+| --- | --- | --- |
+| Flashcards, Journal days | Stay with the guest | The guest's own, as they were |
+| Own words | Copied up | The guest keeps its copy |
+| Table names, word edits, games, marks, Journal drafts | Move to the account; on a clash the account's name wins, and for a word edit the newer one | Gone from guest mode: they're the account's now |
+| Kana progress | Copied up once, if the account has none | The guest keeps its copy |
+
+Nothing of the account's shows in guest mode. That was wrong before this audit:
+unsynced names, games and drafts did. Help now says what moves.
+
+### Shared storage, notes and build tools
+
+- **Shared address: a real risk, small today.** Of my other live sites, one
+  shares it now. It loads no outside script, only a web font's stylesheet, and
+  nothing in its code looks for raume's keys. An attacker would need a flaw in
+  that site. **No change needed before release**; keep outside scripts off those
+  sites. A domain of its own would end the risk, but start raume's storage afresh.
+- **Pictures in uploaded notes: a small privacy leak, to myself only.** No script
+  can run, no address of the page is sent, and only I can add a note. Notes
+  written in raume, and everything a guest sees, load nothing from outside.
+  **No change needed**; only upload HTML I trust.
+- **Unpinned build tools: maintenance, not a present flaw.** Every npm package is
+  locked to an exact version and checksum (`npm ci`). What follows a tag is
+  GitHub's own actions, and a voice engine run by hand that can't write to the
+  repository. Pinning them to commits is tidier, not urgent.
 
 ### Who can read what is stored
 
@@ -188,16 +243,20 @@ is written for that. Comparing it with a new release once a year would answer it
 
 ### A contact for privacy questions
 
-**Open: my decision.** If the e-services act applies, art. 5 asks for a name,
-an email and an address; a person not acting for gain or professionally is
-outside it (art. 2(6)). Whether the Ko-fi link changes that is **uncertain**:
-no source I found settles it. Without publishing where I live, I can:
+**The privacy note shows no email, and may stay that way.** With one account,
+mine, there is no other user whose data I hold. My private address isn't in the
+app, the repository or its history, which uses GitHub's no-reply address.
 
-1. Use an email address made for raume (my suggestion).
-2. Turn on GitHub issues, which are public.
-3. Remove the Ko-fi link, which takes away the main argument for the act.
+If the e-services act applies, art. 5 asks for a name, an email and an address.
+A person not acting for gain or professionally is outside it (art. 2(6));
+whether the Ko-fi link changes that is **uncertain**, and no source I found
+settles it. If I want a contact later, none of these shows my own address:
 
-An email may not be enough if a lawyer finds that the act applies.
+1. An alias that forwards to me, such as Apple's Hide My Email.
+2. A separate mailbox made for raume.
+3. GitHub issues, which are public and off now.
+
+Removing the Ko-fi link would take away the main argument for the act.
 
 ## G. Remediation plan
 
@@ -206,7 +265,7 @@ An email may not be enough if a lawyer finds that the act applies.
 | Critical | None |
 | High | Findings 1 and 2, fixed |
 | Medium | 3, 4 and 5, fixed |
-| Low | 7 and 8, fixed. **6: choose a contact** (an email made for it, or GitHub issues, now off). 9, 10, 12: optional. Yearly JMdict comparison |
+| Low | 7 and 8, fixed. 6: no contact shown, which one account allows. 9 and 10: accepted. 12: optional. Yearly JMdict comparison |
 
 ## H. Release readiness
 
@@ -216,7 +275,8 @@ not a certificate.
 
 - **Satisfactory:** access control, closed sign-ups, no tracking, licence
   structure, third-party notices.
-- **Still to do:** a contact, if I want one.
+- **Nothing found blocks a release.** One step is left that only I can take:
+  signing out and back in once on my real account, before or just after merging.
 - **Opening sign-ups would change the answer.** It would need a full privacy
   notice, deletion from inside the app, a retention period, a fresh look at terms
   of use, and full separation of accounts sharing one browser.
@@ -227,13 +287,26 @@ not a certificate.
    name, address and email on the site?
 2. Am I a joint controller for GitHub's visitor logs?
 
+### How it was tested
+
+| Against | What | Result |
+| ------- | ---- | ------ |
+| In-memory account (`scripts/sync-test.js`) | Sync, offline, sign-out with Keep and Delete, drafts, guest's view, rejoining | Passed |
+| Simulated page (`scripts/smoke-test.js`), validator | The whole app | Passed |
+| Mock server, real sign-in library, Chromium | Guest use, sign-in, sign-out, reload, offline, Keep, Delete, a revoked login, an expired login offline; phone and desktop widths | Passed |
+| **Real Supabase**, not signed in | Sign-ups off; made-up logins refused (400, 403); all 11 tables return nothing | Passed |
+| **Real Supabase**, my own login, reading only | Password login accepted, one-hour tokens, every table readable for my rows and none for anyone else's, nothing waiting to sync | Passed, on `main`'s code |
+
 **Not verified:**
 
-- Signing in and out was tested with the real sign-in library in Chromium, on a
-  local mock server with test data, and in `scripts/sync-test.js` on an in-memory
-  account. Not on my real account, and not in Safari.
-- Isolation between two accounts was read from the policies, never tried live.
-  The live tables are assumed to match `supabase/schema.sql`.
+- Signing out of, or in to, the real account with this code. Doing it would have
+  ended my login on every device.
+- That signing out ends the other devices' logins: Supabase documents it as the
+  default, and the library asks for it; not tried live.
+- Safari, iPhone and iPad.
+- Isolation between two accounts: there is no second one to try it with. The
+  policies in `supabase/schema.sql` were read, and the live tables are assumed
+  to match.
 - Dashboard-only facts: plan, password rules, redirect addresses, who else has
   access to the project.
 - Waller's site was down; an archived copy of his terms was read.
