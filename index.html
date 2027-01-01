@@ -50,7 +50,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="raume">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'"></head><body><div class="app-frame">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://mfxhyrsuslvuctgimloz.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"></head><body><div class="app-frame">
 <a class="skip-link" href="#main">Skip to content</a>
 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Hide sidebar" aria-controls="siteNav"><svg viewBox="0 0 18 18" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2.5"/><path d="M7 3v12"/></svg></button>
 <header class="masthead">
@@ -495,9 +495,12 @@
   <section class="help-screen help-topic" data-help-screen="sync" hidden>
     <h1>Sync and backup</h1>
     <ul class="help-rows help-card">
-      <li><span class="help-term">Guest or account</span><span class="help-desc">As a guest everything stays in this browser; signed in, it syncs to my account. The two never mix.</span></li>
+      <li><span class="help-term">Guest or account</span><span class="help-desc">As a guest everything stays in this browser; signed in, it syncs to my account.</span></li>
+      <li><span class="help-term">Signing in from guest</span><span class="help-desc">Words, table names, games, marks and Journal drafts move to the account. Cards and Journal days stay with the guest.</span></li>
+      <li><span class="help-term">Signing out</span><span class="help-desc">What the account holds leaves this browser. My other devices are signed out too, within an hour of use.</span></li>
+      <li><span class="help-term">Not in the account yet</span><span class="help-desc">Sign out asks: keep it in this browser, readable by anyone who uses it, or delete it.</span></li>
       <li><span class="help-term">Account dot</span><span class="help-desc">On the person icon: the colour of a right answer when synced, amber waiting.</span></li>
-      <li><span class="help-term">Offline</span><span class="help-desc">Everything keeps working; changes wait on this device, even signed out, and sync when I’m back.</span></li>
+      <li><span class="help-term">Offline</span><span class="help-desc">Everything keeps working; changes wait on this device and sync when I’m back.</span></li>
       <li><span class="help-term">Couldn’t sync</span><span class="help-desc">Practice shows Sync now, or Sign in when the login ran out. What’s pending? lists what hasn’t gone up.</span></li>
       <li><span class="help-term">Changed in two places</span><span class="help-desc">Both edits stay. A note gets a copy beside it; a Journal day keeps the sentences from both.</span></li>
       <li><span class="help-term">Not saved on this device</span><span class="help-desc">Its storage is full. Keep raume open until it syncs; as a guest, save a backup first.</span></li>
@@ -511,11 +514,15 @@
 
   <section class="help-screen help-topic help-about" data-help-screen="about" hidden>
     <h1>About raume</h1>
-    <h2 class="help-head set-head">Privacy<button type="button" class="fc-stat-info set-info" aria-expanded="false" aria-controls="helpPrivacyFoot" aria-label="About Privacy"><svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg></button></h2>
-    <div class="list">
-      <p class="list-row help-static">No ads, cookies or outside tracking</p>
-    </div>
-    <p class="list-foot" id="helpPrivacyFoot" hidden>As a guest everything stays on this device; signed in, it syncs to my own private account (Supabase, stored in the EU), with counts of the screens and controls I use. GitHub Pages hosts the site and logs visitors’ IP addresses for security.</p>
+    <h2 class="help-head">Privacy</h2>
+    <ul class="help-rows help-card">
+      <li><span class="help-term">Guest</span><span class="help-desc">Everything, problem reports too, stays in this browser until its data is cleared. No ads, cookies or outside tracking.</span></li>
+      <li><span class="help-term">My account</span><span class="help-desc">The only one: my cards, notes, Journal, stats, use counts and problem reports, in my own Supabase project in the EU.</span></li>
+      <li><span class="help-term">Who can read it</span><span class="help-desc">Only I have access, in raume and in the database. It isn’t end-to-end encrypted.</span></li>
+      <li><span class="help-term">Signing out</span><span class="help-desc">What the account doesn’t hold yet is kept in this browser, unencrypted, or deleted, as I choose.</span></li>
+      <li><span class="help-term">Voice</span><span class="help-desc">A word without a recording uses the browser’s voice, which in some browsers is online.</span></li>
+      <li><span class="help-term">Hosting</span><span class="help-desc">GitHub Pages hosts the site and logs visitors’ IP addresses for security.</span></li>
+    </ul>
     <div class="list help-more">
       <a class="list-row help-out" href="https://ko-fi.com/raume" target="_blank" rel="noopener"><span>Support raume</span></a>
     </div>
@@ -525,10 +532,11 @@
       <a class="list-row help-out" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener"><span>Content</span><span class="list-value">CC BY-NC-SA 4.0</span></a>
       <a class="list-row help-out" href="http://kanjivg.tagaini.net" target="_blank" rel="noopener"><span>Stroke order</span><span class="list-value">KanjiVG</span></a>
       <a class="list-row help-out" href="http://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener"><span>JLPT levels</span><span class="list-value">Jonathan Waller</span></a>
-      <a class="list-row help-out" href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener"><span>Kanji readings</span><span class="list-value">JMdict</span></a>
+      <a class="list-row help-out" href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener"><span>Kanji readings</span><span class="list-value">JMdict</span></a>
       <a class="list-row help-out" href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noopener"><span>Pitch accents</span><span class="list-value">Kanjium</span></a>
+      <a class="list-row help-out" href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener"><span>Recordings</span><span class="list-value"><span>VOICEVOX:<span lang="ja"><ruby>四国<rt class="furigana">しこく</rt></ruby>めたん</span></span></span></a>
     </div>
-    <p class="list-foot help-foot">© 2026 raume · free for noncommercial use. Stroke drawings by Ulrich Apel (KanjiVG), <a href="http://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. JLPT lists, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>. Readings from JMdict (EDRDG) and pitch accents from Kanjium (Uros O.), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+    <p class="list-foot help-foot">© 2026 raume · free for noncommercial use. Stroke drawings by Ulrich Apel (KanjiVG), <a href="http://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. JLPT lists, CC BY. Readings from JMdict (EDRDG) and pitch accents from Kanjium (Uros O.), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
     <!-- The version, once, at the foot of About (as an iOS app's About):
          the Pages workflow swaps the text between the markers for the
          deployed version, build number and date. Report a Problem attaches

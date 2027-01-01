@@ -1,8 +1,7 @@
 data/jlpt-words.js holds the JLPT word lists, N5 to N1.
 
 The lists: Jonathan Waller's JLPT Resources (http://www.tanos.co.uk/jlpt/),
-used under Creative Commons Attribution (CC BY,
-https://creativecommons.org/licenses/by/4.0/).
+used under Creative Commons Attribution (CC BY; his page states no version).
 
 The CSV files they were taken from: open-anki-jlpt-decks
 (https://github.com/jamsinclair/open-anki-jlpt-decks), under the MIT License

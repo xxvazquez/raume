@@ -358,7 +358,7 @@ window.RaumeStudy.bugReports = (function () {
   function newHtml() {
     var ready = !!draft.body.trim();
     return head("Report a Problem", '<button type="button" class="tpick-cancel" data-go="close">Cancel</button>',
-        '<button type="button" class="tpick-cancel br-send" data-act="send"' + (ready ? "" : " disabled") + ">Send</button>") +
+        '<button type="button" class="tpick-cancel br-send" data-act="send"' + (ready ? "" : " disabled") + ">" + (user() ? "Send" : "Save") + "</button>") +
       '<div class="tpick-body">' +
       '<h3 class="tpick-cat">Where</h3>' +
       '<div class="tpick-list br-card"><input type="text" class="br-input br-screen" aria-label="Where it happened" value="' + esc(draft.screen) + '" autocomplete="off" spellcheck="false" enterkeyhint="next"></div>' +
@@ -474,7 +474,7 @@ window.RaumeStudy.bugReports = (function () {
   function send(btn) {
     if (!draft.body.trim()) return;
     btn.disabled = true;
-    say("Sending…");
+    say(user() ? "Sending…" : "Saving…");
     var r = { id: newId(), screen: draft.screen.trim(), body: draft.body.trim(), screenshot: draft.screenshot,
       device: deviceLine(), build: buildLine(), fixed: false, created_at: new Date().toISOString() };
     saveReport(r).then(function (res) {
@@ -532,7 +532,7 @@ window.RaumeStudy.bugReports = (function () {
       shared.confirmSheet({
         title: "Sign out?",
         message: n + (n === 1 ? " problem report hasn’t" : " problem reports haven’t") + " been sent yet. Kept, " +
-          (n === 1 ? "it goes" : "they go") + " up the next time you sign in here.",
+          (n === 1 ? "it stays" : "they stay") + " in this browser, readable by anyone who uses it, until you sign in here again.",
         confirm: "Keep Reports on This Device for Later",
         safe: true,
         onConfirm: function () { plainSignOut(); },

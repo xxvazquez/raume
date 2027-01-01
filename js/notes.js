@@ -175,9 +175,9 @@ window.RaumeStudy.notes = (function () {
   }
   // Signed out: the copy goes, but not a change that never reached the
   // account -- it waits, under that account's id, for me to sign in again.
-  function deviceClear(uid) {
+  function deviceClear(uid, all) {
     return deviceList(uid).then(function (have) {
-      return tx("readwrite", function (s) { have.forEach(function (n) { if (!n.pending) s.delete(n.key); }); });
+      return tx("readwrite", function (s) { have.forEach(function (n) { if (all || !n.pending) s.delete(n.key); }); });
     });
   }
 
@@ -2924,6 +2924,8 @@ window.RaumeStudy.notes = (function () {
     render: render,
     pending: function () { return user() ? pendingNotes : 0; },
     sync: function () { return sendPending(); },
+    // `all`: with the changes that never synced.
+    forget: deviceClear,
     // The Journal underlines its questions' words the same way: each
     // element of `els`, one index for them all.
     linkWordsIn: function (els) {

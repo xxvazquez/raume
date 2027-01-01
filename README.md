@@ -662,21 +662,24 @@ Each puzzle and game keeps its own (Quiz too, by round):
 
 ## Accounts and storage
 
-Practice works with or without an account. The two modes never mix.
+Practice works with or without an account. Cards and Journal days never mix;
+signing in from guest moves my words, table names, games and marks up.
 
 |                    | **Guest**                     | **Signed in**                                    |
 | ------------------ | ----------------------------- | ------------------------------------------------ |
-| Where data lives   | This browser's `localStorage` | My own Supabase project, private to each account |
+| Where data lives   | This browser's `localStorage` | My own Supabase project; the one account is mine |
 | Network            | None                          | Syncs; works offline and catches up              |
 | First visit        | Starts with the Fruits table  | My own deck                                      |
 | Restoring a backup | Replaces this browser's data  | Merges, never deletes                            |
 | New tables, notes  | No                            | Yes                                              |
 
 - **Local-first**: every change applies at once. What couldn't sync is queued,
-  survives a reload or signing out, and retries on its own.
+  survives a reload, and retries on its own.
 - **Everything follows the account**: reviews, stats, settings and preferences,
   the newer change winning. Only the theme, the icon badge and drafts stay on
   the device.
+- **Signing out** clears the account's data from the browser. If something isn't
+  in the account yet, I choose: keep it there for the next sign-in, or delete it.
 - **Two devices at once** never overwrite each other: a review counts once, a
   note keeps both versions, a Journal day the sentences from both.
 - **A full device says so**: what can't be saved here shows a notice, never a
@@ -728,6 +731,7 @@ full `npm test` pass (`.github/workflows/pages.yml`); a failure stops it.
 | [`docs/sentence-checks.md`](docs/sentence-checks.md) | How each sentence is checked, reviewed, sourced |
 | [`docs/japanese-audit.md`](docs/japanese-audit.md)   | How raume's Japanese is audited, and its limits |
 | [`docs/supabase-setup.md`](docs/supabase-setup.md)   | Setting up the optional account backend         |
+| [`docs/audits/`](docs/audits/legal-privacy-licensing-audit.md) | Privacy, licences and security, audited |
 
 ---
 
@@ -742,8 +746,10 @@ and the same licence. The `raume` name, wordmark and logo are reserved: see
 
 Third-party parts keep their own licences:
 
-- **`ts-fsrs`, `supabase-js`**: MIT (`vendor/*.LICENSE.txt`).
-- **Lucide-derived icons**: ISC (`vendor/*.LICENSE.txt`).
+- **`ts-fsrs`, `supabase-js`** and the code bundled in them: MIT and BSD
+  (`vendor/*.LICENSE.txt`).
+- **Fit to my reviews**: ported from `fsrs-rs`, BSD (`vendor/*.LICENSE.txt`).
+- **Lucide-derived icons**: ISC and MIT (`vendor/*.LICENSE.txt`).
 - **Inter**: SIL Open Font License (`fonts/*.LICENSE.txt`).
 - **Kanji and kana stroke order** (`data/kanji-strokes.js`,
   `data/kana-strokes.js`): adapted from [KanjiVG](http://kanjivg.tagaini.net),
@@ -760,8 +766,9 @@ Third-party parts keep their own licences:
   stays under CC BY-SA.
 - **JLPT levels and word lists** (`data/jlpt-words.js`): from Jonathan Waller's
   [JLPT Resources](http://www.tanos.co.uk/jlpt/),
-  [CC BY](https://creativecommons.org/licenses/by/4.0/), via
+  CC BY, via
   [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks),
   MIT (`data/jlpt-words.LICENSE.txt`).
 - **Pronunciation audio** (`audio/*.mp3`): generated with
-  [VOICEVOX](https://voicevox.hiroshiba.jp/), voice VOICEVOX:四国めたん.
+  [VOICEVOX](https://voicevox.hiroshiba.jp/), voice VOICEVOX:四国めたん;
+  reusing a clip needs that credit and follows the terms in [`NOTICE`](NOTICE).

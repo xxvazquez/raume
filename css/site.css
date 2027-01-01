@@ -3264,8 +3264,6 @@ body.tpick-open, body:has(> .ios-confirm) { overflow: hidden; }
   background: var(--faint); -webkit-mask: var(--arrow-out) center / contain no-repeat; mask: var(--arrow-out) center / contain no-repeat;
 }
 .help-out .list-value { margin-left: auto; text-align: end; }
-/* About's Privacy line: a row that only reads. */
-.help-static { margin: 0; cursor: default; }
 @media (hover: hover) { .help-out:hover { background: var(--row-hover); } }
 .page-help .help-foot a { position: relative; color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 /* 44pt to a finger without spacing the sentence out. The pad hangs below

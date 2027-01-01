@@ -9,7 +9,7 @@
     "generate:vocab-ids": "node scripts/generate-vocab-ids.js",
     "generate:icons": "python3 scripts/generate-icons.py",
     "generate:launch": "python3 scripts/generate-launch-images.py",
-    "vendor:libs": "cp node_modules/ts-fsrs/dist/index.umd.js vendor/ts-fsrs.js && cp node_modules/ts-fsrs/LICENSE vendor/ts-fsrs.LICENSE.txt && cp node_modules/@supabase/supabase-js/dist/umd/supabase.js vendor/supabase.js && cp node_modules/@supabase/supabase-js/LICENSE vendor/supabase.LICENSE.txt"
+    "vendor:libs": "cp node_modules/ts-fsrs/dist/index.umd.js vendor/ts-fsrs.js && tail -n +1 node_modules/ts-fsrs/LICENSE node_modules/@open-spaced-repetition/srs-kit/LICENSE > vendor/ts-fsrs.LICENSE.txt && cp node_modules/@supabase/supabase-js/dist/umd/supabase.js vendor/supabase.js && tail -n +1 node_modules/@supabase/supabase-js/LICENSE node_modules/@supabase/phoenix/LICENSE.md node_modules/iceberg-js/LICENSE > vendor/supabase.LICENSE.txt"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.120.0",

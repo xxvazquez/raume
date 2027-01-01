@@ -142,7 +142,8 @@ async function main() {
   });
   const virtualConsole = new VirtualConsole();
   virtualConsole.forwardTo(console, { jsdomErrors: "none" });
-  virtualConsole.on("jsdomError", e => pageProblems.push((e.type || "error") + ": " + (e.cause && e.cause.stack ? e.cause.stack.split("\n").slice(0, 3).join(" | ") : e.message)));
+  let reloads = 0; // jsdom can't reload a page, and says so instead
+  virtualConsole.on("jsdomError", e => e.type === "not-implemented" && /navigation to another Document/.test(e.message) ? reloads++ : pageProblems.push((e.type || "error") + ": " + (e.cause && e.cause.stack ? e.cause.stack.split("\n").slice(0, 3).join(" | ") : e.message)));
   const dom = new JSDOM(fs.readFileSync(path.resolve("index.html")), {
     url: ORIGIN + "index.html",
     contentType: "text/html",
@@ -3476,7 +3477,8 @@ async function main() {
       && document.querySelector(".help-about > p:last-of-type").classList.contains("help-version") && !!document.querySelector(".help-about .brand-lockup"));
   check("About raume holds Support raume (Ko-fi, a new tab) and the licences", (() => {
     const a = document.querySelector('.help-about a[href="https://ko-fi.com/raume"]');
-    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 7;
+    return !!a && a.target === "_blank" && document.querySelectorAll(".help-about .help-out").length === 8
+      && /VOICEVOX:四国しこくめたん/.test(document.querySelector(".help-about").textContent);
   })());
   check("Help keeps the tab it was opened from lit, under the same \"‹ Vocabulary\" back",
     document.querySelector("#helpPage > .utility-back").textContent === "Vocabulary"
@@ -3505,7 +3507,7 @@ async function main() {
       && q(".br-send").disabled && !!q(".br-file") && document.querySelectorAll(".br [style]").length === 0);
     q(".br-body").value = "The chain restarts\nwhen I come back";
     q(".br-body").dispatchEvent(new window.Event("input", { bubbles: true }));
-    const enabled = !q(".br-send").disabled;
+    const enabled = !q(".br-send").disabled && q(".br-send").textContent === "Save"; // a guest's goes nowhere
     q(".br-send").click();
     await wait();
     check("Send (as a guest) keeps it on this device with where, the device line and the build, closes the sheet and offers Undo",
@@ -3556,14 +3558,10 @@ async function main() {
     ops.currentUser = realUser;
     BR.__testHooks.setPlainSignOut(realSignOut);
     mem = [];
-    check("About raume's Privacy is one line, what's kept where behind its ⓘ: guest data on the device, the account in the EU with the use counts, GitHub Pages' IP logs", (() => {
-      const foot = document.getElementById("helpPrivacyFoot"), info = document.querySelector('.help-about .set-info');
-      const line = document.querySelector(".help-about .help-static").textContent === "No ads, cookies or outside tracking";
-      const t = foot.textContent, closed = foot.hidden;
-      info.click();
-      const open = !foot.hidden && info.getAttribute("aria-expanded") === "true";
-      info.click();
-      return line && closed && open && foot.hidden && /stays on this device/.test(t) && /stored in the EU/.test(t) && /screens and controls I use/.test(t) && /GitHub Pages/.test(t);
+    check("About raume's Privacy says where data is, who can read it and what signing out leaves, nothing behind a tap", (() => {
+      const t = document.querySelector(".help-about .help-rows").textContent;
+      return !document.querySelector(".help-about .set-info")
+        && [/stays in this browser/, /until its data is cleared/, /Supabase project in the EU/, /Only I have access/, /isn’t end-to-end encrypted/, /unencrypted, or deleted/, /GitHub Pages/].every((r) => r.test(t));
     })());
     const toast = document.querySelector(".undo-toast");
     if (toast) toast.remove();
@@ -10330,6 +10328,7 @@ async function main() {
 
   }
   console.log("Page health");
+  if (want("flashcards")) check("the test's one sign-out reloads raume, and nothing else does", reloads === 1, String(reloads));
   check("no uncaught page errors, missing resources or off-site requests" + (pageProblems.length ? ":\n      " + pageProblems.join("\n      ") : ""), pageProblems.length === 0);
   console.log(failures === 0 ? "\nSmoke test passed." : "\n" + failures + " smoke test check(s) failed (seed " + SEED + ").");
   quit(failures === 0 ? 0 : 1);

@@ -370,5 +370,5 @@ window.RaumeStudy.flashcards.useCounts = (function () {
     return Object.keys(by).filter(function (k) { return by[k] > 0; }).map(function (k) { return [k, by[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
   }
 
-  return { flush: flush, send: send, screenOf: screenOf, refresh: refresh, summary: summary };
+  return { flush: flush, send: send, forget: function (uid) { update(uid, function (days) { Object.keys(days).forEach(function (d) { delete days[d]; }); }); }, screenOf: screenOf, refresh: refresh, summary: summary };
 })();

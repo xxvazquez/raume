@@ -35,9 +35,16 @@ with the project or its author.
 Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
 ---------------------------------------------------------------------------------
 
-  vendor/ts-fsrs.js          MIT          vendor/ts-fsrs.LICENSE.txt
-  vendor/supabase.js         MIT          vendor/supabase.LICENSE.txt
-  js/vocab/icons.js          ISC          icon paths adapted from Lucide,
+  vendor/ts-fsrs.js          MIT, BSD-3   with srs-kit bundled in,
+                                          vendor/ts-fsrs.LICENSE.txt
+  vendor/supabase.js         MIT          with phoenix and iceberg-js bundled
+                                          in, vendor/supabase.LICENSE.txt
+  js/flashcards/scheduling.js
+    Fit to my reviews        BSD-3        ported from fsrs-rs,
+                                          vendor/fsrs-rs.LICENSE.txt
+  js/vocab/icons.js, and the
+    nav icons in css/site.css ISC + MIT   icon paths adapted from Lucide (some
+                                          from Feather),
                                           vendor/lucide.LICENSE.txt
   fonts/InterVariable.woff2  OFL 1.1      fonts/Inter.LICENSE.txt
   data/kanji-strokes.js      CC BY-SA 3.0 data/kanji-strokes.LICENSE.txt
@@ -61,6 +68,10 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
   two was chosen for each N5 and N4 kanji, and only the reading that kanji
   has in it was kept; nothing else of JMdict is included.
 
+  The furigana splits in data/word-readings.js were written by hand and
+  checked against JmdictFurigana 2.3.1 (EDRDG, CC BY-SA 4.0). The short
+  dictionary glosses quoted in docs/japanese-audit.json are from JMdict too.
+
   The pitch accents in data/pitch-accents.js are adapted from Kanjium
   (https://github.com/mifunetoshiro/kanjium), by Uros O., used under, and that
   file alone distributed under, CC BY-SA 4.0
@@ -72,9 +83,10 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
 
   JLPT levels (the "jlpt" field in data/vocabulary.js) are based on
   Jonathan Waller's JLPT Resources (http://www.tanos.co.uk/jlpt/), used under
-  Creative Commons Attribution (CC BY), via the yomitan-jlpt-vocab edition of
-  those lists (https://github.com/stephenmk/yomitan-jlpt-vocab); raume
-  adjusts some levels, as described in docs/architecture.md.
+  Creative Commons Attribution (CC BY, no version stated). They were matched
+  through yomitan-jlpt-vocab (https://github.com/stephenmk/yomitan-jlpt-vocab,
+  CC BY-SA 4.0), an edition of those lists; only the level number of a word was
+  taken. raume adjusts some levels, as described in docs/architecture.md.
 
   The word lists in data/jlpt-words.js, N5 to N1, are from the same resources
   (CC BY), via open-anki-jlpt-decks, Copyright (c) 2020 Jamie Sinclair, MIT
@@ -83,4 +95,9 @@ Bundled third-party components (not covered by LICENSE.md or LICENSE-CONTENT.md)
 
   audio/*.mp3                Generated with VOICEVOX
                              (https://voicevox.hiroshiba.jp/),
-                             voice VOICEVOX:四国めたん
+                             voice VOICEVOX:四国めたん. Reusing
+                             a clip needs that credit and follows the
+                             VOICEVOX terms
+                             (https://voicevox.hiroshiba.jp/term/) and the
+                             voice library's own
+                             (https://zunko.jp/con_ongen_kiyaku.html).

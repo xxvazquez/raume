@@ -186,15 +186,16 @@ window.RaumeStudy.shared = (function () {
     // the list often leads with the "novelty" set (Eddy, Grandma, Rocko, ...),
     // some of which are on-demand downloads that stay silent until fetched.
     // Prefer a real one by name, then any local ja-JP voice, then any local
-    // voice, and only then whatever's first.
-    var GOOD_JA_VOICE = /kyoko|otoya|o-?ren|hattori|sayaka|nanami|haruka|ayumi|ichiro|keita|(google).*(日本語|japanese)/i;
+    // voice, and only then whatever's first. Named ones must be local too: a
+    // network voice (Google's in Chrome) sends the word to its server.
+    var GOOD_JA_VOICE = /kyoko|otoya|o-?ren|hattori|sayaka|nanami|haruka|ayumi|ichiro|keita/i;
     function findJapaneseVoice() {
       var ja = japaneseVoices();
       if (!ja.length) return null;
       var byName = null, localJP = null, anyLocal = null;
       for (var i = 0; i < ja.length; i++) {
         var v = ja[i];
-        if (!byName && GOOD_JA_VOICE.test(v.name || "")) byName = v;
+        if (!byName && v.localService && GOOD_JA_VOICE.test(v.name || "")) byName = v;
         if (!localJP && v.localService && /^ja-JP$/i.test(v.lang)) localJP = v;
         if (!anyLocal && v.localService) anyLocal = v;
       }

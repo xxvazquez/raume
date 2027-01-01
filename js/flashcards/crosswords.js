@@ -5088,6 +5088,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     renderCrosswords: renderCrosswords,
     renderGames: renderGames,
     renderQuiz: renderQuiz,
+    // Signing out: the game on screen is saved where it is, then let go.
+    putAway: function () { saveGame(); activeGame = null; },
     quizWords: quizWords,
     lessonsText: lessonsText,
     // a Numbers best's Kind, named as the setup does

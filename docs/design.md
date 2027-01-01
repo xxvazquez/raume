@@ -911,7 +911,7 @@ and Help.
   plain line under it (13px muted), hairlines between. Typing swaps the
   cards for one card of hits, each the same two-line row with its topic in
   `--faint` on the term's line; nothing found is the reference search's
-  empty state. About raume: Privacy as one row with the rest behind its ⓘ,
+  empty state. About raume: Privacy as the same two-line rows, nothing hidden,
   Support raume and the licences as ↗ rows, the logo and the version. Keep a
   row to one idea and one line of explanation, said once in all of Help;
   keys are `kbd` chips. Practice's Help opens it at Reviewing. How do I…

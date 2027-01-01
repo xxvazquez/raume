@@ -60,6 +60,8 @@ project's default Site URL):
    };
    ```
 
+   Put the same address in `index.html`'s Content-Security-Policy
+   (`connect-src`): the page may talk to that project and no other.
 4. Commit and deploy. The anon/public key is designed by Supabase to be embedded in client-side code like this — it's meaningless without a signed-in user, since Row Level Security (from `schema.sql`) is what actually protects the data.
 
 ## What happens if I skip this

@@ -312,8 +312,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
         : '<p class="fc-lede">Syncing needs a one-time setup — see <code>docs/supabase-setup.md</code>, then fill in <code>js/config.js</code>.</p>') +
       '<div class="fc-entry-guest">' +
       '<button type="button" class="' + (ok ? "fc-btn" : "fc-btn fc-btn-primary fc-btn-block") + '" id="fcUseGuest">Use without an account</button>' +
-      '<p class="fc-note">Saved on this device only</p></div>' +
-      "</div>";
+      '<p class="fc-note">Saved on this device only</p>' +
+      (dataOps.keptHere() ? '<p class="fc-note" id="fcKeptHere">Some of the account’s data may still be in this browser, not synced yet. Signing in sends it.</p>' : "") +
+      "</div></div>";
     document.getElementById("fcUseGuest").addEventListener("click", function () {
       setStoredMode("guest");
       dataOps.seedGuestStarter(); // a first-time guest starts with Fruits added, not an empty deck
@@ -624,24 +625,28 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
     if (isGuestMode()) { setStoredMode(null); invalidateInsights(); refreshRowMarks(); }
     render();
   };
-  // Signing out never loses anything still queued (an offline review, a
-  // word, a setting): it waits on this device, out of view, and syncs the
-  // next time this account signs in here (store.resetCacheForUser). Still
-  // say so first -- it won't reach my other devices until then.
-  // A rating that could still be undone goes to the account first.
+  // Signing out first sends what it can. If anything would be left with no
+  // copy in the account, I choose: keep it in this browser for the next
+  // sign-in (out of guest mode's sight, but still readable there), or delete
+  // it. A rating that could still be undone goes to the account first.
+  var leaving = false;
   S.signOut = function () {
-    var sent = dashboard.releaseHeld();
-    if (sent) sent.then(signOutNow, signOutNow); else signOutNow();
+    if (leaving) return;
+    leaving = true;
+    var go = function () { leaving = false; signOutNow(); };
+    Promise.resolve(dashboard.releaseHeld()).catch(function () {})
+      .then(function () { return dataOps.leftBehind().length ? dataOps.sendBeforeLeaving() : null; }).then(go, go);
   };
   function signOutNow() {
-    var pending = getSyncState().pending;
-    if (!pending) { signOut(); return; }
+    var left = dataOps.leftBehind();
+    if (!left.length) { signOut(); return; }
     window.RaumeStudy.shared.confirmSheet({
       title: "Sign out?",
-      message: pending + (pending === 1 ? " change hasn’t" : " changes haven’t") +
-        " synced yet. " + (pending === 1 ? "It stays on this device and syncs" : "They stay on this device and sync") + " the next time you sign in here.",
-      confirm: "Sign Out",
-      onConfirm: function () { signOut(); }
+      message: "Not in the account: " + left.join(", ") + ". Kept, this stays in this browser, readable by anyone who uses it, until you sign in here again.",
+      confirm: "Keep in This Browser",
+      safe: true,
+      onConfirm: function () { signOut(); },
+      other: { confirm: "Delete and Sign Out", onConfirm: function () { signOut(true); } }
     });
   }
   // A pushed screen opened from another pushed screen remembers it for
@@ -777,7 +782,7 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // Edits to built-in words: pushed while signed in, retried if a push fails.
   if (window.RaumeStudy.wordEdits) {
     window.RaumeStudy.wordEdits.setRemotePush(function () {
-      if (authState.session) dataOps.saveWordEditsRemoteQueued();
+      if (authState.session || window.RaumeStudy.customVocab.loginStored()) dataOps.saveWordEditsRemoteQueued();
     });
   }
   if (window.RaumeStudy.flashcards.puzzleRuns) {

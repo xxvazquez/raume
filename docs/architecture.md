@@ -95,8 +95,7 @@ flowchart LR
   only touch the signed-in keys, never the guest record. Each queued
   review is synced under a 20s timeout so a half-open connection can't leave the
   flag stuck and block every future retry; a review whose card no longer exists
-  on the server (FK violation) is dropped rather than wedging the queue. The two
-  modes never mix.
+  on the server (FK violation) is dropped rather than wedging the queue.
 - The schema is [`supabase/schema.sql`](../supabase/schema.sql) — eight tables
   (`flashcards`, `review_logs`, `flashcard_settings`, `kana_cards`,
   `kana_review_logs`, `custom_tables`, `custom_rows`, `notes`, `stat_records`), all under RLS.
@@ -118,8 +117,11 @@ flowchart LR
   right-answer times in ms, by kana id: the review card's suggested rating
   and the Dashboard's reading speed; a refresh from the account leaves it
   alone).
-- On first sign-in, guest progress is seeded up **once** — unless the account
-  already has cards, in which case the account wins and guest data is ignored.
+- **From guest to account.** Guest flashcards and Journal days stay with the
+  guest. Kana progress is seeded up once, if the account has none. Own words,
+  table names, edits, games, known kanji and Journal drafts are shared keys or
+  copied up, so they join the account; on a clash the account wins (the newer
+  edit, for a word).
 - **Table customisations** (names / icons / order) follow the same pattern (an
   unset icon falls back to the shipped table's default — or, for my own table, one
   suggested from its name — in `render.js`, never stored; a record is
@@ -683,7 +685,9 @@ touching what is saved.
   `body` jsonb `{ v: 1, s }`, `updated_at` set by the `journal_touch`
   trigger; primary key `(user_id, day)`, owner-only RLS). Sync pulls rows
   newer than `pulled` (paged by day), replacing a day unless it's `dirty`
-  here. A dirty day is joined with the account's sentence by sentence
+  here. Signing out (or switching account) drops the days from the device but
+  for the dirty ones, which wait under their account's id. A dirty day is joined
+  with the account's sentence by sentence
   (`joinDay`): `base` holds a stamp of each sentence as the account last had
   it, so a change or delete on either side is told from what the other never
   saw, and a sentence changed on both stays twice. Each dirty day goes up only
@@ -812,6 +816,23 @@ to open the share sheet, so when `needsShareTap()` Settings shows a "Your
 backup is ready" sheet whose Save… tap opens it.
 
 ### localStorage keys
+
+Signing out (`leaveDevice` in data-ops.js) clears the account's keys and
+reloads, so guest mode never shows them:
+
+- **Before:** `sendBeforeLeaving` syncs for up to 6 s; if `leftBehind` still
+  finds something without a copy in the account, a sheet offers *Keep in This
+  Browser* or *Delete and Sign Out*.
+- **Kept:** groups the account may not hold in full, Journal drafts, a paused
+  game and the import's differences move to `raume-kept-<user id>`; queued
+  reviews, Journal days and notes wait under the account's id as before. Plain
+  text: out of raume's sight, not encrypted.
+- **Next sign-in:** `takeBack` joins them with what a guest made meanwhile.
+- **A login that ended by itself** (signed out on another device, or while
+  raume was closed) keeps everything unsynced, and the sign-in screen says so.
+  An expired login offline isn't a sign-out: nothing moves.
+- **Deleted:** all of it, with the account's queues, notes and use counts.
+  `raume-delete-on-leave` (the time of the choice) tells my other windows.
 
 All prefixed `raume-`:
 
@@ -1609,7 +1630,7 @@ tables. The sheet's *Words with* list is computed, not stored
 `data/kanji-strokes.js` (`RaumeStudy.data.kanjiStrokes`: per kanji, `p` the stroke
 paths in order on KanjiVG's 109x109 grid, `n` each stroke number's position). That
 file is adapted from KanjiVG, CC BY-SA 3.0 — with `data/kana-strokes.js` (same
-shape, `p` only; written cards), the only files not under LICENSE.md
+shape, `p` only; written cards), not under LICENSE.md
 (`data/kanji-strokes.LICENSE.txt`, NOTICE; credited with links on the Help page
 and in README, not on each sheet). Keep the Help credit for as long as the data is used;
 it isn't on the launch path: `index.html` only preloads it (a `<link rel="preload">`, so the
