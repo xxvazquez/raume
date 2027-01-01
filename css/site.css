@@ -8177,7 +8177,7 @@ button.fc-word-line:active { background: var(--row-press); }
 }
 
 /* ==========================================================================
-   iOS 26 materials (Liquid Glass) -- CLAUDE.md › Design.
+   iOS 26 materials (Liquid Glass) -- docs/design.md.
    Controls float above the content on translucent glass: the sticky search
    bar, sheets, popovers, menus and the phone's floating tab bar. Content
    surfaces (list cards, tables, the review card) stay solid. backdrop-filter is paired with the -webkit-
