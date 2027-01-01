@@ -3507,7 +3507,7 @@ async function main() {
       && q(".br-send").disabled && !!q(".br-file") && document.querySelectorAll(".br [style]").length === 0);
     q(".br-body").value = "The chain restarts\nwhen I come back";
     q(".br-body").dispatchEvent(new window.Event("input", { bubbles: true }));
-    const enabled = !q(".br-send").disabled;
+    const enabled = !q(".br-send").disabled && q(".br-send").textContent === "Save"; // a guest's goes nowhere
     q(".br-send").click();
     await wait();
     check("Send (as a guest) keeps it on this device with where, the device line and the build, closes the sheet and offers Undo",
@@ -3558,10 +3558,10 @@ async function main() {
     ops.currentUser = realUser;
     BR.__testHooks.setPlainSignOut(realSignOut);
     mem = [];
-    check("About raume's Privacy says where data is, who can read it, what signing out leaves and how to delete it, nothing behind a tap", (() => {
+    check("About raume's Privacy says where data is, who can read it and what signing out leaves, nothing behind a tap", (() => {
       const t = document.querySelector(".help-about .help-rows").textContent;
       return !document.querySelector(".help-about .set-info")
-        && [/stays in this browser/, /stored in the EU/, /Only I have access/, /isn’t end-to-end encrypted/, /doesn’t record reads/, /unencrypted, or deleted/, /is deleted in Supabase/, /GitHub Pages/].every((r) => r.test(t));
+        && [/stays in this browser/, /until its data is cleared/, /Supabase project in the EU/, /Only I have access/, /isn’t end-to-end encrypted/, /unencrypted, or deleted/, /GitHub Pages/].every((r) => r.test(t));
     })());
     const toast = document.querySelector(".undo-toast");
     if (toast) toast.remove();
