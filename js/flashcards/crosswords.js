@@ -2455,7 +2455,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
     function answerSlotHtml(cur) {
       return '<p class="fc-sb-answer" aria-live="polite" hidden>' + romajiSayHtml(cur).replace("<button ", '<button tabindex="-1" ') + "</p>";
     }
-    // `reordered`: right, in another natural order than the table's -- the
+    // `reordered`: the line reads in another natural order than the table's -- the
     // table's order then shows too, so the romaji under it matches.
     function showWhole(right, reordered) {
       var cur = q();
@@ -2551,11 +2551,16 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         return;
       }
       line.classList.add("fc-sb-wrong");
-      settle(nearestOrder());
-      miss();
+      settleNearest();
+    }
+    // The line settles into the order nearest mine, as a miss.
+    function settleNearest() {
+      var cur = q(), order = nearestOrder();
+      settle(order);
+      miss(order.map(function (t) { return cur.word.tiles[t]; }).join("") !== cur.word.answer);
     }
     // A miss, built or asked for: the sentence comes back once at the end.
-    function miss() {
+    function miss(reordered) {
       var cur = q();
       prog.mark(false);
       if (!retried[cur.word.id]) {
@@ -2564,7 +2569,7 @@ window.RaumeStudy.flashcards.crosswords = (function () {
         retried[cur.word.id] = true;
         queue.push(cur);
       }
-      showWhole(false);
+      showWhole(false, reordered);
     }
     function next() {
       queue.shift();
@@ -2580,8 +2585,8 @@ window.RaumeStudy.flashcards.crosswords = (function () {
       if (e.target.closest(".fc-sb-reveal")) {
         if (verbform) { answerVerbForm(null); return; }
         if (meaning) { answerMeaning(null); return; }
-        if (particles) drawBlanks(true);
-        else settle(nearestOrder());
+        if (!particles) { settleNearest(); return; }
+        drawBlanks(true);
         miss();
         return;
       }

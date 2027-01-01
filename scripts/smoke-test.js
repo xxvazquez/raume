@@ -9013,17 +9013,23 @@ async function main() {
   const sbSettled = () => [...document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-placed")]
     .map(t => ({ k: +(t.className.match(/fc-sb-o(\d+)/) || [0, 0])[1], text: sbCur() ? sbCur().word.tiles[+t.dataset.t] : "" }))
     .sort((a, b) => a.k - b.k).map(x => x.text).join("");
+  // The line marks against, and settles into, the accepted order closest to
+  // what was placed -- not always the first one.
+  const sbNear = (w, placed) => {
+    let near = null, nearHits = -1;
+    w.orders.forEach(o => {
+      const hits = placed.filter((t, k) => w.tiles[t] === w.tiles[o[k]]).length;
+      if (hits > nearHits) { near = o; nearHits = hits; }
+    });
+    return near;
+  };
+  // In another order than the table's, the sentence as written shows too, so
+  // the romaji under it matches; in the table's own, never the Japanese again.
+  const sbWritten = (w, order) => !!document.querySelector("#fcPanelGames .fc-sb-answer .fc-sb-answer-head") === (order.map(i => w.tiles[i]).join("") !== w.answer);
   check("a wrong order: each piece takes ✓ or ✕ where it stood, the line slides into the right order in place, only the romaji follows, Next waits -- and it comes back at the end", (() => {
     const rev = [...sbFirst.word.tiles.keys()].reverse();
     rev.forEach(sbTap);
-    // The line marks against, and slides into, the accepted order closest
-    // to what was placed -- not always the first one.
-    const tiles = sbFirst.word.tiles;
-    let near = null, nearHits = -1;
-    sbFirst.word.orders.forEach(o => {
-      const hits = rev.filter((t, k) => tiles[t] === tiles[o[k]]).length;
-      if (hits > nearHits) { near = o; nearHits = hits; }
-    });
+    const tiles = sbFirst.word.tiles, near = sbNear(sbFirst.word, rev);
     const ans = document.querySelector("#fcPanelGames .fc-sb-answer");
     const pieces = [...document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-placed")];
     const marks = pieces.every((t, k) => {
@@ -9032,7 +9038,7 @@ async function main() {
     });
     const ok = document.querySelector("#fcPanelGames .fc-sb-line").classList.contains("fc-sb-wrong")
       && pieces.length === sbFirst.word.tiles.length && marks && pieces.some(t => t.classList.contains("fc-sb-off"))
-      && sbSettled() === near.map(i => tiles[i]).join("") && !ans.querySelector(".fc-sb-answer-head, .fc-sb-whole")
+      && sbSettled() === near.map(i => tiles[i]).join("") && sbWritten(sbFirst.word, near)
       && !ans.hidden && ans.textContent.includes(sbFirst.word.romaji) && !document.querySelector("#fcPanelGames .fc-ls-next").hidden
       && [...document.querySelectorAll("#fcPanelGames .fc-sb-bank .fc-sb-tile")].every(t => t.disabled);
     document.querySelector("#fcPanelGames .fc-ls-next").click();
@@ -9063,7 +9069,7 @@ async function main() {
       sbLeft = sbSegs();
       document.querySelector("#fcPanelGames .fc-sb-reveal").click();
       const given = document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-sb-given").length;
-      sbRevealOk = sbSettled() === w.answer && given === w.tiles.length - 1
+      sbRevealOk = sbSettled() === sbNear(w, [first]).map(i => w.tiles[i]).join("") && sbWritten(w, sbNear(w, [first])) && given === w.tiles.length - 1
         && document.querySelectorAll("#fcPanelGames .fc-sb-row .fc-fb-mark").length === 1;
     } else w.tiles.forEach((t, i) => sbTap(i));
     document.querySelector("#fcPanelGames .fc-ls-next").click();

@@ -2327,7 +2327,8 @@ place; placed pieces keep full strength once the round locks, so a wrong
 order stays readable. The answer rises in under the bank: the line already
 reads as the sentence in Build, Particles and Verb form, so only its
 romaji and ▶ follow (and "Also right, as written" with the table's order
-when another natural order was right). Its Stats hue is
+when the line ends in another natural order, right or settled after a miss).
+Its Stats hue is
 blue (puzzles' blue never shares the Game stats screen). The English →
 sentence review card uses the same well and bank inside the review card,
 with Show answer · Check under them in place of the answer field; once
