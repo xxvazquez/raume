@@ -6126,6 +6126,30 @@ async function main() {
         && p.Again.intervalLabel === "10m" && p.Hard.intervalLabel === "15m" && json(p.Easy) === json(k.Easy);
     })());
   }
+  {
+    const sched = window.RaumeStudy.flashcards.scheduling, NAMES = ["Again", "Hard", "Good", "Easy"];
+    const plain = sched.getScheduler({ fsrs_request_retention: 0.9, fsrs_maximum_interval: 36500, fsrs_enable_fuzz: false });
+    const blank = { state: 0, due: new Date(2026, 0, 5, 12).toISOString(), stability: 0, difficulty: 0, scheduled_days: 0, reps: 0, lapses: 0, learning_steps: 0, last_review: null };
+    check("scheduling gives the strength and difficulty of fsrs-rs, the official FSRS-6, over a run of every rating, same-day and late reviews", (() => {
+      // [rating, days since the last review, stability, difficulty], from fsrs-rs's next_states.
+      const run = [[3, 0, 2.3065, 2.1181], [3, 2, 10.9643, 2.1112], [1, 9, 1.5052, 7.3922], [3, 0, 1.5396, 7.3801], [3, 1, 3.562, 7.3679], [2, 3, 6.5554, 8.2379], [4, 8, 21.9042, 7.6344], [3, 40, 57.319, 7.622]];
+      let card = blank, day = 5;
+      return run.every(([g, t, s, d]) => {
+        day += t;
+        card = sched.applyRating(plain, card, new Date(2026, 0, day, 12), NAMES[g - 1]).card;
+        return Math.abs(card.stability - s) < 0.001 && Math.abs(card.difficulty - d) < 0.001;
+      });
+    })());
+    check("the days between two reviews are study days, whatever the hour or time zone: 1:30am then that morning is a day, 9am then 1:30am the same one; the log keeps the real last review", (() => {
+      const at = (d, h, m) => new Date(2026, 0, d, h, m || 0), base = Object.assign({}, blank, { state: 2, stability: 5, difficulty: 5, scheduled_days: 1, reps: 4 });
+      const s = (from, to) => sched.applyRating(plain, Object.assign({}, base, { last_review: from.toISOString() }), to, "Good");
+      const day = s(at(5, 12), at(6, 12)).card.stability, same = s(at(5, 12), at(5, 13)).card.stability;
+      return day > same + 1
+        && [[at(6, 1, 30), at(6, 9)], [at(5, 23), at(6, 8)], [at(5, 5), at(7, 3)]].every(([a, b]) => s(a, b).card.stability === day)
+        && s(at(5, 9), at(6, 1, 30)).card.stability === same
+        && s(at(6, 1, 30), at(6, 9)).log.due === at(6, 1, 30).toISOString();
+    })());
+  }
   check("a card back in the session comes 7 to 25 cards later at random (near the end of a shorter queue), never beside the neighbour it just had, but the last card never repeats straight after itself", (() => {
     const sched = window.RaumeStudy.flashcards.scheduling;
     const last = ["a", "b"];

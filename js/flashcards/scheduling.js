@@ -138,7 +138,7 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   // Reviews of cards that don't test recall (testsRecall) are left out:
   // their easy passes would lengthen every card's first gaps.
   function fitFirstStabilities(logs) {
-    var byCard = {}, DAY = 86400000, recalls = logTestsRecall();
+    var byCard = {}, recalls = logTestsRecall();
     logs.forEach(function (l) { if (l && l.card && l.rating >= 1 && l.rating <= 4 && isFinite(l.ts) && recalls(l.card)) (byCard[l.card] = byCard[l.card] || []).push(l); });
     var firsts = [], longTerm = [];   // longTerm: every review a day or more after the one before
     Object.keys(byCard).forEach(function (id) {
@@ -146,9 +146,9 @@ window.RaumeStudy.flashcards.scheduling = (function () {
       if (h[0].state !== 0) return;
       var first = null;
       for (var i = 1; i < h.length; i++) {
-        var dt = (h[i].ts - h[i - 1].ts) / DAY;
-        if (dt < 0.5) continue;
-        if (!first) first = { card: id, rating: h[0].rating, t: Math.max(1, Math.round(dt)), recalled: h[i].rating > 1 };
+        var dt = studyDaysBetween(new Date(h[i - 1].ts), new Date(h[i].ts));
+        if (!dt) continue;
+        if (!first) first = { card: id, rating: h[0].rating, t: dt, recalled: h[i].rating > 1 };
         longTerm.push({ card: id, passed: h[i].rating > 1 });
       }
       if (first) firsts.push(first);
@@ -204,11 +204,20 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     if (months < 12) return Math.round(months) + "mo";
     return (days / 365.25).toFixed(1) + "y";
   }
-  function cardToFsrsInput(card) {
+  // Study days between two moments (4am to 4am, this device's time).
+  function studyDaysBetween(from, to) {
+    return Math.max(0, store.dayNumber(localDateStr(to)) - store.dayNumber(localDateStr(from)));
+  }
+  // ts-fsrs counts the days since the last review by the UTC date, which turns
+  // at 1am or 2am in Warsaw and at 9am in Tokyo: a review the next morning
+  // could read as the same day's. So it's handed a last review a whole number
+  // of study days before `now`.
+  function cardToFsrsInput(card, now) {
     return {
       due: card.due, stability: card.stability, difficulty: card.difficulty,
       scheduled_days: card.scheduled_days, learning_steps: card.learning_steps,
-      reps: card.reps, lapses: card.lapses, state: card.state, last_review: card.last_review || undefined
+      reps: card.reps, lapses: card.lapses, state: card.state,
+      last_review: card.last_review ? new Date(now.getTime() - studyDaysBetween(new Date(card.last_review), now) * 86400000) : undefined
     };
   }
   function fsrsCardToStorage(c) {
@@ -238,16 +247,18 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return out;
   }
   function applyRating(scheduler, card, now, ratingName) {
-    var input = cardToFsrsInput(card);
+    var input = cardToFsrsInput(card, now);
     // A card saved on a step this scheduler doesn't have is on its last one:
     // past the end, even Again would graduate it.
     if (input.state === 1) input.learning_steps = Math.min(input.learning_steps, scheduler.parameters.learning_steps.length - 1);
     var result = scheduler.next(input, now, window.FSRS.Rating[ratingName]);
-    return { card: fsrsCardToStorage(result.card), log: fsrsLogToStorage(result.log) };
+    var log = fsrsLogToStorage(result.log);
+    log.due = card.last_review || log.due;   // ts-fsrs logs the last review here: the real one
+    return { card: fsrsCardToStorage(result.card), log: log };
   }
   function retrievabilityOf(scheduler, card, now) {
     if (!card.reps) return null;
-    return scheduler.retrievability(cardToFsrsInput(card), now);
+    return scheduler.retrievability(cardToFsrsInput(card, now), now);
   }
 
   // The FSRS scheduling columns of a card, for a Supabase flashcards row.

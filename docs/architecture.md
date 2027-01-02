@@ -354,6 +354,10 @@ flowchart LR
   labels and the sync replay all rate words with it; kana use `getScheduler`
   and keep FSRS's two steps. A card saved on a step past the last counts as
   on the last one (`applyRating`).
+- **Days between reviews are study days** (`cardToFsrsInput`): ts-fsrs counts
+  them by the UTC date, so a last review is handed to it a whole number of
+  study days (4am to 4am, device time) back. Ratings, recall estimates and the
+  fit all count this way; words and kana alike. Stored times stay the real ones.
 - **Missed cards' way back** (`scheduling.requeueMissed`, words and kana): 7 to
   25 cards on, at random, never beside the neighbour it just had, so missed
   cards don't return in the order they were missed.
