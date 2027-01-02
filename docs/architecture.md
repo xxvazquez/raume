@@ -361,14 +361,16 @@ flowchart LR
 - **Missed cards' way back** (`scheduling.requeueMissed`, words and kana): 7 to
   25 cards on, at random, never beside the neighbour it just had, so missed
   cards don't return in the order they were missed.
-- **Backlog** (`scheduling.inBacklog`): any ready review card in scope
-  `BACKLOG_OVERDUE_DAYS` (2) or more study days overdue, held siblings
-  included. Ordinary study never leaves one, so only days away make one.
+- **Backlog** (`scheduling.inBacklog`): any review card in scope that
+  today can deal and is `BACKLOG_OVERDUE_DAYS` (2) or more study days overdue.
+  A direction held for tomorrow doesn't count, so new words come back the same
+  day, once the late ones are done. Only days away make a backlog.
   While it lasts, `readyToStudy` / `buildQueue` deal a round (`roundOf`):
   every learning-step card, then review cards by FSRS retrievability, lowest
   first, up to `BACKLOG_ROUND` (100) in all, then shuffled -- retrievability
   picks the round, never its order; no new cards, and the Dashboard's new
-  count is 0, its note "new words paused". Keep going builds the next round.
+  count is 0, its note "then new words" when today still allows some. Keep going builds
+  the next round.
   FSRS and saved settings are untouched. A table's Study and Missed today
   (`queueForWords`) have no rounds and no pause, as words I picked.
   Chosen from a simulation of breaks (3 / 13 / 30 days, calibrated to my

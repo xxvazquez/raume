@@ -364,7 +364,8 @@ What a session asks, and when:
 - **One direction of a word a day**: the others wait for tomorrow.
 - **After a break**, cards two or more days late come in shuffled rounds of 100,
   starting with the 100 I'm least likely to remember; **Keep going** deals the
-  next round. New words wait until nothing is that late.
+  next round. New words wait until those are done, then come the
+  same day.
 - A day runs from 4am to 4am, so a session past midnight still counts as that
   evening's: for held words, new cards, what's due and the streak.
 - **Study** and **Missed today** follow the same rules for just those words,

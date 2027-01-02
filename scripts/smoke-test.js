@@ -6701,12 +6701,27 @@ async function main() {
       next.length === 32 && next.every(id => round.indexOf(id) === -1) && next.indexOf("fresh") === -1 && next.indexOf("sibA") === -1);
     next.forEach((id) => { Object.assign(c.cards[id], { due: far, last_review: now.toISOString() }); fcSched.markReviewedToday(now, id); });
     fcStore.saveCache();
-    check("a held direction still two days overdue keeps the backlog (and new words waiting) until its day",
-      fcSched.inBacklog(now) && fcSched.buildQueue(now).length === 0);
-    Object.assign(c.cards.sibA, { due: far, last_review: now.toISOString() });
+    check("once the pile is done new words come back the same day, though a word's other overdue direction is held for tomorrow",
+      !fcSched.inBacklog(now) && fcSched.buildQueue(now).join() === "fresh" && fcDash.studyNowCount(now) === 1);
+    // One word overdue both ways, and nothing else late.
+    const plus = (d) => new Date(now.getTime() + d * day);
+    c.day = null; c.cards = {};
+    c.cards.sibA = card("sibA", words[131], "jp-en", { due: ago(9), last_review: ago(19) });
+    c.cards.sibB = card("sibB", words[131], "en-ro", { due: ago(14), last_review: ago(24) });
+    c.cards.fresh = card("fresh", words[132], "jp-en", { state: 0, reps: 0, stability: 0, last_review: null });
     fcStore.saveCache();
-    check("once nothing is two days overdue the backlog is over and new words come back",
-      !fcSched.inBacklog(now) && fcSched.buildQueue(now).join() === "fresh");
+    const note = () => { const d = window.document.createElement("div"); fcDash.renderDashboard(d, fcSched.computeStats(now)); const p = d.querySelector(".fc-today-row .fc-home-sub"); return p ? p.textContent : ""; };
+    check("a word overdue both ways: its later-due direction waits for tomorrow, the review comes first and the Dashboard says new words come after",
+      fcSched.inBacklog(now) && fcSched.buildQueue(now).join() === "sibB" && /then new words/.test(note()), note());
+    c.settings.queue_new_cards_per_day = 0;
+    check("...and says nothing of new words when today allows none", !/new words/.test(note()), note());
+    c.settings.queue_new_cards_per_day = 10;
+    Object.assign(c.cards.sibB, { due: far, last_review: now.toISOString() }); fcSched.markReviewedToday(now, "sibB");
+    fcStore.saveCache();
+    check("...its review done, the held direction stays out of today and the new word is dealt",
+      !fcSched.inBacklog(now) && fcSched.buildQueue(now).join() === "fresh" && !/new words/.test(note()), note());
+    check("...and the next day the held direction is late again and comes before new words",
+      fcSched.inBacklog(plus(1)) && fcSched.buildQueue(plus(1)).join() === "sibA");
     c.settings = saved.settings; c.day = saved.day; c.cards = saved.cards;
     fcStore.saveCache();
   }

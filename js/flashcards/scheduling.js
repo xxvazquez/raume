@@ -735,16 +735,13 @@ window.RaumeStudy.flashcards.scheduling = (function () {
   function backlogIn(ready, now) {
     return ready.some(function (card) { return card.state === 2 && overdueDays(card, now) >= BACKLOG_OVERDUE_DAYS; });
   }
-  // Over every ready card, held siblings too: one waiting for tomorrow is
-  // still part of the pile.
-  function inBacklog(now) {
-    now = now || new Date();
-    return backlogIn(scopedCards().filter(function (card) { return isReady(card, now); }), now);
-  }
+  // Over the cards today can deal: a word's other direction, held for
+  // tomorrow, never keeps new words waiting once the rest is reviewed.
+  function inBacklog(now) { return readyAndBacklog(scopedCards(), now || new Date()).backlog; }
   // readyIn, plus whether those cards are a backlog.
   function readyAndBacklog(cards, now) {
-    var all = cards.filter(function (card) { return isReady(card, now); });
-    return { ready: holdSiblings(all, now, vidx.getVocabIndex()), backlog: backlogIn(all, now) };
+    var ready = readyIn(cards, now);
+    return { ready: ready, backlog: backlogIn(ready, now) };
   }
   // The ready cards a session deals: all of them, or in a backlog the next
   // round. Being least likely remembered decides which cards are in the
