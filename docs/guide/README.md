@@ -210,7 +210,7 @@ audio), which need an account; **Journal** (a few questions a day) and **Links**
 
 ```mermaid
 flowchart TD
-  A[raume picks a rating.<br>Return accepts it] --> G[Again<br>I didn't know it<br>about ten cards later]
+  A[raume picks a rating.<br>Return accepts it] --> G[Again<br>I didn't know it<br>later in the session]
   A --> H[Hard<br>right, but difficult<br>a shorter wait]
   A --> O[Good<br>right<br>a normal wait]
   A --> E[Easy<br>right at once<br>a long wait]
@@ -237,7 +237,7 @@ flowchart LR
 
 - A word is asked in one direction a day. The other cards wait for tomorrow.
 - A new word rated **Good** the first time leaves the session. After **Again**
-  or **Hard** it comes back in the same session.
+  or **Hard** it comes back in the same session, until one right answer.
 - The day runs from 4am to 4am.
 
 ---

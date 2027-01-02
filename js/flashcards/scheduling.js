@@ -30,20 +30,13 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     if (own) opts.w = own.concat(DEFAULT_W.slice(4));
     return window.FSRS.fsrs(window.FSRS.generatorParameters(opts));
   }
-  // What word cards are rated with. A new word rated Good the first time it's
-  // shown skips the 10-minute step and goes straight to review, due in FSRS's
-  // own first interval for Good (2 days): shown again a minute later it was
-  // nearly always right, which taught nothing. That is FSRS with no learning
-  // steps: the same strength and interval a second Good a minute later gave.
-  // Again, Hard and Easy, and every later answer, keep the steps. Kana rate
-  // with getScheduler, and keep theirs too.
+  // What word cards are rated with: one 10-minute step, where FSRS's default
+  // is two. A new word leaves the session with its first right answer, right
+  // away or after a miss, as a known word that was missed does: a second
+  // right answer minutes later adds little next to the next day's review.
+  // Kana rate with getScheduler, and keep both steps.
   function wordScheduler(settings) {
-    var s = getScheduler(settings);
-    s.firstGood = getScheduler(settings, { learning_steps: [] });
-    return s;
-  }
-  function schedulerFor(scheduler, card, ratingName) {
-    return scheduler.firstGood && card.state === 0 && ratingName === "Good" ? scheduler.firstGood : scheduler;
+    return getScheduler(settings, { learning_steps: ["10m"] });
   }
 
   // -----------------------------------------------------------------------
@@ -245,7 +238,11 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     return out;
   }
   function applyRating(scheduler, card, now, ratingName) {
-    var result = schedulerFor(scheduler, card, ratingName).next(cardToFsrsInput(card), now, window.FSRS.Rating[ratingName]);
+    var input = cardToFsrsInput(card);
+    // A card saved on a step this scheduler doesn't have is on its last one:
+    // past the end, even Again would graduate it.
+    if (input.state === 1) input.learning_steps = Math.min(input.learning_steps, scheduler.parameters.learning_steps.length - 1);
+    var result = scheduler.next(input, now, window.FSRS.Rating[ratingName]);
     return { card: fsrsCardToStorage(result.card), log: fsrsLogToStorage(result.log) };
   }
   function retrievabilityOf(scheduler, card, now) {
@@ -771,28 +768,28 @@ window.RaumeStudy.flashcards.scheduling = (function () {
     });
     return Object.keys(out).length;
   }
-  // A card still on a learning step after its rating (Again, Hard on a new
-  // card, or the first Good after either) comes back later in the same session, as the
-  // step intends, rather than waiting for the next one: about ten cards on,
-  // so it's recalled after other words rather than echoed back (near the
-  // end, in a short queue). Never a fixed distance: at exactly ten, a run of
-  // new or missed words came round again and again in one order, each word
-  // giving away the next. Only requeueing Again left a new word rated
-  // Good parked on its 10-minute step; it never graduated, came back at the
-  // head of every later session and was forgotten by then, so the same few
-  // words filled each session.
+  // A card still on a learning step after its rating (Again, or Hard on a new
+  // card) comes back later in the same session, as the step intends, rather
+  // than waiting for the next one: REQUEUE_MIN to REQUEUE_MAX cards on, at
+  // random (near the end, in a short queue), so it's recalled after other
+  // words rather than echoed back. The range is wide, and a card never lands
+  // beside the neighbour it just had, so missed words don't come round in the
+  // order they were missed, each giving away the next.
   // The session's last card has nothing to wait behind: asked again at
   // once, it's only an echo of the answer just seen, so it waits for the
   // next session instead (ready there, its step still minutes away).
-  var REQUEUE_MIN = 7, REQUEUE_MAX = 13;
+  var REQUEUE_MIN = 7, REQUEUE_MAX = 25;
   function backInSession(card, now) {
     return !!card && (card.state === 1 || card.state === 3) && isReady(card, now);
   }
   function requeueMissed(queue, index, item) {
     var left = queue.length - index - 1;
     if (left <= 0) return false;
-    var most = Math.min(REQUEUE_MAX, left), least = Math.min(REQUEUE_MIN, Math.ceil(left * 0.6));
-    queue.splice(index + 1 + least + Math.floor(Math.random() * (most - least + 1)), 0, item);
+    var before = queue[index - 1], after = queue[index + 1], first = index + 1, slots = [];
+    for (var n = Math.min(REQUEUE_MIN, Math.ceil(left * 0.6)); n <= Math.min(REQUEUE_MAX, left); n++) slots.push(first + n);
+    var apart = slots.filter(function (at) { return queue[at - 1] !== before && queue[at] !== after; });
+    if (apart.length) slots = apart;
+    queue.splice(slots[Math.floor(Math.random() * slots.length)], 0, item);
     return true;
   }
   // New cards introduced today, across every session -- not just the one

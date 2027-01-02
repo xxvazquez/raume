@@ -348,11 +348,15 @@ flowchart LR
   `queueForWords`: the same two functions on those words' cards, without the
   daily new-card cap; with nothing ready or new, a practice round of one
   card a word (its started card due first, else its first new direction).
-- **A new word's first Good** (`scheduling.wordScheduler`): no 10-minute step;
-  it goes straight to review, due in FSRS's own first interval for Good (2
-  days), by rating that one answer with `learning_steps: []`. Session, rating
+- **A new word's step** (`scheduling.wordScheduler`): one 10-minute learning
+  step, so its first right answer sends it to review: due in 2 days when it
+  was right straight away, the next day after Again or Hard. Session, rating
   labels and the sync replay all rate words with it; kana use `getScheduler`
-  and keep the step. Again, Hard, Easy and later answers are unchanged.
+  and keep FSRS's two steps. A card saved on a step past the last counts as
+  on the last one (`applyRating`).
+- **Missed cards' way back** (`scheduling.requeueMissed`, words and kana): 7 to
+  25 cards on, at random, never beside the neighbour it just had, so missed
+  cards don't return in the order they were missed.
 - **Backlog** (`scheduling.inBacklog`): any ready review card in scope
   `BACKLOG_OVERDUE_DAYS` (2) or more study days overdue, held siblings
   included. Ordinary study never leaves one, so only days away make one.

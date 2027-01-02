@@ -6104,31 +6104,37 @@ async function main() {
         && good.log.state === 0 && good.log.rating === 3 && !sched.backInSession(good.card, now)
         && good.card.stability === two.stability && Math.abs(good.card.difficulty - two.difficulty) < 0.01 && two.scheduled_days === 2;
     })());
-    check("...a missed or Hard new word still comes back, and needs the same right answers as before to leave", ["Again", "Hard"].every(first => {
-      const a = rate(words, blank, now, first), b = rate(words, a.card, soon, "Good"), c = rate(words, b.card, soon, "Good");
-      return json(a) === json(rate(plain, blank, now, first)) && sched.backInSession(a.card, now)
-        && json(b) === json(rate(plain, a.card, soon, "Good")) && sched.backInSession(b.card, soon) && c.card.state === 2;
+    check("...a missed or Hard new word comes back in the session, and one right answer sends it to the next day", ["Again", "Hard"].every(first => {
+      const a = rate(words, blank, now, first).card, b = rate(words, a, soon, "Good").card, again = rate(words, a, soon, "Again").card;
+      return a.state === 1 && sched.backInSession(a, now) && b.state === 2 && Math.round(days(b)) === 1 && !sched.backInSession(b, soon)
+        && again.state === 1 && sched.backInSession(again, soon);
     }));
     const due = Object.assign({}, blank, { state: 2, stability: 10, difficulty: 5, scheduled_days: 10, reps: 3, last_review: new Date(now - 10 * 864e5).toISOString() });
-    check("...Easy, a due card, a forgotten one and one already on a step are scheduled as before, whatever the rating", (() => {
-      const step = rate(plain, blank, now, "Good").card, again = rate(plain, due, now, "Again").card;
+    check("...Easy, a due card and a forgotten one are scheduled as FSRS does by default, whatever the rating", (() => {
+      const again = rate(plain, due, now, "Again").card;
       return json(rate(words, blank, now, "Easy")) === json(rate(plain, blank, now, "Easy"))
-        && [due, again, step].every(card => ["Again", "Hard", "Good", "Easy"].every(n => json(rate(words, card, soon, n)) === json(rate(plain, card, soon, n))));
+        && [due, again].every(card => ["Again", "Hard", "Good", "Easy"].every(n => json(rate(words, card, soon, n)) === json(rate(plain, card, soon, n))));
+    })());
+    check("...a word saved on a second step leaves with a right answer, and stays when missed", (() => {
+      const step = rate(plain, blank, now, "Good").card;
+      const missed = rate(words, step, soon, "Again").card;
+      return step.learning_steps === 1 && missed.state === 1 && sched.backInSession(missed, soon) && rate(words, step, soon, "Good").card.state === 2;
     })());
     check("...the rating buttons show what each rating does, and kana keep their step", (() => {
       const p = sched.previewRatings(words, blank, now), k = sched.previewRatings(plain, blank, now);
       return p.Good.intervalLabel === "2d" && json(p.Good.card) === json(good.card) && k.Good.intervalLabel === "10m"
-        && ["Again", "Hard", "Easy"].every(n => json(p[n]) === json(k[n]));
+        && p.Again.intervalLabel === "10m" && p.Hard.intervalLabel === "15m" && json(p.Easy) === json(k.Easy);
     })());
   }
-  check("a card back in the session comes about ten cards later, never at one fixed distance (near the end of a shorter queue), but the last card never repeats straight after itself", (() => {
+  check("a card back in the session comes 7 to 25 cards later at random (near the end of a shorter queue), never beside the neighbour it just had, but the last card never repeats straight after itself", (() => {
     const sched = window.RaumeStudy.flashcards.scheduling;
     const last = ["a", "b"];
     const back = (text) => { const q = text.split(""); return sched.requeueMissed(q, 0, "a") && q.length === text.length + 1 ? q.indexOf("a", 1) : -1; };
     const long = [], short = [];
-    for (let i = 0; i < 200; i++) { long.push(back("abcdefghijklmnopqrst")); short.push(back("abcdefg")); }
-    return long.every(n => n >= 8 && n <= 14) && new Set(long).size > 1
+    for (let i = 0; i < 200; i++) { long.push(back("abcdefghijklmnopqrstuvwxyzABCDEFGHIJ")); short.push(back("abcdefg")); }
+    return long.every(n => n >= 8 && n <= 26) && new Set(long).size > 8
       && short.every(n => n >= 5 && n <= 7) && new Set(short).size > 1
+      && Array.from({ length: 200 }, () => { const q = "abcdefghijaklmnop".split(""); sched.requeueMissed(q, 1, "b"); return q.join(""); }).every(t => !/ab/.test(t.slice(2)))
       && !sched.requeueMissed(last, 1, "b") && last.join("") === "ab";
   })());
   check("rating advances in place -- the answer field survives to the next card, ratings + lock cleared", () =>
