@@ -1514,7 +1514,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     title: "Places",
     category: "Around Town",
     rows: [
-    {"id":"v0886","jlpt":5,"type":"word","jp":[{"kanji":"町","reading":"まち"}],"romaji":"machi","english":"town"},
+    {"id":"v0886","jlpt":5,"type":"word","jp":[{"kanji":"町","reading":"まち"}],"romaji":"machi","english":"town","accept":["city"]},
     {"id":"v0887","jlpt":5,"type":"word","jp":[{"kanji":"国","reading":"くに"}],"romaji":"kuni","english":"country"},
     {"id":"v0888","jlpt":5,"type":"word","jp":[{"kanji":"建物","reading":"たてもの"}],"romaji":"tatemono","english":"building","enNote":"any building"},
     {"id":"v0889","jlpt":5,"type":"word","jp":[{"kanji":"病院","reading":"びょういん"}],"romaji":"byōin","english":"hospital"},
@@ -3031,7 +3031,7 @@ window.RaumeStudy.data = { vocabularyTables: [
     category: "N4 Kanji",
     tableClass: "vocab-kanji",
     rows: [
-    {"id":"v2094","jlpt":4,"type":"kanji","jp":[{"kanji":"町","reading":"まち"}],"romaji":"machi / chō","english":"town","on":["チョウ"],"kun":["まち"],"example":{"jp":[{"kanji":"下","reading":"した"},{"kanji":"町","reading":"まち"}],"english":"old working-class district"},"strokes":7,"radical":{"r":"田","name":"たへん","en":"rice field"}},
+    {"id":"v2094","jlpt":4,"type":"kanji","jp":[{"kanji":"町","reading":"まち"}],"romaji":"machi / chō","english":"town","accept":["city"],"on":["チョウ"],"kun":["まち"],"example":{"jp":[{"kanji":"下","reading":"した"},{"kanji":"町","reading":"まち"}],"english":"old working-class district"},"strokes":7,"radical":{"r":"田","name":"たへん","en":"rice field"}},
     {"id":"v2095","jlpt":4,"type":"kanji","jp":[{"kanji":"京","reading":"きょう"}],"romaji":"kyō","english":"capital","on":["キョウ"],"kun":[],"example":{"jp":[{"kanji":"東","reading":"とう"},{"kanji":"京","reading":"きょう"}],"english":"Tokyo"},"strokes":8,"radical":{"r":"亠","name":"なべぶた","en":"lid"}},
     {"id":"v2096","jlpt":4,"type":"kanji","jp":[{"kanji":"田","reading":"た"}],"romaji":"ta / den","english":"rice field","on":["デン"],"kun":["た"],"example":{"jp":[{"kanji":"田","reading":"た"},{"text":"んぼ"}],"english":"rice field"},"strokes":5,"radical":{"r":"田","name":"た","en":"rice field"}},
     {"id":"v2097","jlpt":4,"type":"kanji","jp":[{"kanji":"野","reading":"の"}],"romaji":"no / ya","english":"field","on":["ヤ"],"kun":["の"],"example":{"jp":[{"kanji":"野","reading":"や"},{"kanji":"菜","reading":"さい"}],"english":"vegetables"},"strokes":11,"radical":{"r":"里","name":"さと","en":"village"}},
