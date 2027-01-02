@@ -471,7 +471,7 @@ window.RaumeStudy.customVocab = (function () {
   // you") and its red for an irregular reading (ついたち): the class copy
   // reads like raume's, and the meaning stays what I'd type. A homograph
   // with another meaning (そば "beside" beside the noodles) takes none.
-  var TWIN_FIELDS = ["enNote", "infoNote", "particles", "adj", "adjNote"];
+  var TWIN_FIELDS = ["enNote", "infoNote", "particles", "adj", "adjNote", "example"];
   function builtInTwins(all) {
     var byWord = {};
     all.forEach(function (t) {

@@ -1597,6 +1597,9 @@ on 描く). It counts where the reading is typed from the
 English or the bare word (`en-ro`, `jk-ro`), in romaji or kana, and never shows.
 A copy of the word in a class table takes it too. `validate-vocabulary.js` fails
 if it's another row's reading.
+An optional `example` on a word (`{ jp, english }`: あの車, "that car over there")
+shows on its flashcard in place of the note: the phrase with its English under the
+answer, the English alone under an English prompt. Tables keep the note.
 `enNote` is English only. Japanese that helps with a word (a phrase it lives in,
 `infoNote: "のどがかわく: to get thirsty"`, or a kanji's other word) goes in an
 optional `infoNote`: one plain line in the row's ⓘ, under the meaning in a

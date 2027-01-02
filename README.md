@@ -121,7 +121,8 @@ place.
 - Tap a word for its romaji; with a mouse, point at a katakana or a particle
   for how it's read (は is "wa"). The speaker plays a recorded voice; my own
   words use the device's.
-- Grey words after a meaning give its context ("before a noun").
+- Grey words after a meaning give its context ("before a noun"). On a card, a
+  word like あの shows an example instead: あの車, "that car over there".
 - The English header sorts A–Z / Z–A. Sequences (days, counting, family) open
   in their taught order, and Verbs under u-verb, ru-verb and irregular headers.
 - A quiet ⓘ opens the word's panel: its type, usage notes, the particles it

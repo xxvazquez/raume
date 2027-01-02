@@ -2152,7 +2152,8 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var typed = (session.userAnswer || "").trim();
     var typedHtml = !typed ? "" : cmp ? cmp.youHtml : esc(typed);
     var answerHtml = cmp ? cmp.correctHtml : window.RaumeStudy.shared.englishHtml(expected);
-    var englishNote = entry.englishNote ? '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>" : "";
+    var englishNote = entry.example ? exampleHtml(entry, true)
+      : entry.englishNote ? '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>" : "";
     // The well holds the word, never what's already on screen as the prompt.
     // A Japanese prompt (jp-en) gets the answer it asked for. A romaji or English prompt
     // gets the Japanese itself, big with its furigana: the English under it
@@ -2183,7 +2184,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       wellHtml = '<div class="fc-answer-jp" lang="ja"' + (romaji ? ' role="button" tabindex="0" aria-expanded="false"' : "") + ">" +
           (entry.jpInlineHtml || esc(entry.jpPlain)) + "</div>" +
         (romaji ? '<div class="fc-answer-romaji" hidden>' + romaji + "</div>" : "") +
-        (dir === "ro-en" || dir === "au-en" ? '<div class="fc-stage-meaning">' + answerHtml + "</div>" + englishNote : "");
+        (dir === "ro-en" || dir === "au-en" ? '<div class="fc-stage-meaning">' + answerHtml + "</div>" + englishNote : exampleHtml(entry));
     }
     // A Romaji -> English prompt can't tell namesakes apart (any of their
     // meanings was accepted) -- so the reveal names the others, kanji first.
@@ -2228,7 +2229,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (session.correct ? "" : " You typed " + (session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "nothing") + ".") +
       " " + context.label + ": " + context.value + "." +
       (sameSound.length ? " Same sound: " + sameSound.map(function (h) { return h.jpPlain + ", " + h.englishFull; }).join("; ") + "." : "") +
-      " Answer: " + expected + (entry.englishNote && (dir === "jp-en" || dir === "ro-en" || dir === "au-en") ? ", " + entry.englishNote : "") + ".");
+      " Answer: " + expected + ((entry.example || entry.englishNote) && (dir === "jp-en" || dir === "ro-en" || dir === "au-en") ? ", " + (entry.example ? entry.example.english : entry.englishNote) : "") + ".");
     wireRatings(dyn);
     window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row, .fc-quiz-next-row"));
     return true;
@@ -2273,6 +2274,13 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     };
     jpTap.addEventListener("click", toggleRomaji);
     jpTap.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleRomaji(); } });
+  }
+  // A word's example under its answer: あの車, with its English unless the
+  // prompt already shows it.
+  function exampleHtml(entry, withEnglish) {
+    if (!entry.example) return "";
+    return '<div class="fc-stage-example" lang="ja">' + entry.example.html + "</div>" +
+      (withEnglish ? '<div class="fc-stage-note">' + esc(entry.example.english) + "</div>" : "");
   }
   // A built sentence's reveal: the sentence as written, big with its
   // furigana (its romaji on a tap), and how the build went -- my line
@@ -2334,7 +2342,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
         '<div class="fc-stage-expected" lang="ja">' + esc(kana) + "</div>" +
         // One line: the meaning row stacks its children, and a verb's two
         // forms (食べる / 食べます) are three of them.
-        (showJp ? '<div class="fc-stage-meaning" lang="ja"><span>' + (context.html || esc(context.value)) + "</span></div>" : ""), how);
+        (showJp ? '<div class="fc-stage-meaning" lang="ja"><span>' + (context.html || esc(context.value)) + "</span></div>" : "") + exampleHtml(entry), how);
   }
 
   // Move to the next card in place (keeping the answer field + its focus, so a
