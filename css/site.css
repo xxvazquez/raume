@@ -593,12 +593,8 @@ body {
 .masthead-gear.active { color: var(--accent-strong); }
 @media (hover: hover) { .masthead-gear.active:hover { color: var(--accent-strong); } }
 @media (hover: none) { .masthead-gear.active:active { color: var(--accent-strong); } }
-/* Guest = the same grey glyph as the others. Signed in adds a small solid dot
-   (the app's one positive-state colour, also used for "Synced" in
-   Flashcards) -- presence/absence of the dot is the actual at-a-glance
-   signal (an icon-colour change alone was too subtle to register without
-   looking closely); the glyph also tints to match, reinforcing it for
-   anyone who does look closely. */
+/* Guest = the same grey glyph as the others; signed in and synced tints it.
+   A dot reads as a notification, so it shows only when something waits. */
 .masthead-account { position: relative; }
 .masthead-account-signed-in { color: var(--right-strong); }
 @media (hover: hover) { .masthead-account-signed-in:hover { color: var(--right-strong); } }
@@ -606,16 +602,15 @@ body {
 .masthead-account-dot {
   display: none; position: absolute; top: 7px; right: 7px;
   width: 9px; height: 9px; border-radius: 50%;
-  background: var(--right-strong); border: 2px solid var(--paper);
+  background: var(--warn-strong); border: 2px solid var(--paper);
 }
-.masthead-account-signed-in .masthead-account-dot { display: block; }
 /* Offline, or something still queued (a table rename, a custom word) --
    same amber the Flashcards sync chip uses for "not synced yet", so the two
    read as the same signal wherever a reader happens to see it. */
 .masthead-account-pending { color: var(--warn-strong); }
 @media (hover: hover) { .masthead-account-pending:hover { color: var(--warn-strong); } }
 @media (hover: none) { .masthead-account-pending:active { color: var(--warn-strong); } }
-.masthead-account-pending .masthead-account-dot { display: block; background: var(--warn-strong); }
+.masthead-account-pending .masthead-account-dot { display: block; }
 /* Show the icon for the mode the button is CURRENTLY in (system / light /
    dark); clicking cycles to the next. Default (no/other choice) = system. */
 .theme-toggle svg { display: none; }

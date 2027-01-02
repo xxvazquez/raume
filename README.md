@@ -307,7 +307,7 @@ settings and work signed out too.
   **How do I…** for what's hard to find.
 - **Report a Problem**: what went wrong, with an optional screenshot. **My
   Reports** lists them as Open or Fixed.
-- **Account button**: its dot is teal when synced, amber when something waits.
+- **Account button**: an amber dot only when something waits to sync.
 - **Screens**: a tab bar on a phone, the sections across the top on an upright
   iPad, a sidebar on desktop or an iPad on its side.
 

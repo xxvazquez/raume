@@ -1280,8 +1280,8 @@ and Help.
   tooltip can't explain it there. Appearance is in the account menu, and
   Customise at the foot of the Options sheet, beside the tables it edits. **On a phone (≤640px) the masthead is App
   Store style**: no wordmark row, the large screen title is the top of every
-  screen, and one 34px round white account button (flat, the sync
-  dot on its corner) sits at the title row's trailing edge (the masthead is
+  screen, and one 34px round white account button (flat, an amber
+  dot on its corner while something waits to sync) sits at the title row's trailing edge (the masthead is
   pinned over it; titles leave 48px for it). It belongs to a section's top
   level: every pushed screen (a back row -- a table, Help, Customise,
   Practice's Settings and Stats, a note) drops it, as iOS's navigation bar
@@ -1323,8 +1323,8 @@ and Help.
   control needs an `aria-label`; one with words on it, and a speaker (its
   glyph says it plays), is left alone. The page a glyph opens (Help) shows
   as the tinted one (`--accent-strong`), the way a selected bar item does on iOS;
-  the sync dot stays, sitting on the account glyph's corner (green when signed in,
-  amber when offline or something's queued, the glyph tinting to match). The
+  an amber dot sits on the account glyph's corner only when offline or something's
+  queued, the glyph tinting to match; synced has no dot, just the glyph in `--right-strong`. The
   nav is still top tabs, but the selected one sits on the neutral rounded
   `--tab-select` highlight (shared with the sidebar), `--tint` text (the section's saturated
   tint, as iOS tints a selected tab; the deep `--section-strong` read as one

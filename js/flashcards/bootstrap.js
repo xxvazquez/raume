@@ -706,9 +706,9 @@ window.RaumeStudy.flashcards = window.RaumeStudy.flashcards || {};
   // chip, so this is the only place a reader editing there would ever see
   // "that hasn't reached my account yet". interactions.js wires its click
   // before this file loads; this is just the state (colour + label), since
-  // only this module knows auth/sync state. Green dot = signed in, nothing
-  // pending; amber = signed in but offline or something still queued
-  // (same getSyncState() the Flashcards chip reads); no dot = guest.
+  // only this module knows auth/sync state. Amber dot = signed in but
+  // offline or something still queued (same getSyncState() the Flashcards
+  // chip reads); no dot = synced (the glyph tinted) or guest (grey).
   function updateAccountIndicator() {
     var btn = document.getElementById("accountToggle");
     if (!btn) return;
