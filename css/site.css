@@ -7376,7 +7376,7 @@ body:has(#flashcardsPage:not([hidden]) :is(.fc-review-card, .fc-session-done, #f
    an English answer, quiet grey: context to read, not part of the answer. */
 .fc-prompt-note { display: block; margin-top: 4px; font: 400 var(--fs-subhead)/var(--lh-row) var(--font-ui); letter-spacing: 0; color: var(--note-ink); }
 .fc-stage-note { margin: -2px 0 6px; font: 400 var(--fs-subhead)/var(--lh-row) var(--font-ui); color: var(--note-ink); }
-/* A word's example (あの車) under its answer, its English the note below. */
+/* A word's example (あの車) under its answer. */
 .fc-stage-example { margin-top: 6px; font: 400 var(--game-answer)/1.5 var(--font-jp); color: var(--ink); }
 /* Kanji to reading: the kanji asked is underlined in its word, as the
    JLPT's reading questions mark it; its furigana, once shown, isn't. */

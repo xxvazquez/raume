@@ -455,7 +455,7 @@ console.log("Particle validation passed: " + tableList.reduce((n, t) => n + t.ro
     if (row.enNote && japanesePattern.test(row.enNote)) {
       console.error("Note validation failed: enNote is English only, Japanese goes in infoNote (" + row.id + ")."); process.exit(1);
     }
-    // example: a phrase using the word, shown on its flashcard.
+    // example: a phrase using the word, in its flashcard's answer and its ⓘ.
     if (row.example && row.type === "word") {
       const text = jp => jp.map(s => s.kanji || s.text || s.p || "").join("");
       if (!Array.isArray(row.example.jp) || !text(row.example.jp).includes(text(row.jp)) || row.example.jp.some(s => s.kanji ? !s.reading : /[一-鿿々]/.test(s.text || s.p || ""))

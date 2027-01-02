@@ -979,8 +979,12 @@ window.RaumeStudy.vocab = window.RaumeStudy.vocab || {};
   // kanji's meaning in its sheet). Every kanji in it carries its reading as
   // {足|た}りる, shown as furigana (withFurigana); the panel copies the line's
   // markup from the hidden span.
+  // A word's example (あの車: that car over there) is a line of its own there.
   function infoNote(row) {
-    return row.infoNote ? '<span class="info-note" data-note=""><span class="visually-hidden">' + withFurigana(row.infoNote) + '</span></span>' : '';
+    var ex = row.example && row.example.jp.map(function (s) { return s.kanji ? '{' + s.kanji + '|' + s.reading + '}' : s.text || s.p || ''; }).join('') + ': ' + row.example.english;
+    return [row.infoNote, ex].filter(Boolean).map(function (note) {
+      return '<span class="info-note" data-note=""><span class="visually-hidden">' + withFurigana(note) + '</span></span>';
+    }).join('');
   }
   // forms[0] is the plain/dictionary form, forms[1] the polite (-masu) form --
   // tag each so CSS can tint the two consistently down the Japanese column

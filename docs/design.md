@@ -1430,8 +1430,8 @@ and Help.
   made those rows taller than their neighbours. Never in brackets, in a
   game, a list or a card alike (only a PDF worksheet, all one ink, keeps them:
   `shared.englishHtml` takes the note). Flashcards puts it under an English prompt (`.fc-prompt-note`)
-  or answer (`.fc-stage-note`) in 15px muted. A word with an `example` shows that
-  instead: あの車 (`.fc-stage-example`, 17px ink) over "that car over there".
+  or answer (`.fc-stage-note`) in 15px muted. A word with an `example` ends
+  its answer with it, in Japanese only: あの車 (`.fc-stage-example`, 17px ink).
   The popover (`.role-pop`, `openPop()` in `js/vocab/interactions.js`) is a
   small white rounded surface with the menu shadow and an arrow at its
   trigger; it closes on an outside tap, Escape, scroll, resize or hash change

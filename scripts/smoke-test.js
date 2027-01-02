@@ -5998,7 +5998,9 @@ async function main() {
       && e.englishNote === "before a noun" && e.englishFull === "which (before a noun)"
       && window.RaumeStudy.shared.englishHtml(e.englishFull, e.englishNote) === 'which <span class="en-paren">before a noun</span>'
       && window.RaumeStudy.shared.englishHtml("one pair (of shoes)", "") === 'one pair <span class="en-paren">(of shoes)</span>'
-      && vi.promptFor(e, "en-ro").note === "which car" && /車/.test(e.example.html) && /くるま/.test(e.example.html)
+      && vi.promptFor(e, "en-ro").note === "" && vi.promptFor(vi.getVocabIndex().v0833, "en-ro").note === "over there"
+      && /車/.test(e.exampleHtml) && /くるま/.test(e.exampleHtml) && !/car/.test(e.exampleHtml)
+      && /which car$/.test(document.querySelector('tr[data-vocab-id="v0825"] [data-note]').textContent)
       && vi.checkAnswer(e, "jp-en", "which") && !vi.checkAnswer(e, "jp-en", "before a noun");
   })());
   check("a Romaji -> English card accepts any same-spelled word's meaning (atsui: 暑い / 熱い / 厚い), but no other direction does", (() => {

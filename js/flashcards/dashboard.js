@@ -2153,8 +2153,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     var typed = (session.userAnswer || "").trim();
     var typedHtml = !typed ? "" : cmp ? cmp.youHtml : esc(typed);
     var answerHtml = cmp ? cmp.correctHtml : window.RaumeStudy.shared.englishHtml(expected);
-    var englishNote = entry.example ? exampleHtml(entry, true)
-      : entry.englishNote ? '<div class="fc-stage-note">' + esc(entry.englishNote) + "</div>" : "";
+    var englishNote = (entry.cardNote ? '<div class="fc-stage-note">' + esc(entry.cardNote) + "</div>" : "") + exampleHtml(entry);
     // The well holds the word, never what's already on screen as the prompt.
     // A Japanese prompt (jp-en) gets the answer it asked for. A romaji or English prompt
     // gets the Japanese itself, big with its furigana: the English under it
@@ -2230,7 +2229,7 @@ window.RaumeStudy.flashcards.dashboard = (function () {
       (session.correct ? "" : " You typed " + (session.userAnswer && session.userAnswer.trim() ? session.userAnswer : "nothing") + ".") +
       " " + context.label + ": " + context.value + "." +
       (sameSound.length ? " Same sound: " + sameSound.map(function (h) { return h.jpPlain + ", " + h.englishFull; }).join("; ") + "." : "") +
-      " Answer: " + expected + ((entry.example || entry.englishNote) && (dir === "jp-en" || dir === "ro-en" || dir === "au-en") ? ", " + (entry.example ? entry.example.english : entry.englishNote) : "") + ".");
+      " Answer: " + expected + (entry.cardNote && (dir === "jp-en" || dir === "ro-en" || dir === "au-en") ? ", " + entry.cardNote : "") + ".");
     wireRatings(dyn);
     window.RaumeStudy.shared.showAboveKeyboard(dyn.querySelector(".fc-rating-row, .fc-quiz-next-row"));
     return true;
@@ -2276,12 +2275,9 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     jpTap.addEventListener("click", toggleRomaji);
     jpTap.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleRomaji(); } });
   }
-  // A word's example under its answer: あの車, with its English unless the
-  // prompt already shows it.
-  function exampleHtml(entry, withEnglish) {
-    if (!entry.example) return "";
-    return '<div class="fc-stage-example" lang="ja">' + entry.example.html + "</div>" +
-      (withEnglish ? '<div class="fc-stage-note">' + esc(entry.example.english) + "</div>" : "");
+  // A word's example under its answer: あの車.
+  function exampleHtml(entry) {
+    return entry.exampleHtml ? '<div class="fc-stage-example" lang="ja">' + entry.exampleHtml + "</div>" : "";
   }
   // A built sentence's reveal: the sentence as written, big with its
   // furigana (its romaji on a tap), and how the build went -- my line

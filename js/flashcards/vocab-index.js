@@ -592,10 +592,11 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
         // The meaning's note ("before a noun") is shown, never required --
         // though typing it along with the answer still counts.
         entry.englishNote = row.enNote || "";
-        // A word's example (あの車, "that car over there") stands in for its
-        // note on a card; a Kanji row's own example stays in its sheet.
-        entry.example = !entry.kanji && row.example
-          ? { html: '<span class="jpword">' + jpHtmlFn(row.example.jp) + "</span>", english: row.example.english } : null;
+        // A word's example (あの車) follows its answer on a card, in Japanese
+        // only; a Kanji row's own example stays in its sheet. It shows what
+        // "before a noun" says, so the card's note leaves that out.
+        entry.exampleHtml = !entry.kanji && row.example ? '<span class="jpword">' + jpHtmlFn(row.example.jp) + "</span>" : "";
+        entry.cardNote = entry.exampleHtml ? entry.englishNote.replace(/(^|, )before a noun$/, "") : entry.englishNote;
         entry.englishFull = row.english + (row.enNote ? " (" + row.enNote + ")" : "");
         var sentence = table.tableClass === "vocab-sentences" || /[?!]|\.(\s|$)/.test(row.english);
         entry.isSentence = sentence;
@@ -772,7 +773,7 @@ window.RaumeStudy.flashcards.vocabIndex = (function () {
     // A kanji to write: its meaning, its readings under it, as a kanji
     // workbook asks.
     if (direction === "en-wk" && entry.kanji) return { text: entry.englishDisplay, note: kanjiReadingsText(entry), noteLang: "ja" };
-    return { text: entry.englishDisplay, note: entry.example ? entry.example.english : entry.englishNote }; // en-ro, en-sb, en-wr, en-wk
+    return { text: entry.englishDisplay, note: entry.cardNote }; // en-ro, en-sb, en-wr, en-wk
   }
   function askLabelFor(direction, entry) {
     if (direction === "au-en") return "Listen, then type its meaning";
