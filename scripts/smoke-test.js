@@ -271,7 +271,7 @@ async function main() {
     const secs = () => [...document.querySelectorAll("#vocabulary .table-section")];
     const search = q => { input.value = q; input.dispatchEvent(new window.Event("input")); };
     check("at load no table has rows yet -- each is built on its first open (every row up front was ~40k elements)",
-      secs().length === 68 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
+      secs().length === 69 && !document.querySelector("#vocabulary tbody tr") && secs().every(s => s.classList.contains("rows-pending")));
     check("a search works from the data: it finds the word and builds only the tables it shows", (() => {
       search("taberu");
       const shown = secs().filter(s => !s.classList.contains("search-hidden"));
@@ -2709,7 +2709,7 @@ async function main() {
     const rows = [...document.querySelectorAll("#customizePage .set-card > .set-push")];
     const v = rows.map(r => r.firstChild.textContent + ":" + (r.querySelector(".set-value") || {}).textContent);
     return rows.length === 3 && /^Vocabulary tables:\d+$/.test(v[0]) && /^Kanji tables:\d+$/.test(v[1]) && /^My words:\d+$/.test(v[2])
-      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 68 && rows.every(r => r.querySelector(".set-chev"));
+      && Number(v[0].split(":")[1]) + Number(v[1].split(":")[1]) === 69 && rows.every(r => r.querySelector(".set-chev"));
   })());
   czGo("tables", "kanji");
   const kanjiRows = document.querySelectorAll("#customizePage .cz-row").length;
@@ -2722,7 +2722,7 @@ async function main() {
   check("Back returns to Customise's first screen, and Edit doesn't carry over", czScreen() === "root");
   czGo("tables", "vocabulary");
   const czRows = document.querySelectorAll("#customizePage .cz-row");
-  check("the two sections list every one of the 68 tables", czRows.length + kanjiRows === 68);
+  check("the two sections list every one of the 69 tables", czRows.length + kanjiRows === 69);
   check("each row is a 44pt tile row (tile, name, ›) that opens its table, with no grip until Edit",
     [...czRows].every(r => r.querySelector('button.tpick-row[data-go="table"] .tpick-tile') && r.querySelector(".set-chev") && !r.querySelector(".cz-drag-handle")));
   check("the reference's categories are its grey group headers", [...document.querySelectorAll("#customizePage .cz-group > .help-head")].length > 3);
