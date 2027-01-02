@@ -411,7 +411,8 @@ English:
   does a common other word (*large* for *big*).
 - Numbers go in words or digits. Punctuation and accents don't matter.
 - A one-letter typo in a meaning of five letters or more gets one more go,
-  unless it spells another word (*horse* for *house*).
+  unless it spells another word (*horse* for *house*). On a touch screen the
+  cursor waits at the end of the word; with a mouse the word is selected.
 - Romaji to English takes the meaning of any word that sounds the same, and lists
   the others under **Same sound**.
 

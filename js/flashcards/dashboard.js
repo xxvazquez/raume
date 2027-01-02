@@ -1721,13 +1721,19 @@ window.RaumeStudy.flashcards.dashboard = (function () {
     session.hint = session.correct ? ""
       : otherLanguageHint(entry, dir, input.value) || otherWordHint(entry, dir, input.value);
     // A typo gets one more go per card -- the same slip twice is graded.
+    var typo = false;
     if (!session.correct && !session.hint && !session.spellHinted) {
       session.hint = vidx.spellingHint(entry, dir, input.value);
-      session.spellHinted = !!session.hint;
+      session.spellHinted = typo = !!session.hint;
     }
     if (session.hint) {
       if (!syncReviewCard()) rerender();
-      input.select();
+      // On touch a typo keeps its text, the caret at its end: with it selected,
+      // one delete would clear the whole word.
+      if (typo && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(input.value.length, input.value.length);
+      } else input.select();
       return;
     }
     session.checked = true;
